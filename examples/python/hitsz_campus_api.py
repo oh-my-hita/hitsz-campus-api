@@ -811,12 +811,22 @@ class ZsbAdmissionsClient:
     def fetch_years(self) -> List[Dict[str, Any]]:
         return self._post_form("/zs_common/bkzn/ndDmx")
 
+    def fetch_provinces(self, nd_id: str) -> List[Dict[str, Any]]:
+        return self._post_form("/zs_common/bkzn/szsDmxBylnfs", {"info": json.dumps({"ndm": nd_id})})
+
     def fetch_enrollment_plans(self, form: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
         payload = self._post_form("/zs_common/bkzn/creatZsjhArea", form)
         return (payload.get("module") or {}).get("data", [])
 
     def fetch_historical_scores(self, form: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
         payload = self._post_form("/zs_common/bkzn/creatLnfsArea", form)
+        return (payload.get("module") or {}).get("data", [])
+
+    def fetch_historical_score_summary(self, nd_id: str, province_code: str = "") -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/zs_common/bkzn/listLnfsTc",
+            {"info": json.dumps({"nddm": nd_id, "sm": province_code})},
+        )
         return (payload.get("module") or {}).get("data", [])
 
 

@@ -1685,6 +1685,20 @@
         "x-verification-status": "live-verified"
       }
     },
+    "/zs_common/bkzn/listLnfsTc": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "Query live undergraduate historical score summary on zsb.hitsz.edu.cn via info JSON form field (public)",
+        "description": "Accepts application/x-www-form-urlencoded field info={\"nddm\":\"<yearId>\",\"sm\":\"<provinceCode>\"}.",
+        "responses": {
+          "200": {
+            "description": "Historical score summary envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
     "/zs/listLbtxx": {
       "post": {
         "tags": ["Admissions"],

@@ -273,6 +273,7 @@ ZH_SUMMARIES: Dict[Tuple[str, str], str] = {
     ("POST", "/zs_common/bkzn/zylbDmx"): "获取本科招生专业科类字典（公开免登录）",
     ("POST", "/zs_common/bkzn/creatZsjhArea"): "按年度/省份/科类查询本科招生计划 JSON（公开免登录）",
     ("POST", "/zs_common/bkzn/creatLnfsArea"): "查询本科历年分省分专业录取分数线（最低/平均/最高分，公开免登录）",
+    ("POST", "/zs_common/bkzn/listLnfsTc"): "按 info JSON 表单查询本科历年分数线汇总（nddm/sm，公开免登录）",
     ("POST", "/zs/listLbtxx"): "获取研究生招生网首页轮播与公告 JSON（公开免登录）",
     ("POST", "/common/mxxzgl/getMxxzList"): "获取迎新系统新生入学指南列表 HTML 片段（公开免登录）",
     ("GET", "/userportal/check_agent_online"): "检查有度校内 IM 代理在线状态（公开免登录）",

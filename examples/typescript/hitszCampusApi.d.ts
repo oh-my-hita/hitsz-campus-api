@@ -131,8 +131,10 @@ export class CasPersonalCenterClient {
 export class ZsbAdmissionsClient {
   constructor(baseUrl?: string);
   fetchYears(): Promise<Array<Record<string, unknown>>>;
+  fetchProvinces(ndId: string): Promise<Array<Record<string, unknown>>>;
   fetchEnrollmentPlans(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
   fetchHistoricalScores(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
+  fetchHistoricalScoreSummary(ndId: string, provinceCode?: string): Promise<Array<Record<string, unknown>>>;
 }
 
 export class UtszMiniAppClient {

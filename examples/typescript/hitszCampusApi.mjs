@@ -753,6 +753,10 @@ export class ZsbAdmissionsClient {
     return this._postForm("/zs_common/bkzn/ndDmx");
   }
 
+  async fetchProvinces(ndId) {
+    return this._postForm("/zs_common/bkzn/szsDmxBylnfs", { info: JSON.stringify({ ndm: ndId }) });
+  }
+
   async fetchEnrollmentPlans(form = {}) {
     const payload = await this._postForm("/zs_common/bkzn/creatZsjhArea", form);
     return payload.module?.data ?? [];
@@ -760,6 +764,13 @@ export class ZsbAdmissionsClient {
 
   async fetchHistoricalScores(form = {}) {
     const payload = await this._postForm("/zs_common/bkzn/creatLnfsArea", form);
+    return payload.module?.data ?? [];
+  }
+
+  async fetchHistoricalScoreSummary(ndId, provinceCode = "") {
+    const payload = await this._postForm("/zs_common/bkzn/listLnfsTc", {
+      info: JSON.stringify({ nddm: ndId, sm: provinceCode }),
+    });
     return payload.module?.data ?? [];
   }
 }
