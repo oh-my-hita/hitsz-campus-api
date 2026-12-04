@@ -22,13 +22,19 @@
    成功返回 `{"code": 0, "msg": "success", "data": "<portal-access-value>"}`。
 4. 后续业务接口在请求头携带 `token: <data>`（以及 `Referer: https://dxcdp.hitsz.edu.cn/portal/`）。
 
-### 1.2 校园卡业务端点
+### 1.2 校园卡与门户综合端点（`dxcdp.hitsz.edu.cn/portal-api`）
 
 | 功能 | 方法与路径 | 查询参数 | 核心响应字段与单位 |
 | --- | --- | --- | --- |
 | 余额与卡状态 | `GET /portal-api/index/getBillSummaryBySno` | 无 | `data.cardbalance`（**单位：分**，整数或数字字符串）、`data.flagname`（如 `正常`）、`data.procdatetime` |
 | 消费汇总 | `GET /portal-api/index/getCountYkt` | 无 | `data.yesterdayAmount`、`data.weekAmount`、`data.monthAmount`（附加信息，失败时可静默降级） |
 | 消费流水 | `GET /portal-api/index/getBillDetailList` | `status=1`, `pageNum`, `pageSize`, 可选 `beginTime`, `endTime` | `rows[].{tranamt, effectdate, mercname, tranname}` + `total` |
+| 门户用户信息 / 头像 | `GET /portal-api/system/getUserInfo`、`getUserPic` | 无 | `data.{id, loginName, name, userType, bmmc, office}` |
+| 全校应用入口 / 热门排行 | `GET /portal-api/index/getAppEntrances`、`getHotAppEntrances` | 无 | `data[].{id, name, type, url, deptName, visitsCount}`（`xxpt` 常用平台 / `xxxt` 信息系统） |
+| 图书借阅明细 | `GET /portal-api/index/getBookDetailList` | `pageNum`, `pageSize` | `{code, pageNum, total, rows[]}`（直接经门户查询个人借阅） |
+| 最新 / 热门办事服务 | `GET /portal-api/service/new/s`、`service/ranking/day` | `pageNum`, `pageSize` | `data[].{id, name, appName, way, role, entrance, evaluateScore}` |
+| 我的办事申请 | `GET /portal-api/personal/myApply` | `status` (`0`=进行中/`1`=已完成), `pageNum`, `pageSize` | `data.{total, pageNum, pageSize, list[]}` |
+| 校园资讯与通知 JSON（6 类） | `GET /portal-api/info/{workNotice, news, synthesizeNews, meetingActivities, announcementPublicity, information}` | `pageNum`, `pageSize` | `{code: 0, data: [...]}`（原生 JSON，比爬取 `info.hitsz.edu.cn` HTML 更稳定） |
 
 ### 1.3 解析坑点与错误判定
 

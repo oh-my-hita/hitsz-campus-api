@@ -18,12 +18,18 @@ export class HitszEasWebClient {
   fetchProfile(): Promise<Record<string, unknown>>;
   fetchTerms(): Promise<Array<Record<string, unknown>>>;
   fetchTimetable(yearCode: string, termCode: string): Promise<ParsedEasCourse[]>;
+  fetchGpa(): Promise<Record<string, unknown>>;
+  fetchRequiredCreditProgress(): Promise<Record<string, unknown>>;
+  fetchExams(yearCode?: string, termCode?: string): Promise<Array<Record<string, unknown>>>;
 }
 
 export class CampusCardClient {
   constructor(baseUrl: string, portalHeaderValue: string);
   fetchBalanceCents(): Promise<number>;
   fetchTransactions(page?: number, pageSize?: number): Promise<{ total: number; rows: Array<Record<string, unknown>> }>;
+  fetchWorkNotices(page?: number, pageSize?: number): Promise<unknown[]>;
+  fetchAppEntrances(): Promise<Array<Record<string, unknown>>>;
+  fetchBookBorrows(page?: number, pageSize?: number): Promise<{ total: number; rows: Array<Record<string, unknown>> }>;
 }
 
 export const LibrarySmartWallSigner: {
@@ -73,4 +79,18 @@ export class TeacherHoaClient {
   constructor(teacherBaseUrl: string, hoaBaseUrl: string);
   searchTeachers(name: string): Promise<Array<Record<string, unknown>>>;
   searchHoaCourses(keyword: string, campus?: string): Promise<Array<Record<string, unknown>>>;
+}
+
+export class XuegongClient {
+  constructor(baseUrl: string, cookieHeader: string);
+  fetchProfile(): Promise<Record<string, unknown>>;
+  fetchApplications(): Promise<Array<Record<string, unknown>>>;
+  fetchScholarshipHistory(): Promise<Array<Record<string, unknown>>>;
+  fetchLeaveRecords(): Promise<Array<Record<string, unknown>>>;
+}
+
+export class ServiceHallClient {
+  constructor(baseUrl: string, cookieHeader: string);
+  listServices(pageNo?: number, pageSize?: number): Promise<Record<string, unknown>>;
+  fetchPendingTasks(pageNo?: number): Promise<Record<string, unknown>>;
 }

@@ -1,0 +1,170 @@
+schema: 1
+
+project:
+  name: "HITSZ Campus API"
+  tagline:
+    zh-CN: "哈工大（深圳）校园系统 OpenAPI 3.1 协议库与社区共建工作台"
+    en: "Community-maintained HITSZ / HIT Campus OpenAPI 3.1 Specs & Collaboration Workbench"
+  locale: zh-CN
+  accentColor: "#2563EB"
+  basePath: /hitsz-campus-api/
+  repos:
+    - oh-my-hita/hitsz-campus-api
+  links:
+    docs: https://github.com/oh-my-hita/hitsz-campus-api#readme
+    discussions: https://github.com/oh-my-hita/hitsz-campus-api/discussions
+    releases: https://github.com/oh-my-hita/hitsz-campus-api/releases
+
+governance:
+  claimCommands:
+    - /claim
+    - /认领
+    - /领
+  unclaimCommands:
+    - /unclaim
+    - /取消认领
+    - /释放
+    - /放弃
+  remindAfterDays: 7
+  releaseAfterDays: 10
+  labels:
+    available:
+      - "status: available"
+      - "状态: 可认领"
+      - "help wanted"
+      - "good first issue"
+    claimed:
+      - "status: claimed"
+      - "状态: 开发中"
+    blocked:
+      - "status: blocked"
+      - "status: discussing"
+      - "状态: 阻塞"
+      - "状态: 待讨论"
+    goodFirst:
+      - "good first issue"
+      - "难度: 新手友好"
+    advanced:
+      - "difficulty: advanced"
+      - "难度: 进阶"
+    bug:
+      - "bug"
+  bugTriage:
+    enabled: true
+    triggerLabels:
+      - "bug"
+    triageCommands:
+      - /triage
+      - /转任务
+    targetLabel: "status: available"
+    includeInPortal: true
+  prGuard:
+    enabled: true
+    mode: warn
+    autoClose: false
+    exemptMaintainers: true
+  taskLint:
+    enabled: true
+    mode: warn
+    checkEntryPaths: true
+    allowNewMarker: "(new)"
+
+agent:
+  guideFiles:
+    - AGENTS.md
+    - CONTRIBUTING.md
+  prTemplate: .github/pull_request_template.md
+  defaultVerifyCmd: "python -B scripts/validate_specs.py && python -B examples/python/test_client.py && node examples/typescript/test_client.mjs && python -B scripts/verify_no_pii.py --all"
+
+tracks:
+  - key: eas-readonly
+    label:
+      zh-CN: "教务只读协议"
+      en: "EAS Read-Only"
+    description:
+      zh-CN: "补齐教务 Web/移动端只读端点 POST 请求体键名、研究生差异与校外代理兼容性"
+      en: "Verify exact POST request schemas, graduate fields, and off-campus proxy compatibility for EAS"
+    labels:
+      - "track: eas-readonly"
+    keywords:
+      - "openapi/eas.openapi.json"
+      - "docs/02-eas-academic.md"
+  - key: eas-workflows
+    label:
+      zh-CN: "教务办理与写接口"
+      en: "EAS Workflows"
+    description:
+      zh-CN: "在安全合规前提下实测验证退选课、成绩复核/缓考、场地借用、学籍异动等办理流"
+      en: "Verify static-JS-extracted EAS workflow endpoints with anonymized responses"
+    labels:
+      - "track: eas-workflows"
+    keywords:
+      - "openapi/eas-workflows.openapi.json"
+  - key: seasonal-windows
+    label:
+      zh-CN: "窗口期实测"
+      en: "Seasonal Windows"
+    description:
+      zh-CN: "在评教期、选课周、学期注册与毕设开放期实测验证对应接口"
+      en: "Verify time-gated campus endpoints during evaluation, course-selection, and registration windows"
+    labels:
+      - "track: seasonal-windows"
+    keywords:
+      - "querypdpj"
+      - "mycospxk"
+      - "Xsxk"
+  - key: campus-subsystems
+    label:
+      zh-CN: "校园子系统探索"
+      en: "Campus Subsystems"
+    description:
+      zh-CN: "深挖教学云、学工、一站式、课程资源、就业与报修等更多校内平台"
+      en: "Explore and document additional HITSZ campus platforms beyond core EAS"
+    labels:
+      - "track: campus-subsystems"
+    keywords:
+      - "openapi/campus-services.openapi.json"
+      - "docs/06-student-affairs-and-services.md"
+
+roadmap:
+  - id: v1-0
+    tag: "v1.0 · Foundation"
+    title:
+      zh-CN: "首批 54 条协议与多语言参考客户端"
+      en: "Initial 54 Endpoints & Reference Clients"
+    description:
+      zh-CN: "CAS、EAS 基础、校园卡/图书馆/LIMS、Grader/GeniusTA、教师与 HOA 规范落地"
+      en: "Core EAS, campus card, library, LIMS, homework platforms, and teacher/HOA specs"
+    status: done
+    tracks:
+      - eas-readonly
+  - id: v1-1
+    tag: "v1.1 · Panorama"
+    title:
+      zh-CN: "教务全景深挖与 6 大校园子系统扩展"
+      en: "EAS Deep Dive & 6 Campus Subsystems"
+    description:
+      zh-CN: "扩展至 6 份 OpenAPI 3.1 / 154 条路径，覆盖学分进度真实接口、Web GPA、门户资讯 JSON、学工与一站式"
+      en: "Expanded to 6 OpenAPI 3.1 specs (154 paths) covering real credit progress, Web GPA, portal feeds, Xuegong, and Service Hall"
+    status: done
+    tracks:
+      - eas-readonly
+      - eas-workflows
+      - campus-subsystems
+  - id: v1-2
+    tag: "v1.2 · Community"
+    title:
+      zh-CN: "TaskDock 社区共建与窗口期补完"
+      en: "TaskDock Community Verification & Expansion"
+    description:
+      zh-CN: "面向社区开放内联 POST 核对、窗口期实测（评教/选课周）与更多校园子系统任务"
+      en: "Community-driven verification of POST schemas, seasonal windows, write workflows, and new subsystems"
+    status: active
+    tracks:
+      - eas-readonly
+      - eas-workflows
+      - seasonal-windows
+      - campus-subsystems
+
+privacy:
+  blockedPatterns: []

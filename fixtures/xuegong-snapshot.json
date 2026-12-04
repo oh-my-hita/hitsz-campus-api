@@ -1,0 +1,60 @@
+{
+  "profile": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "YHID": "2026000001",
+      "XM": "示例同学",
+      "XB": "男",
+      "XYDM": "01",
+      "XYMC": "计算机科学与技术学院",
+      "NJ": "2026",
+      "XSLB": "本科生",
+      "FDYXM": "张示例",
+      "SFZYZ": "1"
+    }
+  },
+  "applications": {
+    "isSuccess": true,
+    "msg": "",
+    "module": [
+      {
+        "slid": "sl-2026-0001",
+        "sqlx": "jxj",
+        "sqmc": "2025-2026学年学业奖学金申请",
+        "dqhj": 2,
+        "hjhslh": { "dqhj": 2, "hjh": 3 },
+        "url": "/xs/jxjsqls?jg=u"
+      }
+    ]
+  },
+  "scholarships": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "data": [
+        {
+          "ndmc": "2025-2026",
+          "jxjmc": "示例学业奖学金",
+          "djmc": "二等奖",
+          "je": "2000",
+          "dqhj": "已通过"
+        }
+      ]
+    }
+  },
+  "leaveRecords": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "data": [
+        {
+          "id": "qj-2026-0001",
+          "bt": "示例外出参加学术会议请假",
+          "clzt": "已通过",
+          "cjsj": "2026-03-10 09:00:00"
+        }
+      ]
+    }
+  }
+}

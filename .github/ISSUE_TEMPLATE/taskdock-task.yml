@@ -1,0 +1,33 @@
+name: "[Task] Community Task"
+description: "Create a structured AI-friendly community task tracked by TaskDock"
+title: "[Task] "
+labels: ["status: available"]
+body:
+  - type: input
+    id: track
+    attributes:
+      label: Track Label
+      description: "Optional track label: track: eas-readonly | track: eas-workflows | track: seasonal-windows | track: campus-subsystems"
+      placeholder: "track: eas-readonly"
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: "Clear objective and acceptance criteria"
+      value: |
+        ### Goal
+        Describe what should be implemented or fixed.
+
+        ### Entry Files
+        - path/to/file
+
+        ### Checklist
+        - [ ] Implement the change
+        - [ ] Add or update tests
+
+        ### Verify Command
+        ```sh
+        # test command
+        ```
+    validations:
+      required: true

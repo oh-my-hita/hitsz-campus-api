@@ -157,6 +157,30 @@ class HitszEasWebClient:
             )
         return parsed
 
+    def fetch_gpa(self) -> Dict[str, Any]:
+        return self._post_form("/cjgl/grcjcx/getgpa", {}, referer_path="/cjgl/grcjcx/go/1")
+
+    def fetch_required_credit_progress(self) -> Dict[str, Any]:
+        payload = self._post_form(
+            "/cjgl/cjzhtjcx/cjcx/queryBxkqk",
+            {},
+            referer_path="/cjgl/grcjcx/cjxqList",
+        )
+        return payload.get("content", payload)
+
+    def fetch_exams(self, year_code: str = "", term_code: str = "") -> List[Dict[str, Any]]:
+        form: Dict[str, str] = {}
+        if year_code:
+            form["xn"] = year_code
+        if term_code:
+            form["xq"] = term_code
+        payload = self._post_form(
+            "/kscxtj/queryXsksByxhList",
+            form,
+            referer_path="/kscxtj/queryXskscxByXh",
+        )
+        return payload.get("list", []) if isinstance(payload, dict) else []
+
 
 class CampusCardClient:
     """Reference client for HITSZ Info Portal Campus Card (dxcdp.hitsz.edu.cn/portal-api)."""
@@ -196,6 +220,17 @@ class CampusCardClient:
     def fetch_transactions(self, page: int = 1, page_size: int = 20) -> Dict[str, Any]:
         query = urllib.parse.urlencode({"status": "1", "pageNum": str(page), "pageSize": str(page_size)})
         return self._get(f"/portal-api/index/getBillDetailList?{query}")
+
+    def fetch_work_notices(self, page: int = 1, page_size: int = 10) -> List[Any]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/info/workNotice?{query}").get("data", [])
+
+    def fetch_app_entrances(self) -> List[Dict[str, Any]]:
+        return self._get("/portal-api/index/getAppEntrances").get("data", [])
+
+    def fetch_book_borrows(self, page: int = 1, page_size: int = 10) -> Dict[str, Any]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/index/getBookDetailList?{query}")
 
 
 class LibrarySmartWallSigner:
@@ -437,3 +472,86 @@ class TeacherHoaClient:
         if not parsed.get("ok"):
             raise CampusApiError(parsed.get("error", {}).get("message", "HOA error"))
         return parsed["data"]["results"]
+
+
+class XuegongClient:
+    """Reference client for HITSZ Student Affairs System (xuegong.hitsz.edu.cn)."""
+
+    def __init__(self, base_url: str, cookie_header: str, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.timeout = timeout
+
+    def _post_json(self, path: str, payload: Optional[Dict[str, Any]] = None) -> Any:
+        raw_body = json.dumps(payload or {}).encode("utf-8")
+        status, _, body = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers={
+                "Accept": "application/json, text/plain, */*",
+                "Content-Type": "application/json;charset=UTF-8",
+                "Origin": self.base_url,
+                "Referer": f"{self.base_url}/xs/mh",
+                "Cookie": self.cookie_header,
+            },
+            body=raw_body,
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"Xuegong session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Xuegong request failed (HTTP {status})")
+        parsed = json.loads(body)
+        if isinstance(parsed, dict) and parsed.get("isSuccess") is False:
+            raise CampusApiError(str(parsed.get("msg") or "Xuegong request failed"))
+        return parsed.get("module") if isinstance(parsed, dict) and "module" in parsed else parsed
+
+    def fetch_profile(self) -> Dict[str, Any]:
+        return self._post_json("/center/getjbxx")
+
+    def fetch_applications(self) -> List[Dict[str, Any]]:
+        return self._post_json("/center/getwdsq") or []
+
+    def fetch_scholarship_history(self) -> List[Dict[str, Any]]:
+        mod = self._post_json("/xs/jxjsqls/getjxjls") or {}
+        return mod.get("data", []) if isinstance(mod, dict) else []
+
+    def fetch_leave_records(self) -> List[Dict[str, Any]]:
+        mod = self._post_json("/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl") or {}
+        return mod.get("data", []) if isinstance(mod, dict) else []
+
+
+class ServiceHallClient:
+    """Reference client for HITSZ One-Stop Service Hall (i.hitsz.edu.cn/service)."""
+
+    def __init__(self, base_url: str, cookie_header: str, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.timeout = timeout
+
+    def _request_json(self, method: str, path: str, form: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        headers = {
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "X-Requested-With": "XMLHttpRequest",
+            "Cookie": self.cookie_header,
+        }
+        body: Optional[bytes] = None
+        if form is not None:
+            headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+            body = urllib.parse.urlencode(form).encode("utf-8")
+        status, _, raw = _http_request(method, f"{self.base_url}{path}", headers=headers, body=body, timeout=self.timeout)
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"ServiceHall session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"ServiceHall request failed (HTTP {status})")
+        return json.loads(raw)
+
+    def list_services(self, page_no: int = 1, page_size: int = 10) -> Dict[str, Any]:
+        return self._request_json(
+            "POST",
+            "/service/a/service/center/list",
+            {"pageNo": str(page_no), "pageSize": str(page_size)},
+        ).get("content", {})
+
+    def fetch_pending_tasks(self, page_no: int = 1) -> Dict[str, Any]:
+        return self._request_json("GET", f"/service/a/person/task/need?pageNo={int(page_no)}").get("content", {})

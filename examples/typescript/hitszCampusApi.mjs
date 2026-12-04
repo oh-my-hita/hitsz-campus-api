@@ -138,6 +138,23 @@ export class HitszEasWebClient {
       };
     });
   }
+
+  async fetchGpa() {
+    return this._postForm("/cjgl/grcjcx/getgpa", {}, "/cjgl/grcjcx/go/1");
+  }
+
+  async fetchRequiredCreditProgress() {
+    const payload = await this._postForm("/cjgl/cjzhtjcx/cjcx/queryBxkqk", {}, "/cjgl/grcjcx/cjxqList");
+    return payload.content ?? payload;
+  }
+
+  async fetchExams(yearCode = "", termCode = "") {
+    const form = {};
+    if (yearCode) form.xn = yearCode;
+    if (termCode) form.xq = termCode;
+    const payload = await this._postForm("/kscxtj/queryXsksByxhList", form, "/kscxtj/queryXskscxByXh");
+    return payload.list ?? [];
+  }
 }
 
 export class CampusCardClient {
@@ -184,6 +201,22 @@ export class CampusCardClient {
       pageSize: String(pageSize),
     }).toString();
     return this._get(`/portal-api/index/getBillDetailList?${qs}`);
+  }
+
+  async fetchWorkNotices(page = 1, pageSize = 10) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    const payload = await this._get(`/portal-api/info/workNotice?${qs}`);
+    return payload.data ?? [];
+  }
+
+  async fetchAppEntrances() {
+    const payload = await this._get("/portal-api/index/getAppEntrances");
+    return payload.data ?? [];
+  }
+
+  async fetchBookBorrows(page = 1, pageSize = 10) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    return this._get(`/portal-api/index/getBookDetailList?${qs}`);
   }
 }
 
@@ -369,5 +402,93 @@ export class TeacherHoaClient {
     const parsed = await resp.json();
     if (!parsed.ok) throw new CampusApiError(parsed.error?.message ?? "HOA error");
     return parsed.data.results;
+  }
+}
+
+export class XuegongClient {
+  constructor(baseUrl, cookieHeader) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+  }
+
+  async _postJson(path, body = {}) {
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json;charset=UTF-8",
+        Origin: this.baseUrl,
+        Referer: `${this.baseUrl}/xs/mh`,
+        Cookie: this.cookieHeader,
+      },
+      body: JSON.stringify(body),
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`Xuegong session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`Xuegong request failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (parsed && parsed.isSuccess === false) {
+      throw new CampusApiError(String(parsed.msg || "Xuegong request failed"));
+    }
+    return parsed && "module" in parsed ? parsed.module : parsed;
+  }
+
+  async fetchProfile() {
+    return this._postJson("/center/getjbxx");
+  }
+
+  async fetchApplications() {
+    return (await this._postJson("/center/getwdsq")) ?? [];
+  }
+
+  async fetchScholarshipHistory() {
+    const mod = (await this._postJson("/xs/jxjsqls/getjxjls")) ?? {};
+    return mod.data ?? [];
+  }
+
+  async fetchLeaveRecords() {
+    const mod = (await this._postJson("/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl")) ?? {};
+    return mod.data ?? [];
+  }
+}
+
+export class ServiceHallClient {
+  constructor(baseUrl, cookieHeader) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+  }
+
+  async _requestJson(method, path, form = null) {
+    const headers = {
+      Accept: "application/json, text/javascript, */*; q=0.01",
+      "X-Requested-With": "XMLHttpRequest",
+      Cookie: this.cookieHeader,
+    };
+    const init = { method, redirect: "manual", headers };
+    if (form !== null) {
+      headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8";
+      init.body = new URLSearchParams(form).toString();
+    }
+    const resp = await fetch(`${this.baseUrl}${path}`, init);
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`ServiceHall session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`ServiceHall request failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async listServices(pageNo = 1, pageSize = 10) {
+    const payload = await this._requestJson("POST", "/service/a/service/center/list", {
+      pageNo: String(pageNo),
+      pageSize: String(pageSize),
+    });
+    return payload.content ?? {};
+  }
+
+  async fetchPendingTasks(pageNo = 1) {
+    const payload = await this._requestJson("GET", `/service/a/person/task/need?pageNo=${Number(pageNo)}`);
+    return payload.content ?? {};
   }
 }

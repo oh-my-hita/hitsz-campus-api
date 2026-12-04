@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Academic System (EAS) API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Unofficial community OpenAPI 3.1 specification for HITSZ EAS mobile (mjw) and web (jw) endpoints.",
-    "description": "Compiled from OH-MY-HITA Android and Desktop clients. Supports both mobile SpringBoot endpoints (mjw.hitsz.edu.cn/incoSpringBoot) and web session endpoints (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn).",
+    "description": "Compiled from OH-MY-HITA Android/Desktop clients and live read-only exploration of jw.hitsz.edu.cn. Supports both mobile SpringBoot endpoints (mjw.hitsz.edu.cn/incoSpringBoot) and web session endpoints (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn).",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -305,6 +305,119 @@
           "kclbmc": { "type": "string", "example": "专业核心" },
           "kcxzmc": { "type": "string", "example": "必修" },
           "DGJSMC": { "type": "string", "example": "李示例" }
+        }
+      },
+      "WebGpaSummary": {
+        "type": "object",
+        "properties": {
+          "GPA": { "type": "number", "example": 3.85 },
+          "GPA_QBJQKC": { "type": "number", "example": 3.82 },
+          "GPA_QBJQKC_PM": { "type": "integer", "example": 15 },
+          "GPA_QBJQKC_PM_FW": { "type": "integer", "example": 160 },
+          "PJXFJ": { "type": "number", "example": 89.45 },
+          "PJXFJ_PM": { "type": "integer", "example": 18 },
+          "PJXFJ_PM_FW": { "type": "integer", "example": 160 },
+          "QBKCPJXFJ": { "type": "number", "example": 88.9 },
+          "HDXF": { "type": "number", "example": 96.5 },
+          "TGKC": { "type": "integer", "example": 34 },
+          "PM": { "type": "integer", "example": 15 },
+          "ZRS": { "type": "integer", "example": 160 },
+          "BL": { "type": "number", "example": 9.38 }
+        }
+      },
+      "WebScoreRecord": {
+        "type": "object",
+        "properties": {
+          "xnxq": { "type": "string", "example": "2025-2026-1" },
+          "xnxqmc": { "type": "string", "example": "2025-2026秋季" },
+          "kcdm": { "type": "string", "example": "COMP1001" },
+          "kcmc": { "type": "string", "example": "数据结构与算法" },
+          "kcmc_en": { "type": "string", "example": "Data Structures and Algorithms" },
+          "kcxz": { "type": "string", "example": "必修" },
+          "kclb": { "type": "string", "example": "专业核心" },
+          "xf": { "type": ["number", "string"], "example": 4.0 },
+          "xs": { "type": ["number", "string"], "example": 64 },
+          "zzcj": { "type": ["string", "number"], "example": "92" },
+          "zpcj": { "type": ["string", "number"], "example": "92" },
+          "zzzscj": { "type": ["number", "string"], "example": 92 },
+          "sfjg": { "type": "string", "example": "1" },
+          "khfs": { "type": "string", "example": "考试" },
+          "bkcx": { "type": "string", "example": "初修" },
+          "yxmc": { "type": "string", "example": "计算机科学与技术学院" },
+          "rwh": { "type": "string", "example": "2025-2026-1-COMP1001-01" }
+        }
+      },
+      "WebExamRecord": {
+        "type": "object",
+        "properties": {
+          "XN": { "type": "string", "example": "2025-2026" },
+          "XQ": { "type": "string", "example": "2" },
+          "KCDM": { "type": "string", "example": "COMP2001" },
+          "KCMC": { "type": "string", "example": "操作系统" },
+          "KCMC_EN": { "type": "string", "example": "Operating Systems" },
+          "DJZ": { "type": ["integer", "string"], "example": 18 },
+          "XQJ": { "type": ["integer", "string"], "example": 1 },
+          "XQJMC": { "type": "string", "example": "星期一" },
+          "KSRQ": { "type": "string", "format": "date", "example": "2026-06-22" },
+          "KSSJDMC": { "type": "string", "example": "期末考试" },
+          "KSJTSJ": { "type": "string", "example": "09:00-11:00" },
+          "JXLMC": { "type": "string", "example": "T2教学楼" },
+          "CDMC": { "type": "string", "example": "T2301" },
+          "ZWH": { "type": ["string", "integer"], "example": "18" }
+        }
+      },
+      "WebRequiredCreditProgress": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "content": {
+            "type": "object",
+            "properties": {
+              "yqmsxf": {
+                "type": "object",
+                "properties": {
+                  "YQMS": { "type": ["string", "integer"], "example": "58" },
+                  "YQXF": { "type": ["string", "number"], "example": "160.0" }
+                }
+              },
+              "ywcms": { "type": ["string", "integer"], "example": "34" },
+              "ywcxf": { "type": ["string", "number"], "example": "96.5" },
+              "wwcms": { "type": ["string", "integer"], "example": "24" },
+              "wwcxf": { "type": ["string", "number"], "example": "63.5" }
+            }
+          }
+        }
+      },
+      "WebClassroomPageItem": {
+        "type": "object",
+        "properties": {
+          "DM": { "type": "string", "example": "T2301" },
+          "MC": { "type": "string", "example": "T2301" },
+          "MC_EN": { "type": "string", "example": "T2301" },
+          "ZWS": { "type": "integer", "example": 120 },
+          "SFJTJS": { "type": "string", "example": "0" },
+          "SFKJ": { "type": "string", "example": "1" }
+        }
+      },
+      "CodeLabelOption": {
+        "type": "object",
+        "properties": {
+          "DM": { "type": "string", "example": "T2" },
+          "MC": { "type": "string", "example": "T2教学楼" },
+          "MC_EN": { "type": ["string", "null"], "example": "Building T2" }
+        }
+      },
+      "TimetablePeriodRule": {
+        "type": "object",
+        "properties": {
+          "dj": { "type": ["integer", "string"], "example": 1 },
+          "xj": { "type": ["integer", "string"], "example": 1 },
+          "djms": { "type": "string", "example": "第一大节" },
+          "xjms": { "type": "string", "example": "第1节" },
+          "kssj": { "type": "string", "example": "08:30" },
+          "jssj": { "type": "string", "example": "09:20" },
+          "ksjc": { "type": ["integer", "string"], "example": 1 },
+          "jsjc": { "type": ["integer", "string"], "example": 2 }
         }
       }
     }
@@ -977,8 +1090,9 @@
     "/bysh/creditProgressSummary": {
       "post": {
         "tags": ["WebAcademic"],
-        "summary": "Reference schema for Shenzhen credit progress summary payload",
-        "description": "Documents the ShenzhenCreditProgressParser data contract (required/completed/remaining credits, category table xflbyq, and course group tree).",
+        "deprecated": true,
+        "summary": "Legacy reference schema for Shenzhen credit progress summary payload",
+        "description": "Deprecated placeholder route kept for backward compatibility. Use the live-verified endpoints /cjgl/cjzhtjcx/cjcx/queryBxkqk, /cjgl/cjzhtjcx/cjcx/queryXflbyq1, /cjgl/cjzhtjcx/cjcx/queryMkyq, and /cjgl/cjzhtjcx/cjcx/queryFaKzkc.",
         "security": [{ "EasWebCookie": [] }],
         "responses": {
           "200": {
@@ -990,6 +1104,451 @@
             }
           }
         }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/getXs": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch student academic-plan context for credit progress page",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)" } }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryfah": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query current student training plan identifier (FAH / BGID / PYFADM)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Plan identifier object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "BGID": { "type": "string", "example": "0" },
+                    "FAH": { "type": "string", "example": "PLAN-2026-CS-01" },
+                    "PYFADM": { "type": "string", "example": "PLAN-2026-CS-01" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryBxkqk": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query required-course credit and course count progress summary",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Required-course credit progress",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebRequiredCreditProgress" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryXflbyq1": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query credit category requirements (xflbyq) and preloaded course completion list",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Category credit requirements and course rows" } }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryMkyq": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query hierarchical training-plan module requirement tree (mkyq)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)" } }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryFaKzkc": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query per-module course completion and score list under a training plan group",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated course completion records for a module group" } }
+      }
+    },
+    "/cjgl/grcjcx/grcjcx": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query personal course scores on Web EAS (supports term/category filters and pagination)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Paginated Web EAS score list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 200 },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer", "example": 2 },
+                        "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebScoreRecord" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cjgl/grcjcx/getgpa": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch Web EAS cumulative GPA, weighted average (PJXFJ), and cohort rankings",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "GPA and ranking metrics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebGpaSummary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cjgl/grcjcx/qzcjcx": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query midterm course scores on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated midterm scores" } }
+      }
+    },
+    "/cjgl/grcjcx/dyxwList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query major degree course scores list",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated major degree scores" } }
+      }
+    },
+    "/cjgl/grcjcx/yxwbhgList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query failed / not-yet-passed major courses list",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated failed courses list" } }
+      }
+    },
+    "/cjgl/grcjcx/bxkhgcjList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query passed required courses list",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated passed required courses" } }
+      }
+    },
+    "/cjgl/grcjcx/bkcxbjList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List retake / make-up exam status dictionary options",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Status dictionary options",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CodeLabelOption" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryqzcjlist": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List midterm scores summary table on credit progress page",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Midterm score summary array" } }
+      }
+    },
+    "/Xiaoli/queryMonthList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query academic school calendar (months, teaching weeks, and holiday markers)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Academic calendar payload with xnxqList and monthly week grids" } }
+      }
+    },
+    "/component/dq_xnxq": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch current active academic year and semester",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Current term envelope ({code, content: {XN, XNMC, XQ, XQMC}})" } }
+      }
+    },
+    "/kbfbsz/querydqxnxq": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch current published timetable academic term",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Published timetable term ({XN, XNXQ, XQ})" } }
+      }
+    },
+    "/component/queryKbjg": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query timetable structure and period start/end clock times",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Timetable period rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 200 },
+                    "content": { "type": "array", "items": { "$ref": "#/components/schemas/TimetablePeriodRule" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/component/queryrclbdata": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List personal schedule category color codes for EAS floating calendar",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Schedule category list ([{COLOR, DM, MC, MC_EN}])" } }
+      }
+    },
+    "/component/querygrrclist": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List calendar date markers for personal EAS schedule",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Calendar day markers ([{Y, M, D, LB, LBMC, COLOR}])" } }
+      }
+    },
+    "/component/queryrcxxlist": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query personal EAS schedule detail items",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Schedule detail items ([{ID, BT, NR, KCMC, KSJC, SJ, LB, COLOR}])" } }
+      }
+    },
+    "/kscxtj/queryXsksByxhList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query structured personal exam schedule on Web EAS (includes seat number ZWH)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Paginated Web EAS exam schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "integer", "example": 2 },
+                    "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebExamRecord" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/component/queryKssjdByPylx": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List exam time-period filter options for Web exam inquiry",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Exam period options envelope" } }
+      }
+    },
+    "/cdkb/querycdzyleftzhou": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query weekly empty classrooms and room occupancy on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Paginated classroom list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "integer", "example": 12 },
+                    "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebClassroomPageItem" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pksd/queryxiaoquList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List campus dictionary options for Web classroom lookup",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Campus code list" } }
+      }
+    },
+    "/pksd/queryjxlList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List teaching building dictionary options on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Building code list" } }
+      }
+    },
+    "/pksd/querycdlbList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List room category dictionary options on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Room category list" } }
+      }
+    },
+    "/kck/kcxxwh/queryKcxxwhList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Search university-wide course catalog on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated course catalog results" } }
+      }
+    },
+    "/Xsxktz/queryRwxxcxList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query university-wide course timetable tasks (undergraduate / postgraduate)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated teaching task list (rwList)" } }
+      }
+    },
+    "/Xsxktz/queryXlcxList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query week and period filter metadata for school-wide timetable",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Period list (jclist) and week list (zclist)" } }
+      }
+    },
+    "/Xsxkcq/queryCqjgcxList": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query course selection lottery results (xkxxList)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)" } }
+      }
+    },
+    "/Xsxk/queryXkdqXnxq": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch active course selection term parameters on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)" } }
+      }
+    },
+    "/Xsxk/queryYxkc": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List enrolled courses and course-selection cart on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Enrolled courses and cart list (xkgwcList, kbjclist)" } }
+      }
+    },
+    "/Xsxk/queryKxrw": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Search selectable course tasks on Web EAS",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated selectable course tasks with XsxkPage model" } }
+      }
+    },
+    "/user/mk": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "List top-level EAS navigation menu modules for current user role",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Top-level menu module array" } }
+      }
+    },
+    "/user/getMknodeMore": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch nested EAS navigation menu items grouped by parent module code",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Map of parent qxdm to child menu items" } }
+      }
+    },
+    "/component/queryTongZhiGongGao": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch EAS homepage announcements and notices",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Notice array ([{id, bt, nr, fj, fssj, sfzd}])" } }
+      }
+    },
+    "/component/queryShouCang": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch pinned shortcut links on EAS student homepage",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Favorite menu items array" } }
+      }
+    },
+    "/UserManager/queryxszcxx": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query semester registration status on EAS student homepage",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Registration status array (returns ['暂未开放'] outside registration window)" } }
+      }
+    },
+    "/UserManager/querypdpj": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Check pending teaching evaluation tasks on EAS student homepage",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Pending evaluation tasks (empty outside evaluation window)" } }
+      }
+    },
+    "/xjgl/xjxxxg/queryBkxgxsxx": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Fetch detailed student academic status profile (sensitive personal data; read-only)",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Detailed student status record (must be anonymized in any example or log)" } }
+      }
+    },
+    "/bysjcomponent/queryBynfxs": {
+      "post": {
+        "tags": ["WebAcademic"],
+        "summary": "Query graduation thesis / design stage open time windows",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Graduation project schedule windows for major/minor tracks" } }
       }
     }
   }

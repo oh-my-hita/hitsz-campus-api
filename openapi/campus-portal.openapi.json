@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Campus Portal, Library & Lab LIMS API",
-    "version": "1.0.0",
-    "summary": "Unofficial OpenAPI 3.1 spec covering Campus Card (dxcdp), UTSZ Library Smart-Wall & Silent Pod Reservation (utszlib), and Lab Center (GvSun LIMS).",
+    "version": "1.1.0",
+    "summary": "Unofficial OpenAPI 3.1 spec covering HITSZ Unified Info Portal (dxcdp: campus card, notices/news, app directory, library borrows, my applications), UTSZ Library Smart-Wall & Silent Pod Reservation (utszlib), and Lab Center (GvSun LIMS).",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -29,6 +29,7 @@
   ],
   "tags": [
     { "name": "CampusCard", "description": "dxcdp.hitsz.edu.cn/portal-api balance, spending, and transaction history" },
+    { "name": "PortalInfo", "description": "dxcdp.hitsz.edu.cn/portal-api user profile, app directory, library borrows, applications, and JSON campus notices" },
     { "name": "LibrarySmartWall", "description": "utszlib.edu.cn/smart-wall_api real-time occupancy" },
     { "name": "LibrarySilentPod", "description": "utszlib.edu.cn/space-reservation-fg study pod booking" },
     { "name": "LabLims", "description": "lab.hitsz.edu.cn/hitszlims lab course schedule" }
@@ -197,6 +198,37 @@
           "subUserContactsIds": { "type": "array", "items": { "type": "integer" }, "example": [] },
           "notes": { "type": "string", "example": "自习讨论" }
         }
+      },
+      "PortalAppEntrance": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "app-eas-01" },
+          "name": { "type": "string", "example": "本研教学管理与服务" },
+          "type": { "type": "string", "example": "xxpt" },
+          "url": { "type": "string", "example": "http://jw.hitsz.edu.cn/cas" },
+          "deptName": { "type": "string", "example": "教务部" },
+          "visitsCount": { "type": "integer", "example": 12500 }
+        }
+      },
+      "PortalBookBorrowResponse": {
+        "type": "object",
+        "required": ["code", "rows"],
+        "properties": {
+          "code": { "type": "integer", "example": 0 },
+          "msg": { "type": "string", "example": "success" },
+          "pageNum": { "type": "integer", "example": 1 },
+          "total": { "type": "integer", "example": 1 },
+          "rows": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "PortalInfoFeedResponse": {
+        "type": "object",
+        "required": ["code", "data"],
+        "properties": {
+          "code": { "type": "integer", "example": 0 },
+          "msg": { "type": "string", "example": "success" },
+          "data": { "type": "array", "items": {} }
+        }
       }
     }
   },
@@ -274,6 +306,213 @@
                 "schema": { "$ref": "#/components/schemas/CampusCardTransactionsResponse" }
               }
             }
+          }
+        }
+      }
+    },
+    "/portal-api/system/getUserInfo": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch authenticated portal user profile and department office hierarchy",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "responses": { "200": { "description": "Portal user profile envelope ({code, msg, data})" } }
+      }
+    },
+    "/portal-api/system/getUserPic": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch portal user avatar URL or image data",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "responses": { "200": { "description": "Avatar payload ({code, msg, data})" } }
+      }
+    },
+    "/portal-api/index/getAppEntrances": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "List official HITSZ campus subsystem app entrances (xxpt and xxxt)",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Campus subsystem directory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 0 },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/PortalAppEntrance" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/portal-api/index/getHotAppEntrances": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "List top campus subsystem entrances ranked by visitsCount",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "responses": { "200": { "description": "Hot campus app list" } }
+      }
+    },
+    "/portal-api/index/getBookDetailList": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch paginated library book borrowing records via portal",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated library borrow records",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PortalBookBorrowResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/portal-api/service/new/s": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "List newest online campus services and guides",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": { "200": { "description": "Newest services list" } }
+      }
+    },
+    "/portal-api/service/ranking/day": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "List daily top-ranked campus services",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": { "200": { "description": "Daily service ranking list" } }
+      }
+    },
+    "/portal-api/personal/myApply": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "List current user portal service applications (status=0 in progress, status=1 completed)",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["0", "1"], "default": "0" } },
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": { "200": { "description": "Paginated user application list" } }
+      }
+    },
+    "/portal-api/info/workNotice": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch campus work notices (工作通知) as JSON rows",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Work notices JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+          }
+        }
+      }
+    },
+    "/portal-api/info/news": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch campus headline news (校区要闻) as JSON",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campus news JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+          }
+        }
+      }
+    },
+    "/portal-api/info/synthesizeNews": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch comprehensive campus news (综合新闻) as JSON",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comprehensive news JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+          }
+        }
+      }
+    },
+    "/portal-api/info/meetingActivities": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch campus lectures and meeting activities (会议活动) as JSON",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Meeting activities JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+          }
+        }
+      }
+    },
+    "/portal-api/info/announcementPublicity": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch public announcements and notices (公告公示) as JSON",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Announcements JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+          }
+        }
+      }
+    },
+    "/portal-api/info/information": {
+      "get": {
+        "tags": ["PortalInfo"],
+        "summary": "Fetch general campus information feed (综合信息) as JSON",
+        "security": [{ "PortalHeaderAuth": [] }],
+        "parameters": [
+          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "General info JSON feed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
           }
         }
       }

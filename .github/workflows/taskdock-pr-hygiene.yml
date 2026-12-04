@@ -1,0 +1,16 @@
+name: TaskDock PR Hygiene
+
+on:
+  pull_request:
+    types: [ opened, edited, synchronize, reopened ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  hygiene:
+    uses: kajimi16/taskdock/.github/workflows/reusable-pr-hygiene.yml@v0.3
+    with:
+      taskdock_ref: v0.3
+    secrets: inherit

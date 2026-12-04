@@ -1,0 +1,43 @@
+{
+  "total": 2,
+  "list": [
+    {
+      "ROW_ID": 1,
+      "XN": "2025-2026",
+      "XQ": "2",
+      "XH": "2026000001",
+      "XM": "示例同学",
+      "KCDM": "COMP2001",
+      "KCMC": "操作系统",
+      "KCMC_EN": "Operating Systems",
+      "DJZ": 18,
+      "XQJ": 1,
+      "XQJMC": "星期一",
+      "KSRQ": "2026-06-22",
+      "KSSJDMC": "期末考试",
+      "KSJTSJ": "09:00-11:00",
+      "JXLMC": "T2教学楼",
+      "CDMC": "T2301",
+      "ZWH": "18"
+    },
+    {
+      "ROW_ID": 2,
+      "XN": "2025-2026",
+      "XQ": "2",
+      "XH": "2026000001",
+      "XM": "示例同学",
+      "KCDM": "MATH1001",
+      "KCMC": "高等数学（上）",
+      "KCMC_EN": "Calculus I",
+      "DJZ": 18,
+      "XQJ": 3,
+      "XQJMC": "星期三",
+      "KSRQ": "2026-06-24",
+      "KSSJDMC": "期末考试",
+      "KSJTSJ": "14:30-16:30",
+      "JXLMC": "T3教学楼",
+      "CDMC": "T3204",
+      "ZWH": "09"
+    }
+  ]
+}

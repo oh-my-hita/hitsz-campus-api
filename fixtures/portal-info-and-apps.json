@@ -1,0 +1,56 @@
+{
+  "workNotice": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "关于2026年春季学期课程选退课安排的通知",
+        "教务部",
+        "2026-03-01",
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10001"
+      ],
+      [
+        "关于开展2026年校园开放日志愿服务的通知",
+        "学生工作部",
+        "2026-03-05",
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10002"
+      ]
+    ]
+  },
+  "appEntrances": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      {
+        "id": "app-eas-01",
+        "name": "本研教学管理与服务",
+        "type": "xxpt",
+        "url": "http://jw.hitsz.edu.cn/cas",
+        "deptName": "教务部",
+        "visitsCount": 12500
+      },
+      {
+        "id": "app-xg-02",
+        "name": "学工系统",
+        "type": "xxpt",
+        "url": "http://xuegong.hitsz.edu.cn/cas",
+        "deptName": "学生工作部",
+        "visitsCount": 8600
+      }
+    ]
+  },
+  "bookBorrows": {
+    "code": 0,
+    "msg": "success",
+    "pageNum": 1,
+    "total": 1,
+    "rows": [
+      {
+        "bookName": "深入理解计算机系统",
+        "borrowDate": "2026-03-01",
+        "dueDate": "2026-04-01",
+        "status": "在借"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+# 06 — 学工系统、一站式服务大厅与校园子系统协议
+
+本节记录通过只读实测确认的 HITSZ 其余核心校园子系统接口协议，OpenAPI 3.1 规范见 [`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)。
+
+---
+
+## 1. 学工系统 (`https://xuegong.hitsz.edu.cn`)
+
+- **CAS 入口**：`http://xuegong.hitsz.edu.cn/cas` -> 自动跳转至 `https://xuegong.hitsz.edu.cn/xs/mh`
+- **认证方式**：CAS SSO 建立的业务 Cookie 会话；绝大多数业务接口采用 `POST` + `Content-Type: application/json`，统一返回 `{isSuccess: boolean, module: ..., msg: string}`。
+
+### 1.1 已实测核心只读端点
+
+| 功能 | 方法与路径 | 关键返回结构 |
+| --- | --- | --- |
+| 基本信息与辅导员 | `POST /center/getjbxx` | `module.{YHID, XM, XB, XYDM, XYMC, NJ, XSLB, FDYXM, SFZYZ}` |
+| 我的待办 | `POST /center/getXsdb` | `module[]` 待办数组 |
+| 未读消息数 | `POST /center/gettsxx` | `module.XXSL`（整数） |
+| 我的申请审批流 | `POST /center/getwdsq` | `module[].{slid, sqlx, sqmc, dqhj, hjhslh, jdmx, url}` |
+| 个人照片 | `GET /center/getZp` | 图片流 |
+| 奖学金申请历史 | `POST /xs/jxjsqls/getjxjls` | `module.data[]`（学年度、名称、等级、金额、当前环节） |
+| 荣誉称号历史 | `POST /xs/rychsqls/getrychls` | `module.data[]` |
+| 请假/销假记录 | `POST /zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl` | `module.data[].{id, bt, bdmc, bmmc, cjsj, clzt, clrxm, clyj}` |
+| 学年度字典 | `POST /xtgl/nddmbgl/getndlist` | `[{id, nddm, ndmc, kssj, jssj}]` |
+
+---
+
+## 2. 一站式服务大厅 (`https://i.hitsz.edu.cn/service`)
+
+- **CAS 入口**：`http://i.hitsz.edu.cn/service` -> `https://i.hitsz.edu.cn/service/a/index`（Cookie 会话）
+- **覆盖范围**：12 个校内职能部门共约 150 项服务（其中 111 项支持线上办理）。
+
+| 功能 | 方法与路径 | 参数与返回要点 |
+| --- | --- | --- |
+| 服务目录检索 | `POST /service/a/service/center/list` | `form-urlencoded`；`content.{count, pageNo, pageSize, list[{id, name, appName, way, role, evaluateScore}]}` |
+| 办事指南详情页 | `GET /service/a/service/bszn?serviceId=<id>` | 服务端渲染指南 HTML |
+| 我的待办 | `GET /service/a/person/task/need?pageNo=1` | `{code, content:{count, pageNo, pageSize, list[]}, msg}` |
+| 我的已办 | `GET /service/a/person/task/done?pageNo=1` | 同上分页结构 |
+| 我发起的事项 | `GET /service/a/person/mytask?pageNo=1` | 同上分页结构 |
+| 推荐服务 / 限额 | `POST /service/a/person/recommend` / `limited` | `{code, content[], msg}` |
+
+---
+
+## 3. 校内办公/综合信息网 (`http://info.hitsz.edu.cn`)
+
+- **CAS 入口**：访问 `https://info.hitsz.edu.cn/` -> `/system/resource/code/auth/caslogin.jsp?owner=<owner_id>` -> 落至 `http://info.hitsz.edu.cn/index.jsp`（VSB 博达网站群，纯服务端渲染 JSP）。
+- **日常通知优先建议**：若只需要「工作通知 / 会议活动 / 公告公示 / 校区要闻 / 综合信息」的 JSON 数据，建议优先使用综合门户 [`dxcdp.hitsz.edu.cn/portal-api/info/*`](03-campus-portal.md)；需要完整 24 栏目或正文/高级检索时再访问 `info.hitsz.edu.cn`。
+- **核心路由**：
+  - 栏目列表：`GET /list.jsp?urltype=tree.TreeTempUrl&wbtreeid=<id>`
+  - 正文详情：`GET /content.jsp?urltype=news.NewsContentUrl&wbtreeid=<id>&wbnewsid=<news_id>`
+  - 高级检索：`POST /gjjslby.jsp?wbtreeid=1021`（表单键：`INTEXT`, `condition`, `fromtime`, `totime`, `wbnewsfield`, `Find`, `entrymode`, `INTEXT2`, `news_search_code`, `wbtreeids`）
+- **完整 24 栏目 `wbtreeid` 映射**：
+  - 主分类：信息汇总 `1053`、工作通知 `1023`、会议活动 `1024`、公告公示 `1025`、综合信息 `1026`
+  - 部门专栏：党务工作 `1027`、内审工作 `1083`、教务教学 `1028`、科学研究 `1029`、学生工作 `1030`、群团工作 `1031`、招生就业 `1032`、发展规划 `1033`、人力资源 `1034`、国际合作 `1035`、财务信息 `1036`、资产管理 `1037`、实验教学 `1038`、网络安全 `1039`、档案信息 `1040`、继续教育 `1041`、校友工作 `1042`、综合事务 `1043`、生活服务 `1044`
+
+---
+
+## 4. 一体化教学云平台 (`https://jxypt.hitsz.edu.cn/ve/`)
+
+- **CAS 入口**：自动跳转 `/ve/back/rp/common/rpIndex.shtml?method=studyCourseIndex&sessionId=<id>`（Cookie + URL `sessionId`）。
+- **页面路由（`.shtml?method=...` 为主）**：
+  - 首页与课表：`studyCourseIndex`（我的课程）、`myTimeTableDetail.shtml?method=skipIndex`（我的课表）、`resourceSpace.shtml?method=toResourceSpace`（资源空间）、`myjpushlist.shtml?method=courseList`（用户通知）
+  - 单门课程子模块：`getStudyCourseLiveList`（课程视频）、`getStudyCourseCutLiveList`（微课）、`studyCoursewareList`（课堂课件）、`teachCourseNoteDeatil`（学生笔记）、`teachHomeWorkDeatil`（课后作业）、`stuSignDetails`（考勤详情）、`testCenter.shtml?method=stuExamList`（课堂测验）、`stuCenterQuestionList`（课堂试题）
+  - JSON XHR：`POST /ve/back/evalManage.shtml?method=...` -> `{flag, myConductEvalList[], myFinishEvalList[]}`
+
+---
+
+## 5. 宿管/公寓系统 (`https://gongyu.hitsz.edu.cn`)
+
+- **CAS 入口**：`http://10.248.17.96/casLogin` -> `GET /prod-api/cas/auth/loginUrl` -> CAS 回调 `POST https://gongyu.hitsz.edu.cn/prod-api/cas/auth/callback`（RuoYi-Vue-Plus 架构，Token + `clientid`）。
+- **学生角色可见端点**：`GET /prod-api/system/menu/getRouters`（学生返回空路由 `[]`）、`GET /prod-api/system/notice/getNewestOne`、`GET /prod-api/system/userMessage/listCurrent`、`GET /prod-api/workflow/task/pageByTaskWait`、`GET /prod-api/safetycheck/issue/myIssueCount`、`GET /prod-api/buildingStat/count`、`GET /prod-api/system/dict/data/type/<dictType>`。
+
+---
+
+## 6. 学费查询与实测异常系统备忘
+
+- **学费管理系统 (`https://xuefei.hitsz.edu.cn:8333/hgdrcm/a/casStu/info`)**：CAS 自动登录，纯服务端渲染 HTML；支持 `GET /hgdrcm/a/casStu/info?cas_stu_id=<id>`（个人信息）与 `POST /hgdrcm/a/casStu/payList?stuId=<id>`（历史缴费记录，只读，绝不涉及支付写入）。
+- **Blackboard (`https://bb.hitsz.edu.cn/`)**：当前实测返回 `net::ERR_EMPTY_RESPONSE`（不可达）。
+- **信息化报修 (`http://baoxiu.hitsz.edu.cn/`)**：CAS 发票跳转至 `https://baoxiu.hitsz.edu.cn/OAuth?ticket=...` 后服务端 TLS 证书过期（`net::ERR_CERT_DATE_INVALID`），客户端不得关闭证书校验绕过。

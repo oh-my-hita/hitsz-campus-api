@@ -17,9 +17,11 @@ from hitsz_campus_api import (
     GraderClient,
     HitszEasWebClient,
     LibrarySmartWallSigner,
+    ServiceHallClient,
     SessionExpiredError,
     SilentPodSigner,
     TeacherHoaClient,
+    XuegongClient,
     parse_lims_schedule_rows,
 )
 
@@ -58,6 +60,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/portal-api/index/getBillDetailList":
             self._send_json(200, self.fixtures["card_tx"])
+            return
+        if path == "/portal-api/info/workNotice":
+            self._send_json(200, self.fixtures["portal_info"]["workNotice"])
+            return
+        if path == "/portal-api/index/getAppEntrances":
+            self._send_json(200, self.fixtures["portal_info"]["appEntrances"])
+            return
+        if path == "/portal-api/index/getBookDetailList":
+            self._send_json(200, self.fixtures["portal_info"]["bookBorrows"])
+            return
+        if path == "/service/a/person/task/need":
+            self._send_json(200, self.fixtures["ihitsz"]["pendingTasks"])
             return
         if path == "/api/auth/current_user/":
             if self.headers.get("Cookie") != "sessionid=example-grader-placeholder":
@@ -111,6 +125,30 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/xszykb/queryxszykbzong":
             self._send_json(200, self.fixtures["eas_timetable"])
             return
+        if path == "/cjgl/grcjcx/getgpa":
+            self._send_json(200, self.fixtures["eas_gpa_web"]["gpa"])
+            return
+        if path == "/cjgl/cjzhtjcx/cjcx/queryBxkqk":
+            self._send_json(200, self.fixtures["eas_gpa_web"]["requiredProgress"])
+            return
+        if path == "/kscxtj/queryXsksByxhList":
+            self._send_json(200, self.fixtures["eas_exams_web"])
+            return
+        if path == "/center/getjbxx":
+            self._send_json(200, self.fixtures["xuegong"]["profile"])
+            return
+        if path == "/center/getwdsq":
+            self._send_json(200, self.fixtures["xuegong"]["applications"])
+            return
+        if path == "/xs/jxjsqls/getjxjls":
+            self._send_json(200, self.fixtures["xuegong"]["scholarships"])
+            return
+        if path == "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl":
+            self._send_json(200, self.fixtures["xuegong"]["leaveRecords"])
+            return
+        if path == "/service/a/service/center/list":
+            self._send_json(200, self.fixtures["ihitsz"]["catalog"])
+            return
         if path == "/v1/courses:search":
             self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
             return
@@ -125,8 +163,13 @@ class HitszCampusApiTest(unittest.TestCase):
             "eas_profile": load_fixture("eas-profile.json"),
             "eas_terms": load_fixture("eas-terms.json"),
             "eas_timetable": load_fixture("eas-timetable-web.json"),
+            "eas_gpa_web": load_fixture("eas-gpa-web.json"),
+            "eas_exams_web": load_fixture("eas-exams-web.json"),
             "card_summary": load_fixture("campus-card-summary.json"),
             "card_tx": load_fixture("campus-card-transactions.json"),
+            "portal_info": load_fixture("portal-info-and-apps.json"),
+            "xuegong": load_fixture("xuegong-snapshot.json"),
+            "ihitsz": load_fixture("ihitsz-services.json"),
             "lims": load_fixture("lab-lims-schedule.json"),
             "grader": load_fixture("grader-snapshot.json"),
             "geniusta": load_fixture("geniusta-snapshot.json"),
@@ -217,6 +260,34 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(teachers[0]["userName"], "王示例")
         courses = client.search_hoa_courses("数据结构")
         self.assertEqual(courses[0]["code"], "COMP1001")
+
+    def test_expanded_eas_portal_xuegong_and_service_hall(self) -> None:
+        eas = HitszEasWebClient(
+            self.base_url,
+            "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+        )
+        gpa = eas.fetch_gpa()
+        self.assertAlmostEqual(gpa["GPA"], 3.85)
+        progress = eas.fetch_required_credit_progress()
+        self.assertEqual(progress["yqmsxf"]["YQXF"], "160.0")
+        exams = eas.fetch_exams("2025-2026", "2")
+        self.assertEqual(len(exams), 2)
+        self.assertEqual(exams[0]["ZWH"], "18")
+
+        portal = CampusCardClient(self.base_url, "example-portal-session-placeholder")
+        self.assertEqual(len(portal.fetch_work_notices()), 2)
+        self.assertEqual(portal.fetch_app_entrances()[0]["name"], "本研教学管理与服务")
+        self.assertEqual(portal.fetch_book_borrows()["total"], 1)
+
+        xg = XuegongClient(self.base_url, "JSESSIONID=example-xg-placeholder")
+        self.assertEqual(xg.fetch_profile()["XM"], "示例同学")
+        self.assertEqual(len(xg.fetch_applications()), 1)
+        self.assertEqual(len(xg.fetch_scholarship_history()), 1)
+        self.assertEqual(len(xg.fetch_leave_records()), 1)
+
+        hall = ServiceHallClient(self.base_url, "JSESSIONID=example-hall-placeholder")
+        self.assertEqual(hall.list_services()["count"], 2)
+        self.assertEqual(hall.fetch_pending_tasks()["count"], 1)
 
 
 if __name__ == "__main__":

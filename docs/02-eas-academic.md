@@ -100,10 +100,38 @@ Cookie: JSESSIONID=example-session-placeholder; route=example-route-placeholder
 5. **任务号 `RWH` 提取课程代码**：形如 `2025-2026-2-COMP1001-01`，按 `-` 分割后第 4 段（索引 3）即课程代码。
 6. **去重合并**：按 `课程名|星期|起节|节数|教师|教室` 聚合跨周记录，将 `weeks` 去重升序排列。
 
-### 3.2 学分进度数据模型（`ShenzhenCreditProgressParser`）
+### 3.2 学分进度数据模型与真实端点群（`ShenzhenCreditProgressParser`）
 
-Web 教务学分进度接口群返回三类核心结构，解析时需兼容大小写键名：
+Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点群驱动（原有 `/bysh/creditProgressSummary` 仅作历史参考 Schema）：
 
-- **汇总层**：`content.yqmsxf.{YQXF, YQMS, XFJ, PM, ZYRS}` + `content.{ywcxf, wwcxf, ywcms, wwcms}`；
-- **类别要求层**：`content.xflbyq.list[]`（含 `kclbmc`, `zyfxmc`, `kcxzmc`, `skyymc`, `yqwcxf`, `ywcxf`, `wwcxf`, `moochdxf`, `moocsjhdxf`）；
-- **模块课组树**：`content` / `mkyq` 递归树节点（`kzid`, `fkzid`, `title`/`kzmc`, `yqxdxf`, `wc_xf`, `yqxdms`, `wc_ms`, `sftg`, `children[]`）及每组下属课程（`kcdm`, `kcmc`, `xf`, `tjkkxnxq`, `sfyxkc`, `zpcj`）。
+| 功能 | 方法与路径 | 说明与核心字段 |
+| --- | --- | --- |
+| 学分进度上下文 | `POST /cjgl/cjzhtjcx/cjcx/getXs` | 学生培养上下文（`xjid, yxmc, zymc, nj, rxny, xz`） |
+| 培养方案号查询 | `POST /cjgl/cjzhtjcx/cjcx/queryfah` | 返回 `{BGID, FAH, PYFADM}` |
+| 必修课进度汇总 | `POST /cjgl/cjzhtjcx/cjcx/queryBxkqk` | `content.yqmsxf.{YQXF, YQMS}` + `content.{ywcxf, wwcxf, ywcms, wwcms}` |
+| 学分类别要求 | `POST /cjgl/cjzhtjcx/cjcx/queryXflbyq1` | 类别要求 `xflbyq` 及预加载课程 `xflbyqkc`（`yqwcxf, ywcxf, wwcxf, kcdm, kcmc, xf, zpcj, sfjg`） |
+| 模块课组树 | `POST /cjgl/cjzhtjcx/cjcx/queryMkyq` | 递归课组树 `mkyq`（`kzid, fkzid, yqxdxf, wc_xf, yqxdms, wc_ms, sftg, mkkcset`） |
+| 课组下属课程 | `POST /cjgl/cjzhtjcx/cjcx/queryFaKzkc` | 课组课程明细 `content.{total, list[{kcdm, kcmc, xf, zpcj, zzcj, sfjg, xfj}]}` |
+
+---
+
+## 4. 新增 Web 教务实测只读端点与工作流目录
+
+### 4.1 成绩、GPA、校历、考试、空教室与全校课程
+
+| 模块 | 方法与路径 | 核心返回字段 / 用途 |
+| --- | --- | --- |
+| Web 个人成绩查询 | `POST /cjgl/grcjcx/grcjcx` | 分页个人成绩（`kcdm, kcmc, xf, zzcj, zpcj, zzzscj, sfjg, bkcx, khfs, rwh` 等 40+ 字段） |
+| Web GPA 与学分绩排名 | `POST /cjgl/grcjcx/getgpa` | `GPA, GPA_QBJQKC, GPA_QBJQKC_PM, PJXFJ, PJXFJ_PM, QBKCPJXFJ, HDXF, TGKC, PM, ZRS, BL` |
+| 期中 / 学位 / 不合格 / 必修合格 | `POST /cjgl/grcjcx/{qzcjcx, dyxwList, yxwbhgList, bxkhgcjList}` | 分类成绩子表（另含 `/cjgl/cjzhtjcx/cjcx/queryqzcjlist` 期中简表） |
+| 校历查询 | `POST /Xiaoli/queryMonthList` | 按学年学期返回 `xnxqList` 与按月周次/节假日矩阵 |
+| 当前学期与节次时间表 | `POST /component/dq_xnxq`、`/kbfbsz/querydqxnxq`、`/component/queryKbjg` | 学期元信息与节次起止时间（`dj, xj, kssj, jssj, ksjc, jsjc`） |
+| 个人日程浮动面板 | `POST /component/{queryrclbdata, querygrrclist, queryrcxxlist}` | 日程分类色标、按月打点与日程明细 |
+| Web 个人考试安排 | `POST /kscxtj/queryXsksByxhList` | 含座位号 `ZWH`、周次 `DJZ`、教学楼 `JXLMC`、教室 `CDMC`、具体时间 `KSJTSJ` |
+| Web 空闲教室查询 | `POST /cdkb/querycdzyleftzhou` | 配合 `/pksd/query{xiaoquList, jxlList, cdlbList}` 按周查询教学楼场地占用 |
+| 全校课程库 / 全校课表 / 抽签结果 | `POST /kck/kcxxwh/queryKcxxwhList`、`/Xsxktz/queryRwxxcxList`、`/Xsxkcq/queryCqjgcxList` | 全校开课查询、任务列表与抽签状态 (`cqzt, cqyxj, zrl, yxzrs`) |
+| 动态菜单与首页状态 | `POST /user/mk`、`/user/getMknodeMore`、`/component/queryTongZhiGongGao`、`/UserManager/{queryxszcxx, querypdpj}` | 角色菜单树、教务通知、注册状态、待评教检查 |
+
+### 4.2 业务办理与写接口静态目录 (`eas-workflows.openapi.json`)
+
+通过前端 JS 静态分析（零真实写入）提取了退选课申请（`Xsxksq/*`）、成绩类申请（缓考/免修/成绩复核 `xscjswsq/*`）、场地借用（`cdjy/*`）与学籍异动（`xjgl/xsydsq/*`）端点，统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并标注 `x-verification-status`，便于社区在对应窗口期安全验证。

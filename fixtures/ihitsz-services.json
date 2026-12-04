@@ -1,0 +1,47 @@
+{
+  "catalog": {
+    "code": "0",
+    "msg": "success",
+    "content": {
+      "tpage": 1,
+      "pageNo": 1,
+      "pageSize": 10,
+      "count": 2,
+      "list": [
+        {
+          "id": "srv-001",
+          "name": "在读证明自助打印",
+          "appName": "教务部",
+          "way": "xsbl",
+          "role": "学生",
+          "evaluateScore": 5.0
+        },
+        {
+          "id": "srv-002",
+          "name": "校内固定IP地址申请",
+          "appName": "网络与计算中心",
+          "way": "xsbl",
+          "role": "学生",
+          "evaluateScore": 4.9
+        }
+      ]
+    }
+  },
+  "pendingTasks": {
+    "code": "0",
+    "msg": "success",
+    "content": {
+      "count": 1,
+      "pageNo": 1,
+      "pageSize": 10,
+      "list": [
+        {
+          "id": "task-2026-001",
+          "title": "示例办事申请单",
+          "status": "审批中",
+          "createDate": "2026-03-12 10:30:00"
+        }
+      ]
+    }
+  }
+}

@@ -123,6 +123,69 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchEasGpa(baseUrl: String, cookieHeader: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/cjgl/grcjcx/getgpa",
+            form = emptyMap(),
+            headers = mapOf(
+                "Accept" to "application/json, text/javascript, */*; q=0.01",
+                "X-Requested-With" to "XMLHttpRequest",
+                "RoleCode" to "01",
+                "Origin" to baseUrl.trimEnd('/'),
+                "Referer" to "${baseUrl.trimEnd('/')}/cjgl/grcjcx/go/1",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchPortalWorkNotices(portalBaseUrl: String, portalHeaderValue: String, page: Int = 1, pageSize: Int = 10): String {
+        val resp = get(
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/info/workNotice?pageNum=$page&pageSize=$pageSize",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "Referer" to "${portalBaseUrl.trimEnd('/')}/portal/",
+                "token" to portalHeaderValue.trim(),
+            ),
+        )
+        ensureAuthenticated(resp, "PortalInfo")
+        return resp.body
+    }
+
+    fun fetchXuegongApplications(xuegongBaseUrl: String, cookieHeader: String): String {
+        val builder = HttpRequest.newBuilder()
+            .uri(URI.create("${xuegongBaseUrl.trimEnd('/')}/center/getwdsq"))
+            .timeout(requestTimeout)
+            .header("Accept", "application/json, text/plain, */*")
+            .header("Content-Type", "application/json;charset=UTF-8")
+            .header("Origin", xuegongBaseUrl.trimEnd('/'))
+            .header("Referer", "${xuegongBaseUrl.trimEnd('/')}/xs/mh")
+            .header("Cookie", sanitizeCookie(cookieHeader))
+            .POST(HttpRequest.BodyPublishers.ofString("{}", StandardCharsets.UTF_8))
+        val response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+        val raw = RawHttpResponse(
+            statusCode = response.statusCode(),
+            location = response.headers().firstValue("Location").orElse(null),
+            body = response.body().orEmpty(),
+        )
+        ensureAuthenticated(raw, "Xuegong")
+        return raw.body
+    }
+
+    fun fetchServiceHallPendingTasks(serviceHallBaseUrl: String, cookieHeader: String, pageNo: Int = 1): String {
+        val resp = get(
+            url = "${serviceHallBaseUrl.trimEnd('/')}/service/a/person/task/need?pageNo=$pageNo",
+            headers = mapOf(
+                "Accept" to "application/json, text/javascript, */*; q=0.01",
+                "X-Requested-With" to "XMLHttpRequest",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "ServiceHall")
+        return resp.body
+    }
+
     private fun get(url: String, headers: Map<String, String>): RawHttpResponse {
         val builder = HttpRequest.newBuilder()
             .uri(URI.create(url))

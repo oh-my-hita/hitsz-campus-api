@@ -10,9 +10,11 @@ import {
   GraderClient,
   HitszEasWebClient,
   LibrarySmartWallSigner,
+  ServiceHallClient,
   SessionExpiredError,
   SilentPodSigner,
   TeacherHoaClient,
+  XuegongClient,
 } from "./hitszCampusApi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,8 +28,13 @@ const fixtures = {
   easProfile: loadFixture("eas-profile.json"),
   easTerms: loadFixture("eas-terms.json"),
   easTimetable: loadFixture("eas-timetable-web.json"),
+  easGpaWeb: loadFixture("eas-gpa-web.json"),
+  easExamsWeb: loadFixture("eas-exams-web.json"),
   cardSummary: loadFixture("campus-card-summary.json"),
   cardTx: loadFixture("campus-card-transactions.json"),
+  portalInfo: loadFixture("portal-info-and-apps.json"),
+  xuegong: loadFixture("xuegong-snapshot.json"),
+  ihitsz: loadFixture("ihitsz-services.json"),
   grader: loadFixture("grader-snapshot.json"),
   geniusta: loadFixture("geniusta-snapshot.json"),
   teacherHoa: loadFixture("teacher-hoa-search.json"),
@@ -56,6 +63,14 @@ const server = http.createServer((req, res) => {
       }
       if (p === "/component/queryxnxqlist") return sendJson(res, 200, fixtures.easTerms);
       if (p === "/xszykb/queryxszykbzong") return sendJson(res, 200, fixtures.easTimetable);
+      if (p === "/cjgl/grcjcx/getgpa") return sendJson(res, 200, fixtures.easGpaWeb.gpa);
+      if (p === "/cjgl/cjzhtjcx/cjcx/queryBxkqk") return sendJson(res, 200, fixtures.easGpaWeb.requiredProgress);
+      if (p === "/kscxtj/queryXsksByxhList") return sendJson(res, 200, fixtures.easExamsWeb);
+      if (p === "/center/getjbxx") return sendJson(res, 200, fixtures.xuegong.profile);
+      if (p === "/center/getwdsq") return sendJson(res, 200, fixtures.xuegong.applications);
+      if (p === "/xs/jxjsqls/getjxjls") return sendJson(res, 200, fixtures.xuegong.scholarships);
+      if (p === "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl") return sendJson(res, 200, fixtures.xuegong.leaveRecords);
+      if (p === "/service/a/service/center/list") return sendJson(res, 200, fixtures.ihitsz.catalog);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
       return sendJson(res, 404, { error: "not found" });
     });
@@ -69,6 +84,10 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, fixtures.cardSummary.balance);
   }
   if (p === "/portal-api/index/getBillDetailList") return sendJson(res, 200, fixtures.cardTx);
+  if (p === "/portal-api/info/workNotice") return sendJson(res, 200, fixtures.portalInfo.workNotice);
+  if (p === "/portal-api/index/getAppEntrances") return sendJson(res, 200, fixtures.portalInfo.appEntrances);
+  if (p === "/portal-api/index/getBookDetailList") return sendJson(res, 200, fixtures.portalInfo.bookBorrows);
+  if (p === "/service/a/person/task/need") return sendJson(res, 200, fixtures.ihitsz.pendingTasks);
   if (p === "/api/auth/current_user/") {
     if (req.headers.cookie !== "sessionid=example-grader-placeholder") {
       res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
@@ -159,7 +178,30 @@ try {
   const hoa = await teacherHoa.searchHoaCourses("数据结构");
   assert.equal(hoa[0].code, "COMP1001");
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 4 domains verified)");
+  // 5. Expanded EAS, Portal Info, Xuegong & Service Hall
+  const gpa = await eas.fetchGpa();
+  assert.equal(gpa.GPA, 3.85);
+  const reqProgress = await eas.fetchRequiredCreditProgress();
+  assert.equal(reqProgress.yqmsxf.YQXF, "160.0");
+  const exams = await eas.fetchExams("2025-2026", "2");
+  assert.equal(exams.length, 2);
+  assert.equal(exams[0].ZWH, "18");
+
+  assert.equal((await card.fetchWorkNotices()).length, 2);
+  assert.equal((await card.fetchAppEntrances())[0].name, "本研教学管理与服务");
+  assert.equal((await card.fetchBookBorrows()).total, 1);
+
+  const xg = new XuegongClient(baseUrl, "JSESSIONID=example-xg-placeholder");
+  assert.equal((await xg.fetchProfile()).XM, "示例同学");
+  assert.equal((await xg.fetchApplications()).length, 1);
+  assert.equal((await xg.fetchScholarshipHistory()).length, 1);
+  assert.equal((await xg.fetchLeaveRecords()).length, 1);
+
+  const hall = new ServiceHallClient(baseUrl, "JSESSIONID=example-hall-placeholder");
+  assert.equal((await hall.listServices()).count, 2);
+  assert.equal((await hall.fetchPendingTasks()).count, 1);
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 6 domains verified)");
 } finally {
   server.close();
 }

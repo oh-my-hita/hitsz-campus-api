@@ -1,0 +1,14 @@
+name: TaskDock Claim Helper
+
+on:
+  issue_comment:
+    types: [ created ]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  claim:
+    uses: kajimi16/taskdock/.github/workflows/reusable-claim.yml@v0.3
+    secrets: inherit

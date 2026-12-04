@@ -38,10 +38,11 @@
 | 模块 | 典型主机（直连 / 校外代理） | 认证机制 | 核心能力 | 详细文档 | OpenAPI 3.1 |
 | --- | --- | --- | --- | --- | --- |
 | **统一身份认证 & 代理** | `ids.hit.edu.cn` / `ids-hit-edu-cn-s.hitsz.edu.cn` | CAS `CASTGC` + 业务域 Cookie | 登录态判定、WebVPN/aTrust 域名切换、安全边界 | [01-cas-sso.md](docs/01-cas-sso.md) | — |
-| **教务系统 (EAS)** | `mjw.hitsz.edu.cn/incoSpringBoot`<br>`jw.hitsz.edu.cn` / `jw-hitsz-edu-cn.hitsz.edu.cn` | Bearer 令牌 + `rolecode` / Web 会话 `JSESSIONID+route` 或 `SESSION` | 学期、周课表/总课表、成绩与学分绩、考试、空教室、培养方案、学分进度、选课 | [02-eas-academic.md](docs/02-eas-academic.md) | [eas.openapi.json](openapi/eas.openapi.json) |
-| **校园生活门户** | `dxcdp.hitsz.edu.cn`<br>`www.utszlib.edu.cn` / `www-utszlib-edu-cn-s.hitsz.edu.cn`<br>`lab.hitsz.edu.cn` | 门户 `t` 换 `token` / 智慧墙与静音仓 MD5 签名 + `pima.space-reservation-fg.sid` / LIMS Cookie | 校园卡余额与流水、图书馆智慧墙在馆人数、静音仓查询与预约、实验中心课表 | [03-campus-portal.md](docs/03-campus-portal.md) | [campus-portal.openapi.json](openapi/campus-portal.openapi.json) |
+| **教务系统 (EAS)** | `mjw.hitsz.edu.cn/incoSpringBoot`<br>`jw.hitsz.edu.cn` / `jw-hitsz-edu-cn.hitsz.edu.cn` | Bearer 令牌 + `rolecode` / Web 会话 `JSESSIONID+route` 或 `SESSION` | 学期、周/总课表、Web 成绩与 GPA、真实学分进度群、校历、考试、空教室、课程库、全校课表、抽签、培养方案、选课与办理流 | [02-eas-academic.md](docs/02-eas-academic.md) | [eas.openapi.json](openapi/eas.openapi.json)<br>[eas-workflows.openapi.json](openapi/eas-workflows.openapi.json) |
+| **校园生活门户** | `dxcdp.hitsz.edu.cn`<br>`www.utszlib.edu.cn` / `www-utszlib-edu-cn-s.hitsz.edu.cn`<br>`lab.hitsz.edu.cn` | 门户 `t` 换 `token` / 智慧墙与静音仓 MD5 签名 + `pima.space-reservation-fg.sid` / LIMS Cookie | 校园卡余额与流水、门户应用目录/图书借阅/我的申请/6类资讯 JSON、图书馆智慧墙与静音仓、实验中心课表 | [03-campus-portal.md](docs/03-campus-portal.md) | [campus-portal.openapi.json](openapi/campus-portal.openapi.json) |
 | **作业与实验提交** | `grader.hitsz.edu.cn`<br>`geniusta.hitsz.edu.cn:10086` | Grader `sessionid` Cookie<br>GeniusTA `gta_prod_session_<id>` + `X-GeniusTA-Session` | 账号校验、课程与作业拉取、分段截止覆盖、提交记录查询、报告上传回执 | [04-homework-grader-geniusta.md](docs/04-homework-grader-geniusta.md) | [homework.openapi.json](openapi/homework.openapi.json) |
 | **教师主页 & HOA** | `homepage.hit.edu.cn`<br>可配置 `HOA_BASE_URL` | 公开访问 / HOA 可选 `X-Api-Key` | 教师姓名检索、个人资料与分栏解析、HOA 课程攻略搜索/阅读/校验/PR 共建 | [05-teacher-and-resources.md](docs/05-teacher-and-resources.md) | [teacher-resources.openapi.json](openapi/teacher-resources.openapi.json) |
+| **学工、一站式与校园子系统** | `xuegong.hitsz.edu.cn`<br>`i.hitsz.edu.cn/service`<br>`info.hitsz.edu.cn` / `jxypt` / `gongyu` / `xuefei` | CAS SSO 业务 Cookie / RuoYi Token | 学工审批流与奖助/请假记录、一站式 150 项服务目录与待办、办公信息网 24 栏目检索、教学云与公寓公告 | [06-student-affairs-and-services.md](docs/06-student-affairs-and-services.md) | [campus-services.openapi.json](openapi/campus-services.openapi.json) |
 
 ---
 
@@ -54,10 +55,13 @@ hitsz-campus-api/
 │   ├── 02-eas-academic.md
 │   ├── 03-campus-portal.md
 │   ├── 04-homework-grader-geniusta.md
-│   └── 05-teacher-and-resources.md
+│   ├── 05-teacher-and-resources.md
+│   └── 06-student-affairs-and-services.md
 ├── openapi/                        # OpenAPI 3.1.0 JSON 规范（零外部依赖可校验）
 │   ├── eas.openapi.json
+│   ├── eas-workflows.openapi.json
 │   ├── campus-portal.openapi.json
+│   ├── campus-services.openapi.json
 │   ├── homework.openapi.json
 │   └── teacher-resources.openapi.json
 ├── fixtures/                       # 100% 合成脱敏响应 JSON 样本
@@ -134,6 +138,9 @@ const signedUrl = LibrarySmartWallSigner.signedUrl(
 
 ---
 
-## 🤝 参与贡献
+## 🤝 参与贡献与社区任务大厅（TaskDock）
 
-欢迎补充新接口字段、校外代理域差异或更正线上变更。提交前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 并确保本地运行 `validate_specs.py` 与 `verify_no_pii.py --all` 全部通过。
+本仓库已接入 [**TaskDock**](https://github.com/kajimi16/taskdock) 零服务器社区协作工作台：
+
+- **社区任务大厅**：[`https://oh-my-hita.github.io/hitsz-campus-api/`](https://oh-my-hita.github.io/hitsz-campus-api/)
+- **认领流程**：在任意带 `status: available` 标签的 Issue 下评论 `/claim`（或 `/认领`），拷贝结构化 AI Task Pack 并按 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [AGENTS.md](AGENTS.md) 提交脱敏 PR；提交前请确保本地运行 `validate_specs.py`、Python/TS 客户端测试与 `verify_no_pii.py --all` 全部通过。

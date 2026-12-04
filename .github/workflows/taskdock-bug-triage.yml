@@ -1,0 +1,17 @@
+name: TaskDock Bug Triage
+
+on:
+  issues:
+    types: [ opened, labeled ]
+  issue_comment:
+    types: [ created ]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  bug-triage:
+    uses: kajimi16/taskdock/.github/workflows/reusable-bug-triage.yml@v0.3
+    with:
+      config_path: taskdock.yml

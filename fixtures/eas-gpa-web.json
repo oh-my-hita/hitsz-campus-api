@@ -1,0 +1,78 @@
+{
+  "gpa": {
+    "GPA": 3.85,
+    "GPA_QBJQKC": 3.82,
+    "GPA_QBJQKC_PM": 15,
+    "GPA_QBJQKC_PM_FW": 160,
+    "PJXFJ": 89.45,
+    "PJXFJ_PM": 18,
+    "PJXFJ_PM_FW": 160,
+    "QBKCPJXFJ": 88.9,
+    "HDXF": 96.5,
+    "TGKC": 34,
+    "PM": 15,
+    "ZRS": 160,
+    "BL": 9.38
+  },
+  "requiredProgress": {
+    "code": 200,
+    "msg": "success",
+    "content": {
+      "yqmsxf": {
+        "YQMS": "58",
+        "YQXF": "160.0"
+      },
+      "ywcms": "34",
+      "ywcxf": "96.5",
+      "wwcms": "24",
+      "wwcxf": "63.5"
+    }
+  },
+  "scores": {
+    "code": 200,
+    "msg": "success",
+    "content": {
+      "total": 2,
+      "list": [
+        {
+          "xnxq": "2025-2026-1",
+          "xnxqmc": "2025-2026秋季",
+          "kcdm": "COMP1001",
+          "kcmc": "数据结构与算法",
+          "kcmc_en": "Data Structures and Algorithms",
+          "kcxz": "必修",
+          "kclb": "专业核心",
+          "xf": 4.0,
+          "xs": 64,
+          "zzcj": "92",
+          "zpcj": "92",
+          "zzzscj": 92,
+          "sfjg": "1",
+          "khfs": "考试",
+          "bkcx": "初修",
+          "yxmc": "计算机科学与技术学院",
+          "rwh": "2025-2026-1-COMP1001-01"
+        },
+        {
+          "xnxq": "2025-2026-1",
+          "xnxqmc": "2025-2026秋季",
+          "kcdm": "MATH1002",
+          "kcmc": "线性代数",
+          "kcmc_en": "Linear Algebra",
+          "kcxz": "必修",
+          "kclb": "公共基础",
+          "xf": 3.0,
+          "xs": 48,
+          "zzcj": "88",
+          "zpcj": "88",
+          "zzzscj": 88,
+          "sfjg": "1",
+          "khfs": "考试",
+          "bkcx": "初修",
+          "yxmc": "理学院",
+          "rwh": "2025-2026-1-MATH1002-01"
+        }
+      ]
+    }
+  }
+}
