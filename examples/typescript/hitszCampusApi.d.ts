@@ -150,3 +150,15 @@ export class UtszSportsCenterClient {
   fetchSlices(projectid: string, slicedate: string, paytype?: string, scene?: string): Promise<Record<string, unknown>>;
   listVipMembers(ispay?: number): Promise<Array<Record<string, unknown>>>;
 }
+
+export class LibrarySmartWallClient {
+  constructor(baseUrl?: string);
+  fetchPeopleStats(nonceSeed?: string | null): Promise<Record<string, unknown>>;
+  fetchRoomNums(nonceSeed?: string | null): Promise<Record<string, unknown>>;
+}
+
+export class PublicCampusClient {
+  constructor(wwwBaseUrl?: string, youduBaseUrl?: string);
+  fetchAcademicLectures(): Promise<Array<{ path: string; title: string }>>;
+  fetchYouduDownloadInfo(): Promise<Record<string, unknown>>;
+}

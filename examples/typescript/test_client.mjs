@@ -12,7 +12,9 @@ import {
   GraderClient,
   HitszEasMobileClient,
   HitszEasWebClient,
+  LibrarySmartWallClient,
   LibrarySmartWallSigner,
+  PublicCampusClient,
   ServiceHallClient,
   SessionExpiredError,
   SilentPodSigner,
@@ -21,6 +23,7 @@ import {
   UtszSportsCenterClient,
   XuegongClient,
   ZsbAdmissionsClient,
+  parseEasWeeks,
 } from "./hitszCampusApi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -55,6 +58,8 @@ const fixtures = {
   utszCard: loadFixture("utsz-campus-card-miniapp.json"),
   utszUtility: loadFixture("utsz-utility-and-water.json"),
   utszSports: loadFixture("utsz-sports-center.json"),
+  smartwall: loadFixture("library-smartwall.json"),
+  timetableEdges: loadFixture("eas-timetable-edge-cases.json"),
 };
 
 function sendJson(res, status, data) {
@@ -177,6 +182,19 @@ const server = http.createServer((req, res) => {
   if (p === "/m/api/sport/project/list") return sendJson(res, 200, fixtures.utszSports.projectList);
   if (p === "/m/api/sport/calendar/list") return sendJson(res, 200, fixtures.utszSports.calendarList);
   if (p === "/m/api/sport/slice/list") return sendJson(res, 200, fixtures.utszSports.sliceList);
+  if (p === "/smart-walls/peoples") return sendJson(res, 200, fixtures.smartwall.peoples);
+  if (p === "/smart-walls/room-nums") return sendJson(res, 200, fixtures.smartwall.roomNums);
+  if (p === "/news/jzlt/list.htm") {
+    const html =
+      '<ul><li><a href="/news/2026/1204/c15a00001/page.htm">示例学术前沿讲座</a></li>' +
+      '<li><a href="/news/2026/1202/c15a00002/page.htm"><span>示例跨学科论坛</span></a></li></ul>';
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(html);
+    return;
+  }
+  if (p === "/userportal/downloadshare_info") {
+    return sendJson(res, 200, { code: 0, entName: "示例校区", serverInfo: { host: "youdu.example.edu.cn" } });
+  }
   return sendJson(res, 404, { error: "not found" });
 });
 
@@ -322,7 +340,22 @@ try {
   assert.equal(slices.slicelist[0].stocknum, 1);
   assert.equal((await sports.listVipMembers())[0].balancepricey, 50);
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 11 domains verified)");
+  // 9. Public Clients & Timetable Golden Test Suite
+  const wall = new LibrarySmartWallClient(baseUrl);
+  assert.equal(String((await wall.fetchPeopleStats("seed-1")).curInNum), "642");
+  assert.equal((await wall.fetchRoomNums("seed-2")).haveUse, 14);
+
+  const pub = new PublicCampusClient(baseUrl, baseUrl);
+  const lectures = await pub.fetchAcademicLectures();
+  assert.equal(lectures.length, 2);
+  assert.equal(lectures[0].title, "示例学术前沿讲座");
+  assert.equal((await pub.fetchYouduDownloadInfo()).code, 0);
+
+  for (const tc of fixtures.timetableEdges.weekCases) {
+    assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);
+  }
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 13 domains + 10 golden week cases verified)");
 } finally {
   server.close();
 }
