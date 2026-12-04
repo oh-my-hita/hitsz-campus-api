@@ -133,8 +133,23 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/berserker-search/search/personal/turnover":
             self._send_json(200, self.fixtures["utsz_card"]["turnover"])
             return
+        if path == "/berserker-search/search/turnoverType":
+            self._send_json(200, self.fixtures["utsz_card"]["turnoverType"])
+            return
+        if path == "/berserker-search/statistics/turnover/count":
+            self._send_json(200, self.fixtures["utsz_card"]["turnoverCount"])
+            return
         if path == "/berserker-search/statistics/turnover/sum/user":
             self._send_json(200, self.fixtures["utsz_card"]["turnoverDailySum"])
+            return
+        if path == "/berserker-app/notice/page":
+            self._send_json(200, self.fixtures["utsz_card"]["noticePage"])
+            return
+        if path == "/berserker-app/message/getMessageUnReadAmount":
+            self._send_json(200, self.fixtures["utsz_card"]["unreadAmount"])
+            return
+        if path == "/berserker-message/subscribe/user":
+            self._send_json(200, self.fixtures["utsz_card"]["subscribeUser"])
             return
         if path == "/m/api/sport/project/list":
             self._send_json(200, self.fixtures["utsz_sports"]["projectList"])
@@ -492,10 +507,15 @@ class HitszCampusApiTest(unittest.TestCase):
         utsz = UtszMiniAppClient(self.base_url, "example-synjones-placeholder")
         cards = utsz.query_card()
         self.assertEqual(cards[0]["db_balance"], 12560)
-        turnover = utsz.fetch_turnover(current=1, size=10)
+        turnover = utsz.fetch_turnover(current=1, size=10, turnover_type="2", sort_fields="tranamt", sort_type="desc")
         self.assertEqual(turnover["total"], 1)
+        self.assertEqual(len(utsz.fetch_turnover_types()), 5)
+        self.assertAlmostEqual(utsz.fetch_turnover_count("2026-12-01", "2026-12-31")["expenses"], 142.5)
         daily = utsz.fetch_daily_spending("2026-12")
         self.assertAlmostEqual(daily["2026-12-01"], 28.5)
+        self.assertEqual(utsz.fetch_notices()["total"], 1)
+        self.assertEqual(utsz.fetch_unread_message_count(), 0)
+        self.assertEqual(utsz.fetch_subscriptions()[0]["templateCode"], "user_ykt")
         utility = utsz.query_utility_balance(205, "example-bldg-06", "01", "0001")
         self.assertEqual(utility["surplusCharge"], "68.50")
 

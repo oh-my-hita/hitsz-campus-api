@@ -813,8 +813,26 @@ export class UtszMiniAppClient {
     return payload.data?.card ?? [];
   }
 
-  async fetchTurnover(current = 1, size = 10) {
-    const payload = await this._getJson("/berserker-search/search/personal/turnover", { current, size });
+  async fetchTurnover(current = 1, size = 10, filters = {}) {
+    const payload = await this._getJson("/berserker-search/search/personal/turnover", {
+      current,
+      size,
+      timeFrom: filters.timeFrom,
+      timeTo: filters.timeTo,
+      type: filters.type,
+      sortFields: filters.sortFields,
+      sortType: filters.sortType,
+    });
+    return payload.data ?? {};
+  }
+
+  async fetchTurnoverTypes() {
+    const payload = await this._getJson("/berserker-search/search/turnoverType");
+    return payload.data ?? [];
+  }
+
+  async fetchTurnoverCount(timeFrom, timeTo) {
+    const payload = await this._getJson("/berserker-search/statistics/turnover/count", { timeFrom, timeTo });
     return payload.data ?? {};
   }
 
@@ -826,6 +844,26 @@ export class UtszMiniAppClient {
       type: statType,
     });
     return payload.data ?? {};
+  }
+
+  async fetchNotices(current = 1, size = 10, sendType = "2") {
+    const payload = await this._getJson("/berserker-app/notice/page", {
+      current,
+      size,
+      isPublish: "1",
+      sendType,
+    });
+    return payload.data ?? {};
+  }
+
+  async fetchUnreadMessageCount() {
+    const payload = await this._getJson("/berserker-app/message/getMessageUnReadAmount");
+    return Number(payload.data ?? 0);
+  }
+
+  async fetchSubscriptions() {
+    const payload = await this._getJson("/berserker-message/subscribe/user");
+    return payload.data ?? [];
   }
 
   async queryUtilityBalance(feeitemid, building, floor, room) {

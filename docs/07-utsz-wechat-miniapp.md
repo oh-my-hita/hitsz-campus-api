@@ -31,18 +31,27 @@
 
 ### 2.2 核心业务接口
 - **查询余额与卡状态**：`GET /berserker-app/ykt/tsm/queryCard` / `GET /berserker-app/ykt/tsm/getCampusCards`
-  - `db_balance`（主余额）、`unsettle_amount`（过渡余额）、`elec_accamt`（电子账户），金额单位均为**分**；`lostflag`/`freezeflag` 标识挂失与冻结状态。
-- **在线与脱机付款码**：
-  - `GET /berserker-app/ykt/tsm/codebarPayinfo` 获取可用支付账户与 `voucher`；
-  - `GET /berserker-app/ykt/tsm/batchGetBarCodeGet` 批量拉取短时有效条形码（含 `expires`）；
-  - `GET /berserker-app/ykt/tsm/offlienPar` 拉取离线脱机付款码参数（注意上游拼写为 `offlienPar`）；
-  - `GET /berserker-app/ykt/tsm/getUserOfflienSwitch` 查询脱机码开关。
-- **账单流水与多维统计**：
-  - `GET /berserker-search/search/personal/turnover` — 分页查询明细（支持 `current`, `size`, `timeFrom`, `timeTo`, `type`, `sortFields`, `sortType`）；
-  - `GET /berserker-search/search/turnoverType` — 消费分类字典；
-  - `GET /berserker-search/statistics/turnover/count` — 区间总收入 `income` 与总支出 `expenses`（单位：元）；
-  - `GET /berserker-search/statistics/turnover` — 按消费分类汇总金额；
-  - `GET /berserker-search/statistics/turnover/sum/user` — 按天消费趋势映射（`YYYY-MM-DD -> 金额`）。
+  - `db_balance`（主余额）、`unsettle_amount`（过渡余额）、`elec_accamt`（电子账户），金额单位均为**分**；`lostflag`/`freezeflag` 标识挂失与冻结状态（`0` 正常）。
+- **在线与脱机付款码参数链路（严格个人使用，严禁缓存或外传条形码）**：
+  1. `GET /berserker-app/ykt/tsm/codebarPayinfo` 获取可用支付账户（典型值 `payacc="000"`, `paytype="1"`）与 `voucher`；
+  2. `GET /berserker-app/ykt/tsm/batchGetBarCodeGet?account=...&payacc=000&paytype=1` 一次批量拉取 **9 个** 20 位短时有效在线条形码，典型有效期 `expires ≈ 54~60` 秒，`retcode="0"` 表示成功；
+  3. `GET /berserker-app/ykt/tsm/offlienPar?payacc=000&paytype=1&voucher=...` 拉取脱机付款码参数（注意上游拼写为 `offlienPar`；典型返回 `version="1"`, `algorithmflag="2"`, `offline_effective_time="1"`, `offline_number="15"`, `lostflag="0"`, `freezeflag="0"`）；
+  4. `GET /berserker-app/ykt/tsm/getUserOfflienSwitch` 查询脱机码开关（`{"userOfflienSwitch": "1"}`）；
+  5. `GET /berserker-app/orderPay/getOrderPayinfoStatus?type=banckSwitch`（注意上游参数值拼写为 `banckSwitch`）查询银行卡联动支付开关状态（`data: 0`）。
+- **账单流水与多维统计（注意「分 vs 元」单位坑点！）**：
+  - `GET /berserker-search/search/personal/turnover` — 分页查询明细（常规分页 `current=1&size=8`；排行榜/筛选模式 `type=2&sortFields=tranamt&sortType=desc&timeFrom=...&timeTo=...`），**`tranamt` 与 `cardBalance` 单位为整数分**；
+  - `GET /berserker-search/search/turnoverType` — 交易分类字典（实测 5 项：`1` 消费 `consume`、`2` 充值 `recharge`、`3` 退款 `refund`、`4` 二维码支付 `two-dimensional barcode payment`、`5` 补助 `subsidy`）；
+  - `GET /berserker-search/statistics/turnover/count` — 区间总收入 `income` 与总支出 `expenses`（**单位：浮点数元**）；
+  - `GET /berserker-search/statistics/turnover` — 按消费分类汇总金额（`type=2` 支出，**单位：浮点数元**）；
+  - `GET /berserker-search/statistics/turnover/sum/user` — 按天消费趋势映射（`dateType=month&type=2`，返回 `YYYY-MM-DD -> 浮点数元`）。
+  - **令牌过期行为**：`synjones-auth` 缺失或过期时返回 `HTTP 401/403` 或业务错误码，客户端需重新走微信 `code` 换签。
+- **公告、协议、未读数与动账消息订阅**：
+  - `GET /berserker-app/notice/page?isPublish=1&sendType=2&current=1&size=10`（可选 `isread=0` 过滤未读）；
+  - `GET /berserker-app/notice?id=<noticeId>&isPublish=1&sendType=2` — 获取单篇公告/校园新闻完整 HTML 正文；
+  - `GET /berserker-app/notice/getBindNotice?componentId=1141&isread=0` — 获取首页组件绑定通知；
+  - `GET /berserker-app/notice/protocol?code=faceRecognition` 或 `code=serviceAgreement` — 获取各 H5 子模块协议须知；
+  - `GET /berserker-app/message/getMessageUnReadAmount` — 返回整数未读角标数；
+  - `GET /berserker-message/subscribe/user` — 返回动账订阅规则（如 `id=1, name="用户消费提醒", templateCode="user_ykt", tranCodesList=["15","34","99","2H","2L"]`）。
 
 ---
 
