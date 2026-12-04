@@ -3,6 +3,10 @@
     { "id": "nd-2026", "ndmc": "2026", "nj": "2026", "sfdqnd": "1" },
     { "id": "nd-2025", "ndmc": "2025", "nj": "2025", "sfdqnd": "0" }
   ],
+  "provinces": [
+    { "dmz": "44", "dmmc": "广东省" },
+    { "dmz": "11", "dmmc": "北京市" }
+  ],
   "plans": {
     "isSuccess": true,
     "msg": "",

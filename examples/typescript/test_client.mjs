@@ -118,6 +118,8 @@ const server = http.createServer((req, res) => {
       if (p === "/zs_common/bkzn/ndDmx") return sendJson(res, 200, fixtures.zsb.years);
       if (p === "/zs_common/bkzn/creatZsjhArea") return sendJson(res, 200, fixtures.zsb.plans);
       if (p === "/zs_common/bkzn/creatLnfsArea") return sendJson(res, 200, fixtures.zsb.scores);
+      if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
+      if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
       if (p === "/charge/feeitem/getThirdData") return sendJson(res, 200, fixtures.utszUtility.utilityBalanceIec);
       if (p === "/m/api/vip/member/list") return sendJson(res, 200, fixtures.utszSports.vipMemberList);
@@ -317,8 +319,10 @@ try {
 
   const zsb = new ZsbAdmissionsClient(baseUrl);
   assert.equal((await zsb.fetchYears()).length, 2);
+  assert.equal((await zsb.fetchProvinces("nd-2026"))[0].dmz, "44");
   assert.equal((await zsb.fetchEnrollmentPlans())[0].zymc, "计算机类");
   assert.equal((await zsb.fetchHistoricalScores())[0].zdf, 655);
+  assert.equal((await zsb.fetchHistoricalScoreSummary("nd-2026", "44"))[0].zgf, 674);
 
   // 8. UTSZ WeChat Mini Program & Sports Center
   const utsz = new UtszMiniAppClient(baseUrl, "example-synjones-placeholder");

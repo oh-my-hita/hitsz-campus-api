@@ -274,6 +274,12 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/zs_common/bkzn/creatLnfsArea":
             self._send_json(200, self.fixtures["zsb"]["scores"])
             return
+        if path == "/zs_common/bkzn/szsDmxBylnfs":
+            self._send_json(200, self.fixtures["zsb"]["provinces"])
+            return
+        if path == "/zs_common/bkzn/listLnfsTc":
+            self._send_json(200, self.fixtures["zsb"]["scores"])
+            return
         if path == "/v1/courses:search":
             self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
             return
@@ -477,8 +483,10 @@ class HitszCampusApiTest(unittest.TestCase):
 
         zsb = ZsbAdmissionsClient(self.base_url)
         self.assertEqual(len(zsb.fetch_years()), 2)
+        self.assertEqual(zsb.fetch_provinces("nd-2026")[0]["dmz"], "44")
         self.assertEqual(zsb.fetch_enrollment_plans()[0]["zymc"], "计算机类")
         self.assertEqual(zsb.fetch_historical_scores()[0]["zdf"], 655)
+        self.assertEqual(zsb.fetch_historical_score_summary("nd-2026", "44")[0]["zgf"], 674)
 
     def test_utsz_miniapp_and_sports_center(self) -> None:
         utsz = UtszMiniAppClient(self.base_url, "example-synjones-placeholder")
