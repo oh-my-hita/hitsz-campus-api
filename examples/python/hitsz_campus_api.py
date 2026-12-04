@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -64,7 +65,7 @@ def parse_eas_weeks(zc_raw: str) -> List[int]:
         return [idx for idx in range(1, len(zc)) if zc[idx] == "1"]
     cleaned = re.sub(r"[第周]", "", zc)
     weeks = set()
-    for seg in re.split(r"[,，、;]", cleaned):
+    for seg in re.split(r"[,，、;；]", cleaned):
         part = seg.strip()
         if not part:
             continue
@@ -968,3 +969,77 @@ class UtszSportsCenterClient:
         if not (200 <= status < 300):
             raise CampusApiError(f"Sports VIP list failed (HTTP {status})")
         return (json.loads(raw).get("data") or {}).get("list", [])
+
+
+class LibrarySmartWallClient:
+    """Reference client for Shenzhen University Town Library SmartWall public stats (utszlib.edu.cn)."""
+
+    def __init__(self, base_url: str = "https://www.utszlib.edu.cn/smart-wall_api", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def _get_signed(self, path: str, nonce_seed: Optional[str] = None) -> Dict[str, Any]:
+        seed = nonce_seed if nonce_seed is not None else f"smartwall-{int(time.time() * 1000)}"
+        url = LibrarySmartWallSigner.signed_url(self.base_url, path, seed)
+        status, _, raw = _http_request("GET", url, headers={"Accept": "application/json"}, timeout=self.timeout)
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Library SmartWall request failed (HTTP {status})")
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and parsed.get("success") is False:
+            raise CampusApiError(str(parsed.get("errorMsg") or "Library SmartWall error"))
+        return parsed.get("model") if isinstance(parsed, dict) and isinstance(parsed.get("model"), dict) else parsed
+
+    def fetch_people_stats(self, nonce_seed: Optional[str] = None) -> Dict[str, Any]:
+        return self._get_signed("smart-walls/peoples", nonce_seed=nonce_seed)
+
+    def fetch_room_nums(self, nonce_seed: Optional[str] = None) -> Dict[str, Any]:
+        return self._get_signed("smart-walls/room-nums", nonce_seed=nonce_seed)
+
+
+class PublicCampusClient:
+    """Reference client for unauthenticated public HITSZ academic lectures and Youdu IM portal metadata."""
+
+    def __init__(
+        self,
+        www_base_url: str = "https://www.hitsz.edu.cn",
+        youdu_base_url: str = "http://youdu.hitsz.edu.cn:7081",
+        timeout: float = 15.0,
+    ) -> None:
+        self.www_base_url = www_base_url.rstrip("/")
+        self.youdu_base_url = youdu_base_url.rstrip("/")
+        self.timeout = timeout
+
+    def fetch_academic_lectures(self) -> List[Dict[str, str]]:
+        status, _, html = _http_request(
+            "GET",
+            f"{self.www_base_url}/news/jzlt/list.htm",
+            headers={"Accept": "text/html,application/xhtml+xml"},
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Public lectures fetch failed (HTTP {status})")
+        items: List[Dict[str, str]] = []
+        seen: set[str] = set()
+        for m in re.finditer(
+            r'<a[^>]+href="(/news/\d{4}/\d{4}/c\d+a\d+/page\.htm)"[^>]*>(.*?)</a>',
+            html,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            rel_path = m.group(1)
+            if rel_path in seen:
+                continue
+            seen.add(rel_path)
+            title = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+            items.append({"path": rel_path, "title": title})
+        return items
+
+    def fetch_youdu_download_info(self) -> Dict[str, Any]:
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.youdu_base_url}/userportal/downloadshare_info",
+            headers={"Accept": "application/json"},
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Youdu download info fetch failed (HTTP {status})")
+        return json.loads(raw)

@@ -572,6 +572,145 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchUtszTurnover(
+        yktBaseUrl: String = "https://yktdt.utsz.edu.cn",
+        synjonesAuth: String,
+        current: Int = 1,
+        size: Int = 10,
+        accessSource: String = "wechat-mina",
+    ): String {
+        val bearer = if (synjonesAuth.trim().lowercase().startsWith("bearer ")) synjonesAuth.trim() else "bearer ${synjonesAuth.trim()}"
+        val resp = get(
+            url = "${yktBaseUrl.trimEnd('/')}/berserker-search/search/personal/turnover?current=$current&size=$size&synAccessSource=${urlEncode(accessSource)}",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "synjones-auth" to bearer,
+                "synAccessSource" to accessSource,
+            ),
+        )
+        ensureAuthenticated(resp, "UtszMiniApp")
+        return resp.body
+    }
+
+    fun fetchUtszDailySpending(
+        yktBaseUrl: String = "https://yktdt.utsz.edu.cn",
+        synjonesAuth: String,
+        dateStr: String,
+        dateType: String = "month",
+        statType: String = "2",
+        accessSource: String = "wechat-mina",
+    ): String {
+        val bearer = if (synjonesAuth.trim().lowercase().startsWith("bearer ")) synjonesAuth.trim() else "bearer ${synjonesAuth.trim()}"
+        val resp = get(
+            url = "${yktBaseUrl.trimEnd('/')}/berserker-search/statistics/turnover/sum/user?dateStr=${urlEncode(dateStr)}&dateType=${urlEncode(dateType)}&statisticsDateStr=${urlEncode(dateStr)}&type=${urlEncode(statType)}&synAccessSource=${urlEncode(accessSource)}",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "synjones-auth" to bearer,
+                "synAccessSource" to accessSource,
+            ),
+        )
+        ensureAuthenticated(resp, "UtszMiniApp")
+        return resp.body
+    }
+
+    fun listUtszSportsProjects(
+        wttBaseUrl: String = "https://yktwtt.utsz.edu.cn",
+        cookieHeader: String,
+        projectType: Int = 1,
+        page: Int = 1,
+        pageSize: Int = 20,
+        consoleAppId: String = "d3d4at566n42vmcpjdl0",
+    ): String {
+        val resp = get(
+            url = "${wttBaseUrl.trimEnd('/')}/m/api/sport/project/list?projecttype=$projectType&page=$page&pagesize=$pageSize",
+            headers = mapOf(
+                "Accept" to "*/*",
+                "Console-Apptype" to "WEB_H5",
+                "Console-Appid" to consoleAppId,
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "UtszSportsCenter")
+        return resp.body
+    }
+
+    fun fetchUtszSportsCalendar(
+        wttBaseUrl: String = "https://yktwtt.utsz.edu.cn",
+        cookieHeader: String,
+        projectId: String,
+        consoleAppId: String = "d3d4at566n42vmcpjdl0",
+    ): String {
+        val resp = get(
+            url = "${wttBaseUrl.trimEnd('/')}/m/api/sport/calendar/list?projectid=${urlEncode(projectId)}",
+            headers = mapOf(
+                "Accept" to "*/*",
+                "Console-Apptype" to "WEB_H5",
+                "Console-Appid" to consoleAppId,
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "UtszSportsCenter")
+        return resp.body
+    }
+
+    fun listUtszSportsVipMembers(
+        wttBaseUrl: String = "https://yktwtt.utsz.edu.cn",
+        cookieHeader: String,
+        isPay: Int = 1,
+        consoleAppId: String = "d3d4at566n42vmcpjdl0",
+    ): String {
+        val resp = postJson(
+            url = "${wttBaseUrl.trimEnd('/')}/m/api/vip/member/list",
+            jsonBody = "{\"ispay\":$isPay}",
+            headers = mapOf(
+                "Accept" to "*/*",
+                "Console-Apptype" to "WEB_H5",
+                "Console-Appid" to consoleAppId,
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "UtszSportsCenter")
+        return resp.body
+    }
+
+    fun fetchCasBasicInfo(idsBaseUrl: String, cookieHeader: String, refererHeader: String = ""): String {
+        val headers = linkedMapOf(
+            "Accept" to "application/json, text/plain, */*",
+            "Cookie" to sanitizeCookie(cookieHeader),
+        )
+        if (refererHeader.isNotBlank()) headers["referertoken"] = refererHeader.trim()
+        val resp = postJson(
+            url = "${idsBaseUrl.trimEnd('/')}/personalInfo/UserData/identity/basicInfo",
+            jsonBody = "{}",
+            headers = headers,
+        )
+        ensureAuthenticated(resp, "CasPersonalCenter")
+        return resp.body
+    }
+
+    fun fetchLibraryPeopleStats(
+        smartWallBaseUrl: String = "https://www.utszlib.edu.cn/smart-wall_api",
+        nonceSeed: String? = null,
+    ): String {
+        val url = smartWallSignedUrl(
+            smartWallBaseUrl,
+            "smart-walls/peoples",
+            nonceSeed ?: System.currentTimeMillis().toString(),
+        )
+        val resp = get(url = url, headers = mapOf("Accept" to "application/json"))
+        ensureAuthenticated(resp, "LibrarySmartWall")
+        return resp.body
+    }
+
+    fun fetchYouduDownloadInfo(youduBaseUrl: String = "http://youdu.hitsz.edu.cn:7081"): String {
+        val resp = get(
+            url = "${youduBaseUrl.trimEnd('/')}/userportal/downloadshare_info",
+            headers = mapOf("Accept" to "application/json"),
+        )
+        ensureAuthenticated(resp, "PublicCampus")
+        return resp.body
+    }
+
     private fun easWebHeaders(baseUrl: String, cookieHeader: String, refererPath: String): Map<String, String> =
         mapOf(
             "Accept" to "application/json, text/javascript, */*; q=0.01",

@@ -1,0 +1,56 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic cross-language golden test cases for EAS timetable ZC (weeks) bitmask and Chinese range parsing.",
+  "weekCases": [
+    {
+      "name": "bitmask_1_to_16",
+      "raw": "011111111111111110",
+      "expected": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    },
+    {
+      "name": "bitmask_odd_weeks",
+      "raw": "010101010101010100",
+      "expected": [1, 3, 5, 7, 9, 11, 13, 15]
+    },
+    {
+      "name": "bitmask_even_weeks",
+      "raw": "001010101010101010",
+      "expected": [2, 4, 6, 8, 10, 12, 14, 16]
+    },
+    {
+      "name": "cn_simple_range",
+      "raw": "第1-8周",
+      "expected": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "name": "cn_odd_range_parens",
+      "raw": "1-11(单)",
+      "expected": [1, 3, 5, 7, 9, 11]
+    },
+    {
+      "name": "cn_even_range",
+      "raw": "第2-12周双",
+      "expected": [2, 4, 6, 8, 10, 12]
+    },
+    {
+      "name": "cn_multi_segments_mixed",
+      "raw": "1-4周,7-10(单),12,15-16",
+      "expected": [1, 2, 3, 4, 7, 9, 12, 15, 16]
+    },
+    {
+      "name": "cn_fullwidth_delimiters",
+      "raw": "1~3、5至7；9，11",
+      "expected": [1, 2, 3, 5, 6, 7, 9, 11]
+    },
+    {
+      "name": "bounds_clamped_1_to_30",
+      "raw": "0,1-2,30,31,35",
+      "expected": [1, 2, 30]
+    },
+    {
+      "name": "empty_string",
+      "raw": "   ",
+      "expected": []
+    }
+  ]
+}

@@ -43,7 +43,7 @@ export function parseEasWeeks(zcRaw) {
   }
   const cleaned = zc.replace(/[第周]/g, "");
   const weeks = new Set();
-  for (const rawPart of cleaned.split(/[,，、;]/)) {
+  for (const rawPart of cleaned.split(/[,，、;；]/)) {
     const part = rawPart.trim();
     if (!part) continue;
     const oddOnly = part.includes("单");
@@ -889,5 +889,66 @@ export class UtszSportsCenterClient {
     });
     if (!resp.ok) throw new CampusApiError(`Sports VIP list failed (HTTP ${resp.status})`);
     return (await resp.json()).data?.list ?? [];
+  }
+}
+
+export class LibrarySmartWallClient {
+  constructor(baseUrl = "https://www.utszlib.edu.cn/smart-wall_api") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  async _getSigned(path, nonceSeed = null) {
+    const seed = nonceSeed ?? `smartwall-${Date.now()}`;
+    const url = LibrarySmartWallSigner.signedUrl(this.baseUrl, path, seed);
+    const resp = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!resp.ok) throw new CampusApiError(`Library SmartWall request failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (parsed && parsed.success === false) {
+      throw new CampusApiError(String(parsed.errorMsg || "Library SmartWall error"));
+    }
+    return parsed && typeof parsed.model === "object" && parsed.model !== null ? parsed.model : parsed;
+  }
+
+  async fetchPeopleStats(nonceSeed = null) {
+    return this._getSigned("smart-walls/peoples", nonceSeed);
+  }
+
+  async fetchRoomNums(nonceSeed = null) {
+    return this._getSigned("smart-walls/room-nums", nonceSeed);
+  }
+}
+
+export class PublicCampusClient {
+  constructor(wwwBaseUrl = "https://www.hitsz.edu.cn", youduBaseUrl = "http://youdu.hitsz.edu.cn:7081") {
+    this.wwwBaseUrl = wwwBaseUrl.replace(/\/+$/, "");
+    this.youduBaseUrl = youduBaseUrl.replace(/\/+$/, "");
+  }
+
+  async fetchAcademicLectures() {
+    const resp = await fetch(`${this.wwwBaseUrl}/news/jzlt/list.htm`, {
+      headers: { Accept: "text/html,application/xhtml+xml" },
+    });
+    if (!resp.ok) throw new CampusApiError(`Public lectures fetch failed (HTTP ${resp.status})`);
+    const html = await resp.text();
+    const items = [];
+    const seen = new Set();
+    const re = /<a[^>]+href="(\/news\/\d{4}\/\d{4}\/c\d+a\d+\/page\.htm)"[^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const relPath = m[1];
+      if (seen.has(relPath)) continue;
+      seen.add(relPath);
+      const title = m[2].replace(/<[^>]+>/g, "").trim();
+      items.push({ path: relPath, title });
+    }
+    return items;
+  }
+
+  async fetchYouduDownloadInfo() {
+    const resp = await fetch(`${this.youduBaseUrl}/userportal/downloadshare_info`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!resp.ok) throw new CampusApiError(`Youdu download info fetch failed (HTTP ${resp.status})`);
+    return resp.json();
   }
 }

@@ -19,7 +19,9 @@ from hitsz_campus_api import (
     GraderClient,
     HitszEasMobileClient,
     HitszEasWebClient,
+    LibrarySmartWallClient,
     LibrarySmartWallSigner,
+    PublicCampusClient,
     ServiceHallClient,
     SessionExpiredError,
     SilentPodSigner,
@@ -28,6 +30,7 @@ from hitsz_campus_api import (
     UtszSportsCenterClient,
     XuegongClient,
     ZsbAdmissionsClient,
+    parse_eas_weeks,
     parse_lims_schedule_rows,
 )
 
@@ -141,6 +144,26 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/m/api/sport/slice/list":
             self._send_json(200, self.fixtures["utsz_sports"]["sliceList"])
+            return
+        if path == "/smart-walls/peoples":
+            self._send_json(200, self.fixtures["smartwall"]["peoples"])
+            return
+        if path == "/smart-walls/room-nums":
+            self._send_json(200, self.fixtures["smartwall"]["roomNums"])
+            return
+        if path == "/news/jzlt/list.htm":
+            html = (
+                '<ul><li><a href="/news/2026/1204/c15a00001/page.htm">示例学术前沿讲座</a></li>'
+                '<li><a href="/news/2026/1202/c15a00002/page.htm"><span>示例跨学科论坛</span></a></li></ul>'
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+            return
+        if path == "/userportal/downloadshare_info":
+            self._send_json(200, {"code": 0, "entName": "示例校区", "serverInfo": {"host": "youdu.example.edu.cn"}})
             return
 
         self._send_json(404, {"error": "not found"})
@@ -293,6 +316,8 @@ class HitszCampusApiTest(unittest.TestCase):
             "utsz_card": load_fixture("utsz-campus-card-miniapp.json"),
             "utsz_utility": load_fixture("utsz-utility-and-water.json"),
             "utsz_sports": load_fixture("utsz-sports-center.json"),
+            "smartwall": load_fixture("library-smartwall.json"),
+            "timetable_edges": load_fixture("eas-timetable-edge-cases.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -480,6 +505,21 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(slices["slicelist"][0]["stocknum"], 1)
         vips = sports.list_vip_members()
         self.assertEqual(vips[0]["balancepricey"], 50)
+
+    def test_public_clients_and_timetable_golden_cases(self) -> None:
+        wall = LibrarySmartWallClient(self.base_url)
+        self.assertEqual(str(wall.fetch_people_stats("seed-1")["curInNum"]), "642")
+        self.assertEqual(wall.fetch_room_nums("seed-2")["haveUse"], 14)
+
+        pub = PublicCampusClient(self.base_url, self.base_url)
+        lectures = pub.fetch_academic_lectures()
+        self.assertEqual(len(lectures), 2)
+        self.assertEqual(lectures[0]["title"], "示例学术前沿讲座")
+        self.assertEqual(pub.fetch_youdu_download_info()["code"], 0)
+
+        for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
+            with self.subTest(case=case["name"]):
+                self.assertEqual(parse_eas_weeks(case["raw"]), case["expected"])
 
 
 if __name__ == "__main__":
