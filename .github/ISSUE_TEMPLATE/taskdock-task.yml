@@ -3,12 +3,18 @@ description: "Create a structured AI-friendly community task tracked by TaskDock
 title: "[Task] "
 labels: ["status: available"]
 body:
-  - type: input
+  - type: dropdown
     id: track
     attributes:
-      label: Track Label
-      description: "Optional track label: track: eas-readonly | track: eas-workflows | track: seasonal-windows | track: campus-subsystems"
-      placeholder: "track: eas-readonly"
+      label: Track / 所属赛道
+      description: "Synced from tracks in taskdock.yml"
+      options:
+        - "track: eas-readonly"
+        - "track: eas-workflows"
+        - "track: seasonal-windows"
+        - "track: campus-subsystems"
+    validations:
+      required: false
   - type: textarea
     id: goal
     attributes:
