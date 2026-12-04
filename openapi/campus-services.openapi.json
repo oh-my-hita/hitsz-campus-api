@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Student Affairs, Service Hall & Campus Subsystems API",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "summary": "Unofficial OpenAPI 3.1 spec covering Student Affairs (xuegong.hitsz.edu.cn), One-Stop Service Hall (i.hitsz.edu.cn), Office Info Portal (info.hitsz.edu.cn), Cloud Teaching Platform (jxypt.hitsz.edu.cn), Dormitory Portal (gongyu.hitsz.edu.cn), and Tuition Inquiry (xuefei.hitsz.edu.cn:8333).",
     "license": {
       "name": "MIT",
@@ -49,9 +49,37 @@
     {
       "url": "https://zb.hit.edu.cn",
       "description": "HIT Licensed Campus Software Portal (Public catalog + CAS profile HTML)"
+    },
+    {
+      "url": "https://ids.hit.edu.cn",
+      "description": "HIT CAS Personal Identity & Security Center (/personalInfo/*, Cookie + referertoken)"
+    },
+    {
+      "url": "https://zsb.hitsz.edu.cn",
+      "description": "HITSZ Undergraduate Admissions Portal (Public enrollment plans & historical scores JSON)"
+    },
+    {
+      "url": "https://yzb.hitsz.edu.cn",
+      "description": "HITSZ Graduate Admissions Portal (Public notices & banners)"
+    },
+    {
+      "url": "https://yx.hitsz.edu.cn",
+      "description": "HITSZ Freshman Orientation Portal (Public guides)"
+    },
+    {
+      "url": "http://youdu.hitsz.edu.cn:7081",
+      "description": "HITSZ Youdu Campus IM Download Portal (Public JSON)"
     }
   ],
   "tags": [
+    {
+      "name": "CasPersonalCenter",
+      "description": "ids.hit.edu.cn/personalInfo digital identity, recent apps, security settings, active sessions, and auth logs"
+    },
+    {
+      "name": "Admissions",
+      "description": "zsb/yzb/yx.hitsz.edu.cn public enrollment plans, historical scores, and orientation guides"
+    },
     {
       "name": "Xuegong",
       "description": "Student affairs profile, workflow timelines, scholarships, honors, and leave records"
@@ -229,6 +257,31 @@
           "e": { "type": "string", "example": "" },
           "m": { "type": "string", "example": "操作成功" },
           "d": {}
+        }
+      },
+      "CasPersonalEnvelope": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": { "type": ["string", "integer"], "example": "0" },
+          "message": { "type": ["string", "null"] },
+          "datas": {},
+          "data": {}
+        }
+      },
+      "ZsbPageEnvelope": {
+        "type": "object",
+        "required": ["isSuccess", "module"],
+        "properties": {
+          "isSuccess": { "type": "boolean", "example": true },
+          "msg": { "type": "string", "example": "" },
+          "module": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "example": 1 },
+              "data": { "type": "array", "items": { "type": "object" } }
+            }
+          }
         }
       }
     }
@@ -1409,6 +1462,297 @@
           "200": {
             "description": "User profile HTML page",
             "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/common/getUserConf": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Fetch CAS personal center user configuration and UI feature flags",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "User configuration envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserData/identity/basicInfo": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Fetch CAS digital identity summary (category, org, bound channels)",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Digital identity envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserData/identity/latestAccessApps": {
+      "get": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "List recently accessed CAS SSO applications",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Recent apps array inside datas",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserData/identity/changeRecord": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Query identity lifecycle change records (account, org, position)",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Lifecycle change records envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/accountSecurity/accountSetting": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Fetch CAS account security settings and password policy metadata",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Account security configuration envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/accountRelation/combinedLoginSettingList": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "List third-party login bindings (WeChat, DingTalk, combined accounts)",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Third-party binding status envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/otpToken/isBind": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Check whether an OTP security token is bound to the CAS account",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "OTP binding boolean inside data",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserOnline/user/queryUserOnline": {
+      "get": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "List currently active online CAS login sessions",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Active session list envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserLogs/user/queryUserLogs": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Query CAS authentication and application access audit logs",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Authentication log rows envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/personalInfo/UserLogs/user/querySelectAppName": {
+      "post": {
+        "tags": ["CasPersonalCenter"],
+        "summary": "Fetch appId-to-appName dictionary for CAS authentication log filters",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "App ID map inside datas",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/ndDmx": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "List available admission years on zsb.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Admission year dictionary array",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/szsDmxByZsjh": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "List provinces for undergraduate enrollment plan queries (public)",
+        "responses": {
+          "200": {
+            "description": "Province dictionary array ([{id, dmmc, dmz}])",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/szsDmxBylnfs": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "List provinces for historical admission score queries (public)",
+        "responses": {
+          "200": {
+            "description": "Province dictionary array ([{id, dmmc, dmz}])",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/zylbDmx": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "List admission major track categories (zylb) on zsb.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Track category dictionary array",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/creatZsjhArea": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "Query undergraduate enrollment plans by year/province/category on zsb.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Enrollment plans table envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs_common/bkzn/creatLnfsArea": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "Query historical undergraduate admission scores (min/avg/max) on zsb.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Historical admission scores envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/zs/listLbtxx": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "Fetch graduate admissions homepage banners and notices on yzb.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Graduate admissions carousel JSON envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/XuegongEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/common/mxxzgl/getMxxzList": {
+      "post": {
+        "tags": ["Admissions"],
+        "summary": "Fetch freshman orientation guide list HTML fragment on yx.hitsz.edu.cn (public)",
+        "responses": {
+          "200": {
+            "description": "Orientation guide HTML fragment",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/userportal/check_agent_online": {
+      "get": {
+        "tags": ["PublicCampus"],
+        "summary": "Check Youdu campus IM agent online status on youdu.hitsz.edu.cn:7081 (public)",
+        "responses": {
+          "200": {
+            "description": "Online status ({code, online})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 0 },
+                    "online": { "type": "boolean", "example": true }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/userportal/downloadshare_info": {
+      "get": {
+        "tags": ["PublicCampus"],
+        "summary": "Fetch Youdu campus IM server info and client download QR metadata (public)",
+        "responses": {
+          "200": {
+            "description": "Enterprise server download metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 0 },
+                    "entName": { "type": "string", "example": "哈尔滨工业大学（深圳）" },
+                    "serverInfo": { "type": "object" }
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"

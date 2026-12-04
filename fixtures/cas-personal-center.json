@@ -1,0 +1,40 @@
+{
+  "basicInfo": {
+    "code": "0",
+    "message": null,
+    "datas": {
+      "userAccount": "2026000001",
+      "categoryName": "本科生",
+      "orgName": "计算机科学与技术学院（深圳）",
+      "sexCode": "1",
+      "relationAccounts": 0,
+      "bindInfos": [
+        { "type": "mobile", "flag": true, "show": true },
+        { "type": "email", "flag": true, "show": true }
+      ]
+    }
+  },
+  "latestAccessApps": {
+    "code": "0",
+    "message": null,
+    "datas": [
+      {
+        "appId": "app-jw-01",
+        "appName": "本研教学管理与服务",
+        "appPrefixUrl": "https://jw.hitsz.edu.cn",
+        "timeDesc": "刚刚"
+      },
+      {
+        "appId": "app-dxcdp-02",
+        "appName": "综合信息门户",
+        "appPrefixUrl": "https://dxcdp.hitsz.edu.cn",
+        "timeDesc": "10分钟前"
+      }
+    ]
+  },
+  "otpIsBind": {
+    "code": "0",
+    "data": false,
+    "message": null
+  }
+}

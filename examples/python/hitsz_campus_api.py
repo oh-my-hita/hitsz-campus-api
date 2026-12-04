@@ -743,3 +743,77 @@ class FuwuHitClient:
     def list_tasks(self, task_type: int = 1, query_type: int = 1, page: int = 1) -> Dict[str, Any]:
         qs = urllib.parse.urlencode({"task_type": str(task_type), "query_type": str(query_type), "p": str(page)})
         return self._get(f"/site/task/list?{qs}") or {}
+
+
+class CasPersonalCenterClient:
+    """Reference client for HIT CAS Personal Identity Center (ids.hit.edu.cn/personalInfo)."""
+
+    def __init__(self, base_url: str, cookie_header: str, referer_header: str = "", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.referer_header = referer_header.strip()
+        self.timeout = timeout
+
+    def _request(self, method: str, path: str, payload: Optional[Dict[str, Any]] = None) -> Any:
+        headers = {
+            "Accept": "application/json, text/plain, */*",
+            "Cookie": self.cookie_header,
+        }
+        if self.referer_header:
+            headers["referertoken"] = self.referer_header
+        body: Optional[bytes] = None
+        if method == "POST":
+            headers["Content-Type"] = "application/json; charset=UTF-8"
+            body = json.dumps(payload or {}).encode("utf-8")
+        status, _, raw = _http_request(method, f"{self.base_url}{path}", headers=headers, body=body, timeout=self.timeout)
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"CAS personal center session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"CAS personal center request failed (HTTP {status})")
+        parsed = json.loads(raw)
+        return parsed.get("datas") if "datas" in parsed else parsed.get("data")
+
+    def fetch_basic_info(self) -> Dict[str, Any]:
+        return self._request("POST", "/personalInfo/UserData/identity/basicInfo", {}) or {}
+
+    def fetch_latest_apps(self) -> List[Dict[str, Any]]:
+        return self._request("GET", "/personalInfo/UserData/identity/latestAccessApps") or []
+
+    def is_otp_bound(self) -> bool:
+        return bool(self._request("POST", "/personalInfo/otpToken/isBind", {}))
+
+
+class ZsbAdmissionsClient:
+    """Reference client for public HITSZ Undergraduate Admissions JSON APIs (zsb.hitsz.edu.cn)."""
+
+    def __init__(self, base_url: str = "https://zsb.hitsz.edu.cn", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def _post_form(self, path: str, form: Optional[Dict[str, str]] = None) -> Any:
+        encoded = urllib.parse.urlencode(form or {}).encode("utf-8")
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers={
+                "Accept": "application/json, text/javascript, */*; q=0.01",
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "X-Requested-With": "XMLHttpRequest",
+            },
+            body=encoded,
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"ZSB request failed (HTTP {status})")
+        return json.loads(raw)
+
+    def fetch_years(self) -> List[Dict[str, Any]]:
+        return self._post_form("/zs_common/bkzn/ndDmx")
+
+    def fetch_enrollment_plans(self, form: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
+        payload = self._post_form("/zs_common/bkzn/creatZsjhArea", form)
+        return (payload.get("module") or {}).get("data", [])
+
+    def fetch_historical_scores(self, form: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
+        payload = self._post_form("/zs_common/bkzn/creatLnfsArea", form)
+        return (payload.get("module") or {}).get("data", [])

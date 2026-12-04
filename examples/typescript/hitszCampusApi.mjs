@@ -689,3 +689,77 @@ export class FuwuHitClient {
     return (await this._get(`/site/task/list?${qs}`)) ?? {};
   }
 }
+
+export class CasPersonalCenterClient {
+  constructor(baseUrl, cookieHeader, refererHeader = "") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+    this.refererHeader = String(refererHeader).trim();
+  }
+
+  async _request(method, path, payload = null) {
+    const headers = {
+      Accept: "application/json, text/plain, */*",
+      Cookie: this.cookieHeader,
+    };
+    if (this.refererHeader) headers.referertoken = this.refererHeader;
+    const init = { method, redirect: "manual", headers };
+    if (method === "POST") {
+      headers["Content-Type"] = "application/json; charset=UTF-8";
+      init.body = JSON.stringify(payload ?? {});
+    }
+    const resp = await fetch(`${this.baseUrl}${path}`, init);
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`CAS personal center session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`CAS personal center request failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    return "datas" in parsed ? parsed.datas : parsed.data;
+  }
+
+  async fetchBasicInfo() {
+    return (await this._request("POST", "/personalInfo/UserData/identity/basicInfo", {})) ?? {};
+  }
+
+  async fetchLatestApps() {
+    return (await this._request("GET", "/personalInfo/UserData/identity/latestAccessApps")) ?? [];
+  }
+
+  async isOtpBound() {
+    return Boolean(await this._request("POST", "/personalInfo/otpToken/isBind", {}));
+  }
+}
+
+export class ZsbAdmissionsClient {
+  constructor(baseUrl = "https://zsb.hitsz.edu.cn") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  async _postForm(path, form = {}) {
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/javascript, */*; q=0.01",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      body: new URLSearchParams(form).toString(),
+    });
+    if (!resp.ok) throw new CampusApiError(`ZSB request failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async fetchYears() {
+    return this._postForm("/zs_common/bkzn/ndDmx");
+  }
+
+  async fetchEnrollmentPlans(form = {}) {
+    const payload = await this._postForm("/zs_common/bkzn/creatZsjhArea", form);
+    return payload.module?.data ?? [];
+  }
+
+  async fetchHistoricalScores(form = {}) {
+    const payload = await this._postForm("/zs_common/bkzn/creatLnfsArea", form);
+    return payload.module?.data ?? [];
+  }
+}

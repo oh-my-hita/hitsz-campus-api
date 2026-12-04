@@ -477,6 +477,33 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchCasLatestApps(idsBaseUrl: String, cookieHeader: String, refererHeader: String = ""): String {
+        val headers = linkedMapOf(
+            "Accept" to "application/json, text/plain, */*",
+            "Cookie" to sanitizeCookie(cookieHeader),
+        )
+        if (refererHeader.isNotBlank()) headers["referertoken"] = refererHeader.trim()
+        val resp = get(
+            url = "${idsBaseUrl.trimEnd('/')}/personalInfo/UserData/identity/latestAccessApps",
+            headers = headers,
+        )
+        ensureAuthenticated(resp, "CasPersonalCenter")
+        return resp.body
+    }
+
+    fun fetchZsbHistoricalScores(zsbBaseUrl: String = "https://zsb.hitsz.edu.cn", form: Map<String, String> = emptyMap()): String {
+        val resp = postForm(
+            url = "${zsbBaseUrl.trimEnd('/')}/zs_common/bkzn/creatLnfsArea",
+            form = form,
+            headers = mapOf(
+                "Accept" to "application/json, text/javascript, */*; q=0.01",
+                "X-Requested-With" to "XMLHttpRequest",
+            ),
+        )
+        ensureAuthenticated(resp, "ZsbAdmissions")
+        return resp.body
+    }
+
     private fun easWebHeaders(baseUrl: String, cookieHeader: String, refererPath: String): Map<String, String> =
         mapOf(
             "Accept" to "application/json, text/javascript, */*; q=0.01",

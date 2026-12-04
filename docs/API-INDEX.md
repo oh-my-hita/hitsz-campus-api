@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **6 份 OpenAPI 3.1 规范**、**192 条唯一路径**、**194 个 HTTP 操作**。
+> 当前共收录 **6 份 OpenAPI 3.1 规范**、**212 条唯一路径**、**214 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 71 | 71 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 38 | 38 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 58 | 58 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 10 | 10 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 10 | 10 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
@@ -252,9 +252,37 @@
 <a id="campus-services"></a>
 ## 学工系统、一站式服务大厅、信息网、教学云、公寓与学费
 
-- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.2.0）
+- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081`
+
+### 统一身份认证个人中心 (`ids.hit.edu.cn/personalInfo`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/personalInfo/common/getUserConf` | `CasServiceCookie` | 已确认 | 获取 CAS 个人中心用户配置与功能展示开关 |
+| `POST` | `/personalInfo/UserData/identity/basicInfo` | `CasServiceCookie` | 已确认 | 获取 CAS 数字身份概览（类别、学院与绑定渠道） |
+| `GET` | `/personalInfo/UserData/identity/latestAccessApps` | `CasServiceCookie` | 已确认 | 查询最近访问过的 CAS 单点登录应用列表 |
+| `POST` | `/personalInfo/UserData/identity/changeRecord` | `CasServiceCookie` | 已确认 | 查询数字身份生命周期变更记录（账号/机构/岗位） |
+| `POST` | `/personalInfo/accountSecurity/accountSetting` | `CasServiceCookie` | 已确认 | 获取 CAS 账号安全配置与密码策略状态 |
+| `POST` | `/personalInfo/accountRelation/combinedLoginSettingList` | `CasServiceCookie` | 已确认 | 查询微信/钉钉等第三方联合登录绑定状态 |
+| `POST` | `/personalInfo/otpToken/isBind` | `CasServiceCookie` | 已确认 | 检查当前 CAS 账号是否已绑定 OTP 安全令牌 |
+| `GET` | `/personalInfo/UserOnline/user/queryUserOnline` | `CasServiceCookie` | 已确认 | 查询当前在线的 CAS 登录会话列表 |
+| `POST` | `/personalInfo/UserLogs/user/queryUserLogs` | `CasServiceCookie` | 已确认 | 分页查询 CAS 认证与应用访问审计日志 |
+| `POST` | `/personalInfo/UserLogs/user/querySelectAppName` | `CasServiceCookie` | 已确认 | 获取认证日志筛选用应用 ID 与名称映射字典 |
+
+### 本研招生与迎新公开接口 (`zsb` / `yzb` / `yx.hitsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/zs_common/bkzn/ndDmx` | 公开 / 见文档 | 已确认 | 获取本科招生网可选招生年度列表（公开免登录） |
+| `POST` | `/zs_common/bkzn/szsDmxByZsjh` | 公开 / 见文档 | 已确认 | 获取本科招生计划查询用省份字典（公开免登录） |
+| `POST` | `/zs_common/bkzn/szsDmxBylnfs` | 公开 / 见文档 | 已确认 | 获取本科历年分数查询用省份字典（公开免登录） |
+| `POST` | `/zs_common/bkzn/zylbDmx` | 公开 / 见文档 | 已确认 | 获取本科招生专业科类字典（公开免登录） |
+| `POST` | `/zs_common/bkzn/creatZsjhArea` | 公开 / 见文档 | 已确认 | 按年度/省份/科类查询本科招生计划 JSON（公开免登录） |
+| `POST` | `/zs_common/bkzn/creatLnfsArea` | 公开 / 见文档 | 已确认 | 查询本科历年分省分专业录取分数线（最低/平均/最高分，公开免登录） |
+| `POST` | `/zs/listLbtxx` | 公开 / 见文档 | 已确认 | 获取研究生招生网首页轮播与公告 JSON（公开免登录） |
+| `POST` | `/common/mxxzgl/getMxxzList` | 公开 / 见文档 | 已确认 | 获取迎新系统新生入学指南列表 HTML 片段（公开免登录） |
 
 ### 学工系统 (`xuegong.hitsz.edu.cn`)
 
@@ -320,6 +348,8 @@
 | --- | --- | --- | --- | --- |
 | `GET` | `/article/id-78.html` | 公开 / 见文档 | 已确认 | 抓取校区官网公开学术讲座列表 HTML（免登录） |
 | `GET` | `/article/{articlePath}` | 公开 / 见文档 | 已确认 | 抓取校区官网公开讲座或新闻正文 HTML（免登录） |
+| `GET` | `/userportal/check_agent_online` | 公开 / 见文档 | 已确认 | 检查有度校内 IM 代理在线状态（公开免登录） |
+| `GET` | `/userportal/downloadshare_info` | 公开 / 见文档 | 已确认 | 获取有度校内 IM 服务器地址与客户端下载元数据（公开免登录） |
 
 ### 一体化教学云平台 (`jxypt.hitsz.edu.cn`)
 

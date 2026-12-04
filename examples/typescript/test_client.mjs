@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   CampusCardClient,
+  CasPersonalCenterClient,
   FuwuHitClient,
   GeniusTaClient,
   GraderClient,
@@ -17,6 +18,7 @@ import {
   SilentPodSigner,
   TeacherHoaClient,
   XuegongClient,
+  ZsbAdmissionsClient,
 } from "./hitszCampusApi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +37,8 @@ const fixtures = {
   easMobile: loadFixture("eas-mobile-snapshot.json"),
   easFavRc: loadFixture("eas-favorites-and-schedule.json"),
   fuwuHit: loadFixture("fuwu-hit-snapshot.json"),
+  casCenter: loadFixture("cas-personal-center.json"),
+  zsb: loadFixture("zsb-admissions.json"),
   easScores: loadFixture("eas-scores.json"),
   easClassrooms: loadFixture("eas-classrooms.json"),
   hoaPreview: loadFixture("hoa-preview.json"),
@@ -99,6 +103,11 @@ const server = http.createServer((req, res) => {
       if (p === "/app/cjgl/xfj") return sendJson(res, 200, fixtures.easScores.summary);
       if (p === "/app/kbrcbyapp/querycdzyxx") return sendJson(res, 200, fixtures.easClassrooms.occupancy);
       if (p === "/v1/course:preview") return sendJson(res, 200, fixtures.hoaPreview);
+      if (p === "/personalInfo/UserData/identity/basicInfo") return sendJson(res, 200, fixtures.casCenter.basicInfo);
+      if (p === "/personalInfo/otpToken/isBind") return sendJson(res, 200, fixtures.casCenter.otpIsBind);
+      if (p === "/zs_common/bkzn/ndDmx") return sendJson(res, 200, fixtures.zsb.years);
+      if (p === "/zs_common/bkzn/creatZsjhArea") return sendJson(res, 200, fixtures.zsb.plans);
+      if (p === "/zs_common/bkzn/creatLnfsArea") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
       return sendJson(res, 404, { error: "not found" });
     });
@@ -119,6 +128,7 @@ const server = http.createServer((req, res) => {
   if (p === "/site/user/baseinfo") return sendJson(res, 200, fixtures.fuwuHit.baseinfo);
   if (p === "/site/session/list") return sendJson(res, 200, fixtures.fuwuHit.sessions);
   if (p === "/site/task/list") return sendJson(res, 200, fixtures.fuwuHit.tasks);
+  if (p === "/personalInfo/UserData/identity/latestAccessApps") return sendJson(res, 200, fixtures.casCenter.latestAccessApps);
   if (p === "/api/auth/current_user/") {
     if (req.headers.cookie !== "sessionid=example-grader-placeholder") {
       res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
@@ -260,7 +270,17 @@ try {
   assert.equal((await fuwu.listSessions()).total, 1);
   assert.equal((await fuwu.listTasks()).total, 1);
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 7 domains verified)");
+  const casCenter = new CasPersonalCenterClient(baseUrl, "SESSION=example-cas-placeholder", "example-ref-placeholder");
+  assert.equal((await casCenter.fetchBasicInfo()).userAccount, "2026000001");
+  assert.equal((await casCenter.fetchLatestApps()).length, 2);
+  assert.equal(await casCenter.isOtpBound(), false);
+
+  const zsb = new ZsbAdmissionsClient(baseUrl);
+  assert.equal((await zsb.fetchYears()).length, 2);
+  assert.equal((await zsb.fetchEnrollmentPlans())[0].zymc, "计算机类");
+  assert.equal((await zsb.fetchHistoricalScores())[0].zdf, 655);
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 9 domains verified)");
 } finally {
   server.close();
 }

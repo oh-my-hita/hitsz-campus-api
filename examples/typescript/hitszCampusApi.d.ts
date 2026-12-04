@@ -120,3 +120,17 @@ export class FuwuHitClient {
   listSessions(status?: string, page?: number): Promise<Record<string, unknown>>;
   listTasks(taskType?: number, queryType?: number, page?: number): Promise<Record<string, unknown>>;
 }
+
+export class CasPersonalCenterClient {
+  constructor(baseUrl: string, cookieHeader: string, refererHeader?: string);
+  fetchBasicInfo(): Promise<Record<string, unknown>>;
+  fetchLatestApps(): Promise<Array<Record<string, unknown>>>;
+  isOtpBound(): Promise<boolean>;
+}
+
+export class ZsbAdmissionsClient {
+  constructor(baseUrl?: string);
+  fetchYears(): Promise<Array<Record<string, unknown>>>;
+  fetchEnrollmentPlans(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
+  fetchHistoricalScores(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
+}

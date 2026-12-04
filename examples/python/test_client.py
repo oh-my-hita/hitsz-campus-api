@@ -12,6 +12,7 @@ from typing import Any, Dict
 
 from hitsz_campus_api import (
     CampusCardClient,
+    CasPersonalCenterClient,
     FuwuHitClient,
     GeniusTaClient,
     GeniusTaSessionRef,
@@ -24,6 +25,7 @@ from hitsz_campus_api import (
     SilentPodSigner,
     TeacherHoaClient,
     XuegongClient,
+    ZsbAdmissionsClient,
     parse_lims_schedule_rows,
 )
 
@@ -83,6 +85,9 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/site/task/list":
             self._send_json(200, self.fixtures["fuwu_hit"]["tasks"])
+            return
+        if path == "/personalInfo/UserData/identity/latestAccessApps":
+            self._send_json(200, self.fixtures["cas_center"]["latestAccessApps"])
             return
         if path == "/api/auth/current_user/":
             if self.headers.get("Cookie") != "sessionid=example-grader-placeholder":
@@ -208,6 +213,21 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/v1/course:preview":
             self._send_json(200, self.fixtures["hoa_preview"])
             return
+        if path == "/personalInfo/UserData/identity/basicInfo":
+            self._send_json(200, self.fixtures["cas_center"]["basicInfo"])
+            return
+        if path == "/personalInfo/otpToken/isBind":
+            self._send_json(200, self.fixtures["cas_center"]["otpIsBind"])
+            return
+        if path == "/zs_common/bkzn/ndDmx":
+            self._send_json(200, self.fixtures["zsb"]["years"])
+            return
+        if path == "/zs_common/bkzn/creatZsjhArea":
+            self._send_json(200, self.fixtures["zsb"]["plans"])
+            return
+        if path == "/zs_common/bkzn/creatLnfsArea":
+            self._send_json(200, self.fixtures["zsb"]["scores"])
+            return
         if path == "/v1/courses:search":
             self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
             return
@@ -227,6 +247,8 @@ class HitszCampusApiTest(unittest.TestCase):
             "eas_mobile": load_fixture("eas-mobile-snapshot.json"),
             "eas_fav_rc": load_fixture("eas-favorites-and-schedule.json"),
             "fuwu_hit": load_fixture("fuwu-hit-snapshot.json"),
+            "cas_center": load_fixture("cas-personal-center.json"),
+            "zsb": load_fixture("zsb-admissions.json"),
             "eas_scores": load_fixture("eas-scores.json"),
             "eas_classrooms": load_fixture("eas-classrooms.json"),
             "hoa_preview": load_fixture("hoa-preview.json"),
@@ -386,6 +408,20 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(fuwu.fetch_baseinfo()["name"], "示例同学")
         self.assertEqual(fuwu.list_sessions()["total"], 1)
         self.assertEqual(fuwu.list_tasks()["total"], 1)
+
+        cas_center = CasPersonalCenterClient(
+            self.base_url,
+            "SESSION=example-cas-placeholder",
+            referer_header="example-ref-placeholder",
+        )
+        self.assertEqual(cas_center.fetch_basic_info()["userAccount"], "2026000001")
+        self.assertEqual(len(cas_center.fetch_latest_apps()), 2)
+        self.assertFalse(cas_center.is_otp_bound())
+
+        zsb = ZsbAdmissionsClient(self.base_url)
+        self.assertEqual(len(zsb.fetch_years()), 2)
+        self.assertEqual(zsb.fetch_enrollment_plans()[0]["zymc"], "计算机类")
+        self.assertEqual(zsb.fetch_historical_scores()[0]["zdf"], 655)
 
 
 if __name__ == "__main__":

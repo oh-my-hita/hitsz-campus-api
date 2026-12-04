@@ -1,0 +1,44 @@
+{
+  "years": [
+    { "id": "nd-2026", "ndmc": "2026", "nj": "2026", "sfdqnd": "1" },
+    { "id": "nd-2025", "ndmc": "2025", "nj": "2025", "sfdqnd": "0" }
+  ],
+  "plans": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "total": 1,
+      "data": [
+        {
+          "id": "plan-gd-cs",
+          "smc": "广东省",
+          "xymc": "计算机科学与技术学院",
+          "zymc": "计算机类",
+          "zylb": "物理类",
+          "zsdljhrs": 60,
+          "xf": "6230",
+          "xz": "4"
+        }
+      ]
+    }
+  },
+  "scores": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "total": 1,
+      "data": [
+        {
+          "smc": "广东省",
+          "xymc": "计算机科学与技术学院",
+          "zymc": "计算机类",
+          "zylb": "物理类",
+          "jhrs": 60,
+          "zdf": 655,
+          "pjf": 662,
+          "zgf": 674
+        }
+      ]
+    }
+  }
+}

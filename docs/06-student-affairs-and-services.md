@@ -96,9 +96,33 @@
 
 ---
 
-## 8. 学费查询与实测异常系统备忘
+## 8. 统一身份认证个人中心 (`https://ids.hit.edu.cn/personalInfo/`)
+
+- **访问方式**：使用有效 CAS 会话 Cookie，配合 `referertoken` 请求头与 `Content-Type: application/json`，响应信封为 `{"code": "0", "datas": ..., "message": ...}`（注意 `https://ids.hit.edu.cn/portal/` 返回 404，正确入口为 `/personalInfo/personCenter/index.html`）。
+- **已实测只读端点**：
+  - 数字身份与配置：`POST /personalInfo/common/getUserConf`、`POST /personalInfo/UserData/identity/basicInfo`、`GET /personalInfo/UserData/identity/latestAccessApps`（最近访问的 CAS 应用）、`POST /personalInfo/UserData/identity/changeRecord`
+  - 安全与绑定：`POST /personalInfo/accountSecurity/accountSetting`、`POST /personalInfo/accountRelation/combinedLoginSettingList`、`POST /personalInfo/otpToken/isBind`
+  - 在线会话与审计日志：`GET /personalInfo/UserOnline/user/queryUserOnline`、`POST /personalInfo/UserLogs/user/queryUserLogs`、`POST /personalInfo/UserLogs/user/querySelectAppName`
+
+---
+
+## 9. 本研招生、迎新与公开校园工具
+
+- **本科招生网 (`https://zsb.hitsz.edu.cn`)**（免登录公开 JSON）：
+  - 字典：`POST /zs_common/bkzn/ndDmx`（招生年度）、`POST /zs_common/bkzn/szsDmxByZsjh` / `szsDmxBylnfs`（省份字典）、`POST /zs_common/bkzn/zylbDmx`（科类/专业类别）
+  - 招生计划：`POST /zs_common/bkzn/creatZsjhArea` -> `{isSuccess, module:{total, data[{smc, xymc, zymc, zylb, zsdljhrs, xf, xz}]}}`
+  - 历年分数线：`POST /zs_common/bkzn/creatLnfsArea` -> `{isSuccess, module:{total, data[{smc, xymc, zymc, zylb, jhrs, zdf, pjf, zgf}]}}`
+- **研究生招生网 (`https://yzb.hitsz.edu.cn`) & 迎新系统 (`https://yx.hitsz.edu.cn`)**（免登录公开）：
+  - `POST /zs/listLbtxx`（研招轮播与通知 JSON）、`POST /common/mxxzgl/getMxxzList`（迎新指南 HTML 片段）。
+- **有度即时通讯门户 (`http://youdu.hitsz.edu.cn:7081`)**（免登录公开 JSON）：
+  - `GET /userportal/check_agent_online`、`GET /userportal/downloadshare_info`（企业服务器地址与客户端下载元数据）。
+
+---
+
+## 10. 学费查询与实测异常/受限系统备忘
 
 - **学费管理系统 (`https://xuefei.hitsz.edu.cn:8333/hgdrcm/a/casStu/info`)**：CAS 自动登录，纯服务端渲染 HTML；支持 `GET /hgdrcm/a/casStu/info?cas_stu_id=<id>`（个人信息）与 `POST /hgdrcm/a/casStu/payList?stuId=<id>`（历史缴费记录，只读，绝不涉及支付写入）。
+- **OA 办公平台 (`https://oa.hitsz.edu.cn/`)**：CAS 认证后明确拒绝学生角色（`应用没有权限 · 当前登录用户不允许访问目标应用`），仅面向教职工。
 - **国际事务系统 (`http://management-intlaffairs.hitsz.edu.cn/common/casLogin`)**：当前上游返回 `HTTP 502 Bad Gateway`（不可达）。
 - **Blackboard (`https://bb.hitsz.edu.cn/`)**：当前实测返回 `net::ERR_EMPTY_RESPONSE`（不可达）。
 - **信息化报修 (`http://baoxiu.hitsz.edu.cn/`)**：CAS 发票跳转至 `https://baoxiu.hitsz.edu.cn/OAuth?ticket=...` 后服务端 TLS 证书过期（`net::ERR_CERT_DATE_INVALID`），客户端不得关闭证书校验绕过。
