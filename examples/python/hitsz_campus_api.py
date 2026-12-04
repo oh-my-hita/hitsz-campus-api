@@ -1003,7 +1003,7 @@ class UtszSportsCenterClient:
             raise CampusApiError(f"Sports calendar failed (HTTP {status})")
         return (json.loads(raw).get("data") or {}).get("list", [])
 
-    def fetch_slices(self, projectid: str, slicedate: str, paytype: str = "1", scene: str = "1") -> Dict[str, Any]:
+    def fetch_slices(self, projectid: str, slicedate: str, paytype: str = "2", scene: str = "11") -> Dict[str, Any]:
         qs = urllib.parse.urlencode(
             {"projectid": projectid, "slicedate": slicedate, "paytype": paytype, "scene": scene}
         )
@@ -1013,6 +1013,38 @@ class UtszSportsCenterClient:
         if not (200 <= status < 300):
             raise CampusApiError(f"Sports slice list failed (HTTP {status})")
         return json.loads(raw).get("data") or {}
+
+    def list_admission_tickets(self, projectid: str, page: int = 1, pagesize: int = 100) -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"projectid": projectid, "page": page, "pagesize": pagesize})
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}/m/api/admission/ticket/list?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports ticket list failed (HTTP {status})")
+        return json.loads(raw).get("data") or {}
+
+    def list_sport_orders(self, page: int = 1, pagesize: int = 10) -> Dict[str, Any]:
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/m/api/sport/order/list",
+            headers=self._headers(json_body=True),
+            body=json.dumps({"page": page, "pagesize": pagesize}).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports order list failed (HTTP {status})")
+        return json.loads(raw).get("data") or {}
+
+    def list_coupons(self, status_code: int = 100, coupontypes: str = "120,130,150", page: int = 1, pagesize: int = 100) -> List[Dict[str, Any]]:
+        qs = urllib.parse.urlencode(
+            {"status": status_code, "coupontypes": coupontypes, "page": page, "pagesize": pagesize}
+        )
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}/m/api/coupon/record/list?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports coupons list failed (HTTP {status})")
+        return json.loads(raw).get("data") or []
 
     def list_vip_members(self, ispay: int = 1) -> List[Dict[str, Any]]:
         status, _, raw = _http_request(

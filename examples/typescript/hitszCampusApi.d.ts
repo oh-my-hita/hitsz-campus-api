@@ -159,6 +159,9 @@ export class UtszSportsCenterClient {
   listProjects(projecttype?: number, page?: number, pagesize?: number): Promise<Array<Record<string, unknown>>>;
   fetchCalendar(projectid: string): Promise<Array<Record<string, unknown>>>;
   fetchSlices(projectid: string, slicedate: string, paytype?: string, scene?: string): Promise<Record<string, unknown>>;
+  listAdmissionTickets(projectid: string, page?: number, pagesize?: number): Promise<Record<string, unknown>>;
+  listSportOrders(page?: number, pagesize?: number): Promise<Record<string, unknown>>;
+  listCoupons(statusCode?: number, coupontypes?: string, page?: number, pagesize?: number): Promise<Array<Record<string, unknown>>>;
   listVipMembers(ispay?: number): Promise<Array<Record<string, unknown>>>;
 }
 
