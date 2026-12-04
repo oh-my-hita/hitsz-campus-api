@@ -126,3 +126,20 @@
 - **国际事务系统 (`http://management-intlaffairs.hitsz.edu.cn/common/casLogin`)**：当前上游返回 `HTTP 502 Bad Gateway`（不可达）。
 - **Blackboard (`https://bb.hitsz.edu.cn/`)**：当前实测返回 `net::ERR_EMPTY_RESPONSE`（不可达）。
 - **信息化报修 (`http://baoxiu.hitsz.edu.cn/`)**：CAS 发票跳转至 `https://baoxiu.hitsz.edu.cn/OAuth?ticket=...` 后服务端 TLS 证书过期（`net::ERR_CERT_DATE_INVALID`），客户端不得关闭证书校验绕过。
+
+---
+
+## 11. 公开免登录接口实测解析备注（`zb.hit.edu.cn` / `www.hitsz.edu.cn` / `zsb` / `yx`）
+
+> 对应脱敏样本：[`public-campus-and-software.json`](../fixtures/public-campus-and-software.json) · 在线冒烟脚本：[`scripts/smoke_test_public.py`](../scripts/smoke_test_public.py)
+
+1. **校区官网学术讲座路径迁移（`www.hitsz.edu.cn`）**：
+   - 旧版静态路径 `/article/id-78.html` 现已实测返回 `HTTP 404`；
+   - 当前线上生效的「讲座会议」列表页为 **`GET https://www.hitsz.edu.cn/news/jzlt/list.htm`**（综合新闻为 `/news/9/list.htm`），单篇详情链接匹配 `/news/YYYY/MMDD/c<栏目>a<文章ID>/page.htm`。
+2. **正版软件平台版本与 MD5 解析（`zb.hit.edu.cn`）**：
+   - 公开目录页 `GET /soft` 列出各软件详情链接 `/soft/detail/{softwareId}`；
+   - 详情页 `GET /soft/detail/{softwareId}` 的 HTML 源码中直接内嵌了软件版本 JSON 片段（含 `"versionid"`、`"md5"` 32 位十六进制校验值与 `"sort"` 字段），无需登录即可稳定提取版本清单与校验码。
+3. **本研招生与迎新系统 `info` 表单包装约定（`zsb.hitsz.edu.cn` / `yx.hitsz.edu.cn`）**：
+   - `POST /zs_common/bkzn/szsDmxBylnfs` 需传 `application/x-www-form-urlencoded` 字段 `info={"ndm":"<年度id>"}`；
+   - `POST /zs_common/bkzn/listLnfsTc` 需传 `info={"nddm":"<年度id>","sm":"<省份代码或空串>"}`；
+   - `POST https://yx.hitsz.edu.cn/common/mxxzgl/getMxxzList` 需传 `info={"xxfl":"1","fbzt":"1","page":1,"pageSize":10,"take":10,"skip":0}`；若直接发送空表单体，上游会返回 `HTTP 500` 系统提示页。

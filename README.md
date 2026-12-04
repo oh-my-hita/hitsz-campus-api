@@ -102,6 +102,9 @@ node examples/typescript/test_client.mjs
 
 # 4. 运行隐私与凭据安全扫描（确保零真实学号/手机号/Cookie/密钥）
 python -B scripts/verify_no_pii.py --all
+
+# 5. （可选，需联网）运行公开免登录接口在线冒烟测试，检测上游路径或字段漂移
+python -B scripts/smoke_test_public.py --no-proxy
 ```
 
 ### Python 客户端最小示例

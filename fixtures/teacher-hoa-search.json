@@ -15,6 +15,15 @@
       }
     ]
   },
+  "teacherSearchEmpty": {
+    "beginIndex": 1,
+    "endIndex": 10,
+    "pageSize": 10,
+    "pageNo": 1,
+    "totalCount": 13,
+    "totalPage": 2,
+    "rows": []
+  },
   "hoaSearch": {
     "ok": true,
     "data": {
