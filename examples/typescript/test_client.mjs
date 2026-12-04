@@ -17,6 +17,8 @@ import {
   SessionExpiredError,
   SilentPodSigner,
   TeacherHoaClient,
+  UtszMiniAppClient,
+  UtszSportsCenterClient,
   XuegongClient,
   ZsbAdmissionsClient,
 } from "./hitszCampusApi.mjs";
@@ -50,6 +52,9 @@ const fixtures = {
   grader: loadFixture("grader-snapshot.json"),
   geniusta: loadFixture("geniusta-snapshot.json"),
   teacherHoa: loadFixture("teacher-hoa-search.json"),
+  utszCard: loadFixture("utsz-campus-card-miniapp.json"),
+  utszUtility: loadFixture("utsz-utility-and-water.json"),
+  utszSports: loadFixture("utsz-sports-center.json"),
 };
 
 function sendJson(res, status, data) {
@@ -109,6 +114,8 @@ const server = http.createServer((req, res) => {
       if (p === "/zs_common/bkzn/creatZsjhArea") return sendJson(res, 200, fixtures.zsb.plans);
       if (p === "/zs_common/bkzn/creatLnfsArea") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
+      if (p === "/charge/feeitem/getThirdData") return sendJson(res, 200, fixtures.utszUtility.utilityBalanceIec);
+      if (p === "/m/api/vip/member/list") return sendJson(res, 200, fixtures.utszSports.vipMemberList);
       return sendJson(res, 404, { error: "not found" });
     });
     return;
@@ -155,6 +162,21 @@ const server = http.createServer((req, res) => {
   if (p === "/hompage/findTeachersByName.do") {
     return sendJson(res, 200, fixtures.teacherHoa.teacherSearch);
   }
+  if (p === "/berserker-app/ykt/tsm/queryCard") {
+    if (req.headers["synjones-auth"] !== "bearer example-synjones-placeholder") {
+      return sendJson(res, 401, { code: 401, msg: "unauthorized" });
+    }
+    return sendJson(res, 200, fixtures.utszCard.queryCard);
+  }
+  if (p === "/berserker-search/search/personal/turnover") {
+    return sendJson(res, 200, fixtures.utszCard.turnover);
+  }
+  if (p === "/berserker-search/statistics/turnover/sum/user") {
+    return sendJson(res, 200, fixtures.utszCard.turnoverDailySum);
+  }
+  if (p === "/m/api/sport/project/list") return sendJson(res, 200, fixtures.utszSports.projectList);
+  if (p === "/m/api/sport/calendar/list") return sendJson(res, 200, fixtures.utszSports.calendarList);
+  if (p === "/m/api/sport/slice/list") return sendJson(res, 200, fixtures.utszSports.sliceList);
   return sendJson(res, 404, { error: "not found" });
 });
 
@@ -280,7 +302,27 @@ try {
   assert.equal((await zsb.fetchEnrollmentPlans())[0].zymc, "计算机类");
   assert.equal((await zsb.fetchHistoricalScores())[0].zdf, 655);
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 9 domains verified)");
+  // 8. UTSZ WeChat Mini Program & Sports Center
+  const utsz = new UtszMiniAppClient(baseUrl, "example-synjones-placeholder");
+  assert.equal((await utsz.queryCard())[0].db_balance, 12560);
+  assert.equal((await utsz.fetchTurnover(1, 10)).total, 1);
+  assert.equal((await utsz.fetchDailySpending("2026-12"))["2026-12-01"], 28.5);
+  assert.equal((await utsz.queryUtilityBalance(205, "example-bldg-06", "01", "0001")).surplusCharge, "68.50");
+
+  const expiredUtsz = new UtszMiniAppClient(baseUrl, "expired-placeholder");
+  await assert.rejects(() => expiredUtsz.queryCard(), SessionExpiredError);
+
+  const sports = new UtszSportsCenterClient(baseUrl, "session=example-wtt-placeholder");
+  const projects = await sports.listProjects();
+  assert.equal(projects[0].name, "羽毛球馆");
+  const cal = await sports.fetchCalendar(projects[0].id);
+  assert.equal(cal[0].slicedate, "2026-12-05");
+  const slices = await sports.fetchSlices(projects[0].id, "2026-12-05");
+  assert.equal(slices.placelist.length, 2);
+  assert.equal(slices.slicelist[0].stocknum, 1);
+  assert.equal((await sports.listVipMembers())[0].balancepricey, 50);
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 11 domains verified)");
 } finally {
   server.close();
 }

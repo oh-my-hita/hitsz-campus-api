@@ -1,0 +1,178 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic anonymized sample for UTSZ Sports Center (yktwtt.utsz.edu.cn & yktsport.utsz.edu.cn).",
+  "venueInfo": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "id": "10000000000000000001",
+      "domaintype": 1,
+      "name": "深圳大学城体育中心",
+      "biznames": "羽毛球/乒乓球/游泳/网球",
+      "location": {
+        "province": "广东省",
+        "city": "深圳市",
+        "district": "南山区",
+        "address": "示例大学城体育中心路1号",
+        "position": { "lng": 113.97, "lat": 22.59 }
+      },
+      "address": "示例大学城体育中心路1号",
+      "openstatus": 1
+    }
+  },
+  "projectList": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "count": 2,
+      "list": [
+        {
+          "id": "20000000000000000001",
+          "sortnum": 1,
+          "name": "羽毛球馆",
+          "venueid": "10000000000000000001",
+          "paytypes": "1",
+          "projecttype": 1,
+          "openstatus": 1,
+          "slicetype": 1,
+          "saleprice": "20",
+          "sporttype": "badminton"
+        },
+        {
+          "id": "20000000000000000002",
+          "sortnum": 2,
+          "name": "室内游泳馆",
+          "venueid": "10000000000000000001",
+          "paytypes": "1",
+          "projecttype": 2,
+          "openstatus": 1,
+          "slicetype": 0,
+          "saleprice": "15",
+          "sporttype": "swimming"
+        }
+      ]
+    }
+  },
+  "calendarList": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "count": 2,
+      "list": [
+        {
+          "id": "30000000000000000001",
+          "slicedate": "2026-12-05",
+          "projectid": "20000000000000000001",
+          "status": 1,
+          "openstatus": 1,
+          "slicenum": 250,
+          "locknum": 40,
+          "opennum": 120,
+          "issale": 1,
+          "saletime": "2026-12-04 08:00:00"
+        },
+        {
+          "id": "30000000000000000002",
+          "slicedate": "2026-12-06",
+          "projectid": "20000000000000000001",
+          "status": 1,
+          "openstatus": 1,
+          "slicenum": 250,
+          "locknum": 10,
+          "opennum": 210,
+          "issale": 1,
+          "saletime": "2026-12-05 08:00:00"
+        }
+      ]
+    }
+  },
+  "sliceList": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "placelist": [
+        {
+          "placeid": "40000000000000000001",
+          "placename": "羽毛球1号场",
+          "shortname": "1号场",
+          "pid": "",
+          "groupid": "",
+          "groupname": ""
+        },
+        {
+          "placeid": "40000000000000000002",
+          "placename": "羽毛球2号场",
+          "shortname": "2号场",
+          "pid": "",
+          "groupid": "",
+          "groupname": ""
+        }
+      ],
+      "slicelist": [
+        {
+          "id": "20261205-40000000000000000001-1900",
+          "placeid": "40000000000000000001",
+          "starttime": "19:00",
+          "endtime": "20:00",
+          "status": 1,
+          "finalunitpricey": 2000,
+          "promotionalpricey": 2000,
+          "closememo": "",
+          "stocknum": 1,
+          "paytypes": "1",
+          "freetype": 0
+        },
+        {
+          "id": "20261205-40000000000000000002-1900",
+          "placeid": "40000000000000000002",
+          "starttime": "19:00",
+          "endtime": "20:00",
+          "status": 0,
+          "finalunitpricey": 2000,
+          "promotionalpricey": 2000,
+          "closememo": "",
+          "stocknum": 0,
+          "paytypes": "1",
+          "freetype": 0
+        }
+      ],
+      "grouplist": [],
+      "coupontemplates": []
+    }
+  },
+  "vipMemberList": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "list": [
+        {
+          "id": "50000000000000000001",
+          "no": "2026000001",
+          "mobile": "13800000000",
+          "cardid": "60000000000000000001",
+          "balanceprice": 5000,
+          "giftprice": 0,
+          "totalprice": 5000,
+          "balancepricey": 50,
+          "giftpricey": 0,
+          "totalpricey": 50,
+          "name": "学生卡",
+          "levelname": "学生"
+        }
+      ]
+    }
+  },
+  "sportOrderList": {
+    "code": 0,
+    "msg": "成功",
+    "data": { "count": 0, "list": [] }
+  },
+  "legacyBillList": {
+    "result": [],
+    "targetUrl": null,
+    "success": true,
+    "error": null,
+    "unAuthorizedRequest": false,
+    "__abp": true
+  }
+}

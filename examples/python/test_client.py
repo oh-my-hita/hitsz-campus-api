@@ -24,6 +24,8 @@ from hitsz_campus_api import (
     SessionExpiredError,
     SilentPodSigner,
     TeacherHoaClient,
+    UtszMiniAppClient,
+    UtszSportsCenterClient,
     XuegongClient,
     ZsbAdmissionsClient,
     parse_lims_schedule_rows,
@@ -118,6 +120,27 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/hompage/findTeachersByName.do":
             self._send_json(200, self.fixtures["teacher_hoa"]["teacherSearch"])
+            return
+        if path == "/berserker-app/ykt/tsm/queryCard":
+            if self.headers.get("synjones-auth") != "bearer example-synjones-placeholder":
+                self._send_json(401, {"code": 401, "msg": "unauthorized"})
+                return
+            self._send_json(200, self.fixtures["utsz_card"]["queryCard"])
+            return
+        if path == "/berserker-search/search/personal/turnover":
+            self._send_json(200, self.fixtures["utsz_card"]["turnover"])
+            return
+        if path == "/berserker-search/statistics/turnover/sum/user":
+            self._send_json(200, self.fixtures["utsz_card"]["turnoverDailySum"])
+            return
+        if path == "/m/api/sport/project/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["projectList"])
+            return
+        if path == "/m/api/sport/calendar/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["calendarList"])
+            return
+        if path == "/m/api/sport/slice/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["sliceList"])
             return
 
         self._send_json(404, {"error": "not found"})
@@ -231,6 +254,12 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/v1/courses:search":
             self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
             return
+        if path == "/charge/feeitem/getThirdData":
+            self._send_json(200, self.fixtures["utsz_utility"]["utilityBalanceIec"])
+            return
+        if path == "/m/api/vip/member/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["vipMemberList"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -261,6 +290,9 @@ class HitszCampusApiTest(unittest.TestCase):
             "grader": load_fixture("grader-snapshot.json"),
             "geniusta": load_fixture("geniusta-snapshot.json"),
             "teacher_hoa": load_fixture("teacher-hoa-search.json"),
+            "utsz_card": load_fixture("utsz-campus-card-miniapp.json"),
+            "utsz_utility": load_fixture("utsz-utility-and-water.json"),
+            "utsz_sports": load_fixture("utsz-sports-center.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -422,6 +454,32 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(len(zsb.fetch_years()), 2)
         self.assertEqual(zsb.fetch_enrollment_plans()[0]["zymc"], "计算机类")
         self.assertEqual(zsb.fetch_historical_scores()[0]["zdf"], 655)
+
+    def test_utsz_miniapp_and_sports_center(self) -> None:
+        utsz = UtszMiniAppClient(self.base_url, "example-synjones-placeholder")
+        cards = utsz.query_card()
+        self.assertEqual(cards[0]["db_balance"], 12560)
+        turnover = utsz.fetch_turnover(current=1, size=10)
+        self.assertEqual(turnover["total"], 1)
+        daily = utsz.fetch_daily_spending("2026-12")
+        self.assertAlmostEqual(daily["2026-12-01"], 28.5)
+        utility = utsz.query_utility_balance(205, "example-bldg-06", "01", "0001")
+        self.assertEqual(utility["surplusCharge"], "68.50")
+
+        expired_utsz = UtszMiniAppClient(self.base_url, "expired-placeholder")
+        with self.assertRaises(SessionExpiredError):
+            expired_utsz.query_card()
+
+        sports = UtszSportsCenterClient(self.base_url, "session=example-wtt-placeholder")
+        projects = sports.list_projects()
+        self.assertEqual(projects[0]["name"], "羽毛球馆")
+        cal = sports.fetch_calendar(projects[0]["id"])
+        self.assertEqual(cal[0]["slicedate"], "2026-12-05")
+        slices = sports.fetch_slices(projects[0]["id"], "2026-12-05")
+        self.assertEqual(len(slices["placelist"]), 2)
+        self.assertEqual(slices["slicelist"][0]["stocknum"], 1)
+        vips = sports.list_vip_members()
+        self.assertEqual(vips[0]["balancepricey"], 50)
 
 
 if __name__ == "__main__":

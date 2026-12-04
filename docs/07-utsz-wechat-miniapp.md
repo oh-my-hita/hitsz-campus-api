@@ -1,0 +1,88 @@
+# 07. 深圳大学城一卡通与生活服务微信小程序协议指南
+
+> 对应 OpenAPI 规范：[`openapi/utsz-miniapp.openapi.json`](../openapi/utsz-miniapp.openapi.json)（71 条实测路径，覆盖 8 个主机）
+> 脱敏样本：[`utsz-campus-card-miniapp.json`](../fixtures/utsz-campus-card-miniapp.json)、[`utsz-utility-and-water.json`](../fixtures/utsz-utility-and-water.json)、[`utsz-sports-center.json`](../fixtures/utsz-sports-center.json)
+
+本章整理哈尔滨工业大学（深圳）学生日常使用的**深圳大学城（UTSZ）一卡通微信小程序生态**，底层由新中新（XinZhongXin / Berserker）移动服务平台驱动，并通过 OAuth2 串联校园卡、宿舍水电费、校园卡延期、大学城体育中心订场、两套宿舍热水系统与蓝牙门锁。
+
+---
+
+## 1. 域名与鉴权矩阵
+
+| 模块 | 主机 | 鉴权方式 | 说明 |
+| --- | --- | --- | --- |
+| **云端多校路由** | `ecampus.xzxpay.com.cn` | 公开 GET | 根据小程序 `appId` 解析大学城后端地址 `https://yktdt.utsz.edu.cn` |
+| **一卡通主中枢 & 水电缴费** | `yktdt.utsz.edu.cn` | 请求头 `synjones-auth: bearer <access_token>` + `synAccessSource` | 余额、付款码、消费账单与统计、通知公告、5 种宿舍水电费 |
+| **校园卡延期** | `yktline.utsz.edu.cn` | OAuth2 跳转会话 | 院系/身份字典、校园卡延期申请查询 |
+| **大学城体育中心订场** | `yktwtt.utsz.edu.cn` | OAuth2 会话 Cookie + `Console-Apptype: WEB_H5` + `Console-Appid` | 场馆项目、订场日历、实时空场次矩阵、门票、订单与会员卡 |
+| **历史体育订单（ABP）** | `yktsport.utsz.edu.cn` | Synjones OAuth 会话 Cookie | 历史体育馆账单分页查询 |
+| **宿舍热水淋浴** | `ykthot.utsz.edu.cn` | `queryextend` 换取 `accesstoken` 头 | 学校运营商列表、设备使用缓存 |
+| **荔园 6-10 栋热水** | `yktrs.utsz.edu.cn` | `loginByYKTProgram` 换取表单 `token` | 预付余额与最近用水状态 |
+| **宿舍蓝牙门锁** | `yktms-cs.utsz.edu.cn` | 请求头 `tenantId: 2500` + JSON 签名 `{number, rqTime, signature}` | 按学号/卡号查门锁绑定（未开通楼栋返回 `400`） |
+
+---
+
+## 2. 校园卡余额、付款码与消费账单 (`yktdt.utsz.edu.cn`)
+
+### 2.1 登录换 Token
+1. `GET https://ecampus.xzxpay.com.cn/cloud-api/uni/info/id?appId=<appId>&platType=miniprogram&synAccessSource=wechat-mina`
+2. `POST https://yktdt.utsz.edu.cn/berserker-auth/wechat/token/mina/verify`，JSON 体 `{"code": "<wx.login code>", "appId": "<appId>", "synAccessSource": "wechat-mina"}`，返回 `data.access_token`。
+3. 后续请求携带 `synjones-auth: bearer <access_token>` 与 `synAccessSource`。
+
+### 2.2 核心业务接口
+- **查询余额与卡状态**：`GET /berserker-app/ykt/tsm/queryCard` / `GET /berserker-app/ykt/tsm/getCampusCards`
+  - `db_balance`（主余额）、`unsettle_amount`（过渡余额）、`elec_accamt`（电子账户），金额单位均为**分**；`lostflag`/`freezeflag` 标识挂失与冻结状态。
+- **在线与脱机付款码**：
+  - `GET /berserker-app/ykt/tsm/codebarPayinfo` 获取可用支付账户与 `voucher`；
+  - `GET /berserker-app/ykt/tsm/batchGetBarCodeGet` 批量拉取短时有效条形码（含 `expires`）；
+  - `GET /berserker-app/ykt/tsm/offlienPar` 拉取离线脱机付款码参数（注意上游拼写为 `offlienPar`）；
+  - `GET /berserker-app/ykt/tsm/getUserOfflienSwitch` 查询脱机码开关。
+- **账单流水与多维统计**：
+  - `GET /berserker-search/search/personal/turnover` — 分页查询明细（支持 `current`, `size`, `timeFrom`, `timeTo`, `type`, `sortFields`, `sortType`）；
+  - `GET /berserker-search/search/turnoverType` — 消费分类字典；
+  - `GET /berserker-search/statistics/turnover/count` — 区间总收入 `income` 与总支出 `expenses`（单位：元）；
+  - `GET /berserker-search/statistics/turnover` — 按消费分类汇总金额；
+  - `GET /berserker-search/statistics/turnover/sum/user` — 按天消费趋势映射（`YYYY-MM-DD -> 金额`）。
+
+---
+
+## 3. 全校 5 种宿舍水电费查询 (`yktdt.utsz.edu.cn/charge/*`)
+
+所有水电缴费项与卡片充值共享同一套 `charge/feeitem` 协议，已验证的 `feeitemid` 映射如下：
+
+| `feeitemid` | 项目名称 | 适用区域 |
+| :--- | :--- | :--- |
+| `201` | 卡片充值 | 校园卡主账户 |
+| `202` | 研究生公寓楼电表缴费 | 研究生公寓电费 |
+| `203` | 研究生公寓楼水表缴费 | 研究生公寓水费 |
+| `204` | 哈工大国际设计学院公寓水电缴费 | 国际设计学院公寓 |
+| `205` | **哈工大荔园 6-10 栋公寓楼水电费** | 荔园 6-10 栋 |
+| `221` | 深圳大学城国际校区水电费缴费 | 大学城国际校区 |
+
+### 级联选房与实时余额查询 (`POST /charge/feeitem/getThirdData`)
+请求体为 `application/x-www-form-urlencoded`：
+1. **级联拉取校区/楼栋/楼层列表**：
+   - `feeitemid=205&type=select&level=0` → 第一级选项（返回 `map.data[]` 与 `map.total`）
+   - `feeitemid=205&type=select&level=1&campus=...` → 下一级选项
+2. **查询指定房间实时水电余额与用量**：
+   - `feeitemid=205&type=IEC&level=3&building=<楼栋ID>&floor=<楼层>&room=<房间ID>`
+   - 返回 `map.surplusCharge`（当前总余额字符串）、`map.showData`（中文展示字典）以及 `map.data`（含 `zye` 总余额、`yffye` 预付费余额、`bzdye`/`bzsye`/`bzzye` 补助余额、`zydl` 总用电量、`zysl` 总用水量、`allocationZydl`/`allocationZysl`/`allocationZye` 分摊量）。
+
+---
+
+## 4. 大学城体育中心订场与空场查询 (`yktwtt.utsz.edu.cn`)
+
+经 `yktdt.utsz.edu.cn/berserker-base/redirect` → `yktwtt.utsz.edu.cn/oauth/authorize` 完成 OAuth2 登录并获取会话 Cookie 后，请求需附带 `Console-Apptype: WEB_H5`、`Console-Host: yktwtt.utsz.edu.cn` 与 `Console-Appid`：
+
+1. **项目与场馆信息**：`GET /m/api/sport/project/list`（`projecttype=1` 场地类 / `2` 门票类）、`GET /m/api/sport/project/info?id=...`、`GET /m/api/mch/venue/info?id=...`
+2. **可预约日历与开售时间**：`GET /m/api/sport/calendar/list?projectid=...`（返回每日 `slicedate`、`opennum`、`slicenum`、`saletime`）
+3. **实时空场次矩阵**：`GET /m/api/sport/slice/list?projectid=...&slicedate=YYYY-MM-DD&paytype=...&scene=...`
+   - 返回 `data.placelist[]`（全部场地编号与名称）和 `data.slicelist[]`（每片场地每小时段 `starttime`~`endtime`、`status`、`stocknum` 与单价 `finalunitpricey`（单位：分））。
+4. **个人资产与订单**：`POST /m/api/sport/order/list`、`POST /m/api/admission/order/list`、`POST /m/api/vip/member/list`、`POST /m/api/card/owner/list`、`GET /m/api/coupon/record/list`。
+
+---
+
+## 5. 安全与隐私使用须知
+
+- **严格只读个人授权数据**：所有接口均应仅在本人合法登录会话下调用；严禁高频轮询体育中心空场次或编写抢场/刷票脚本。
+- **敏感字段脱敏**：`/berserker-base/user`、`/berserker-app/ykt/tsm/queryCard`、`/m/api/user/playerstore/list` 等接口可能返回身份证号、银行卡号、手机号或短时付款条形码，第三方客户端在日志、缓存与报错上报中**必须彻底脱敏或丢弃**。

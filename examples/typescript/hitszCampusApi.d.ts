@@ -134,3 +134,19 @@ export class ZsbAdmissionsClient {
   fetchEnrollmentPlans(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
   fetchHistoricalScores(form?: Record<string, string>): Promise<Array<Record<string, unknown>>>;
 }
+
+export class UtszMiniAppClient {
+  constructor(baseUrl?: string, synjonesAuth?: string, accessSource?: string);
+  queryCard(): Promise<Array<Record<string, unknown>>>;
+  fetchTurnover(current?: number, size?: number): Promise<Record<string, unknown>>;
+  fetchDailySpending(dateStr: string, dateType?: string, statType?: string): Promise<Record<string, number>>;
+  queryUtilityBalance(feeitemid: number, building: string, floor: string, room: string): Promise<Record<string, unknown>>;
+}
+
+export class UtszSportsCenterClient {
+  constructor(baseUrl?: string, cookieHeader?: string, consoleAppid?: string);
+  listProjects(projecttype?: number, page?: number, pagesize?: number): Promise<Array<Record<string, unknown>>>;
+  fetchCalendar(projectid: string): Promise<Array<Record<string, unknown>>>;
+  fetchSlices(projectid: string, slicedate: string, paytype?: string, scene?: string): Promise<Record<string, unknown>>;
+  listVipMembers(ispay?: number): Promise<Array<Record<string, unknown>>>;
+}

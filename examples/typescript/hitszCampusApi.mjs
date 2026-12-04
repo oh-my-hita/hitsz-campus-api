@@ -763,3 +763,131 @@ export class ZsbAdmissionsClient {
     return payload.module?.data ?? [];
   }
 }
+
+export class UtszMiniAppClient {
+  constructor(baseUrl = "https://yktdt.utsz.edu.cn", synjonesAuth = "", accessSource = "wechat-mina") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    const trimmed = String(synjonesAuth ?? "").trim();
+    this.synjonesAuth = trimmed && !trimmed.toLowerCase().startsWith("bearer ") ? `bearer ${trimmed}` : trimmed;
+    this.accessSource = accessSource;
+  }
+
+  _headers(extra = {}) {
+    const headers = {
+      Accept: "application/json, text/plain, */*",
+      synAccessSource: this.accessSource,
+      ...extra,
+    };
+    if (this.synjonesAuth) headers["synjones-auth"] = this.synjonesAuth;
+    return headers;
+  }
+
+  async _getJson(path, query = {}) {
+    const params = new URLSearchParams({ synAccessSource: this.accessSource });
+    for (const [k, v] of Object.entries(query)) {
+      if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+    }
+    const resp = await fetch(`${this.baseUrl}${path}?${params.toString()}`, {
+      headers: this._headers(),
+    });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new SessionExpiredError(`UTSZ mini-app session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`UTSZ mini-app request failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async queryCard() {
+    const payload = await this._getJson("/berserker-app/ykt/tsm/queryCard");
+    return payload.data?.card ?? [];
+  }
+
+  async fetchTurnover(current = 1, size = 10) {
+    const payload = await this._getJson("/berserker-search/search/personal/turnover", { current, size });
+    return payload.data ?? {};
+  }
+
+  async fetchDailySpending(dateStr, dateType = "month", statType = "2") {
+    const payload = await this._getJson("/berserker-search/statistics/turnover/sum/user", {
+      dateStr,
+      dateType,
+      statisticsDateStr: dateStr,
+      type: statType,
+    });
+    return payload.data ?? {};
+  }
+
+  async queryUtilityBalance(feeitemid, building, floor, room) {
+    const resp = await fetch(`${this.baseUrl}/charge/feeitem/getThirdData`, {
+      method: "POST",
+      headers: this._headers({ "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }),
+      body: new URLSearchParams({
+        feeitemid: String(feeitemid),
+        type: "IEC",
+        level: "3",
+        building,
+        floor,
+        room,
+      }).toString(),
+    });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new SessionExpiredError(`UTSZ utility billing session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`UTSZ utility query failed (HTTP ${resp.status})`);
+    return (await resp.json()).map ?? {};
+  }
+}
+
+export class UtszSportsCenterClient {
+  constructor(baseUrl = "https://yktwtt.utsz.edu.cn", cookieHeader = "", consoleAppid = "d3d4at566n42vmcpjdl0") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+    this.consoleAppid = consoleAppid;
+  }
+
+  _headers(jsonBody = false) {
+    const headers = {
+      Accept: "*/*",
+      "Console-Apptype": "WEB_H5",
+      "Console-Appid": this.consoleAppid,
+      Cookie: this.cookieHeader,
+    };
+    if (jsonBody) headers["Content-Type"] = "application/json; charset=UTF-8";
+    return headers;
+  }
+
+  async listProjects(projecttype = 1, page = 1, pagesize = 20) {
+    const qs = new URLSearchParams({
+      projecttype: String(projecttype),
+      page: String(page),
+      pagesize: String(pagesize),
+    }).toString();
+    const resp = await fetch(`${this.baseUrl}/m/api/sport/project/list?${qs}`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`Sports project list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data?.list ?? [];
+  }
+
+  async fetchCalendar(projectid) {
+    const qs = new URLSearchParams({ projectid }).toString();
+    const resp = await fetch(`${this.baseUrl}/m/api/sport/calendar/list?${qs}`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`Sports calendar failed (HTTP ${resp.status})`);
+    return (await resp.json()).data?.list ?? [];
+  }
+
+  async fetchSlices(projectid, slicedate, paytype = "1", scene = "1") {
+    const qs = new URLSearchParams({ projectid, slicedate, paytype, scene }).toString();
+    const resp = await fetch(`${this.baseUrl}/m/api/sport/slice/list?${qs}`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`Sports slice list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data ?? {};
+  }
+
+  async listVipMembers(ispay = 1) {
+    const resp = await fetch(`${this.baseUrl}/m/api/vip/member/list`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify({ ispay }),
+    });
+    if (!resp.ok) throw new CampusApiError(`Sports VIP list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data?.list ?? [];
+  }
+}

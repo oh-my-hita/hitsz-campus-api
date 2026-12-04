@@ -35,7 +35,7 @@
 
 ## 📊 已收录校园系统矩阵
 
-> 🔍 **想一页查阅全部 212 条 API 路径与中文用途？** 直接看自动生成的 **[API 一页速查目录 (`docs/API-INDEX.md`)](docs/API-INDEX.md)**。
+> 🔍 **想一页查阅全部 283 条 API 路径与中文用途？** 直接看自动生成的 **[API 一页速查目录 (`docs/API-INDEX.md`)](docs/API-INDEX.md)**。
 
 | 模块 | 典型主机（直连 / 校外代理） | 认证机制 | 核心能力 | 详细文档 | OpenAPI 3.1 |
 | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,7 @@
 | **作业与实验提交** | `grader.hitsz.edu.cn`<br>`geniusta.hitsz.edu.cn:10086` | Grader `sessionid` Cookie<br>GeniusTA `gta_prod_session_<id>` + `X-GeniusTA-Session` | 账号校验、课程与作业拉取、分段截止覆盖、提交记录查询、报告上传回执 | [04-homework-grader-geniusta.md](docs/04-homework-grader-geniusta.md) | [homework.openapi.json](openapi/homework.openapi.json) |
 | **教师主页 & HOA** | `homepage.hit.edu.cn`<br>可配置 `HOA_BASE_URL` | 公开访问 / HOA 可选 `X-Api-Key` | 教师姓名检索、个人资料与分栏解析、HOA 课程攻略搜索/阅读/校验/PR 共建 | [05-teacher-and-resources.md](docs/05-teacher-and-resources.md) | [teacher-resources.openapi.json](openapi/teacher-resources.openapi.json) |
 | **学工、一站式与校园子系统** | `xuegong.hitsz.edu.cn`<br>`i.hitsz.edu.cn/service`<br>`info.hitsz.edu.cn` / `jxypt` / `gongyu` / `xuefei` | CAS SSO 业务 Cookie / RuoYi Token | 学工审批流与奖助/请假记录、一站式 150 项服务目录与待办、办公信息网 24 栏目检索、教学云与公寓公告 | [06-student-affairs-and-services.md](docs/06-student-affairs-and-services.md) | [campus-services.openapi.json](openapi/campus-services.openapi.json) |
+| **大学城一卡通微信小程序生态** | `yktdt.utsz.edu.cn`<br>`yktwtt.utsz.edu.cn`<br>`yktline` / `yktsport` / `ykthot` / `yktrs` / `yktms-cs` | `synjones-auth` / OAuth2 Cookie + `Console-*` / `accesstoken` | 校园卡余额/付款码/账单统计、5 种宿舍水电费余额、校园卡延期、大学城体育中心实时空场次与订场、宿舍热水与门锁 | [07-utsz-wechat-miniapp.md](docs/07-utsz-wechat-miniapp.md) | [utsz-miniapp.openapi.json](openapi/utsz-miniapp.openapi.json) |
 
 ---
 
@@ -53,18 +54,20 @@
 ```text
 hitsz-campus-api/
 ├── docs/                           # 中文协议指南（鉴权链、代理域、字段映射与解析坑点）
-│   ├── API-INDEX.md                # 自动生成的全部 212 条 API 一页速查表
+│   ├── API-INDEX.md                # 自动生成的全部 283 条 API 一页速查表
 │   ├── 01-cas-sso.md
 │   ├── 02-eas-academic.md
 │   ├── 03-campus-portal.md
 │   ├── 04-homework-grader-geniusta.md
 │   ├── 05-teacher-and-resources.md
-│   └── 06-student-affairs-and-services.md
+│   ├── 06-student-affairs-and-services.md
+│   └── 07-utsz-wechat-miniapp.md
 ├── openapi/                        # OpenAPI 3.1.0 JSON 规范（零外部依赖可校验）
 │   ├── eas.openapi.json
 │   ├── eas-workflows.openapi.json
 │   ├── campus-portal.openapi.json
 │   ├── campus-services.openapi.json
+│   ├── utsz-miniapp.openapi.json
 │   ├── homework.openapi.json
 │   └── teacher-resources.openapi.json
 ├── fixtures/                       # 100% 合成脱敏响应 JSON 样本

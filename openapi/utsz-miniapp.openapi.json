@@ -1,0 +1,3865 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shenzhen University Town (UTSZ) WeChat Mini Program Ecosystem API",
+    "version": "1.0.0",
+    "description": "Live-observed, strictly anonymized OpenAPI 3.1 reference for the Shenzhen University Town (UTSZ) campus card WeChat Mini Program ecosystem used by HITSZ students: campus card balance & payment codes, bill turnover & analytics, all 5 dormitory electricity/water billing queries, card extension, University Town Sports Center court booking, hot water control, and smart lock lookup."
+  },
+  "servers": [
+    {
+      "url": "https://yktdt.utsz.edu.cn",
+      "description": "UTSZ Campus Card & Utility Billing Hub (XinZhongXin Berserker)"
+    },
+    {
+      "url": "https://ecampus.xzxpay.com.cn",
+      "description": "XinZhongXin Cloud Multi-University Mini-Program Router"
+    },
+    {
+      "url": "https://yktline.utsz.edu.cn",
+      "description": "UTSZ Campus Card Extension Service"
+    },
+    {
+      "url": "https://yktwtt.utsz.edu.cn",
+      "description": "UTSZ Sports Center Booking & Ticketing Platform"
+    },
+    {
+      "url": "https://yktsport.utsz.edu.cn",
+      "description": "UTSZ Legacy Sports Center Bill Portal (ABP)"
+    },
+    {
+      "url": "https://ykthot.utsz.edu.cn",
+      "description": "UTSZ Dormitory Hot Water Control Service"
+    },
+    {
+      "url": "https://yktrs.utsz.edu.cn",
+      "description": "Liyuan Buildings 6-10 Hot Water Service"
+    },
+    {
+      "url": "https://yktms-cs.utsz.edu.cn",
+      "description": "UTSZ Dormitory Bluetooth Smart Lock Service"
+    }
+  ],
+  "tags": [
+    {
+      "name": "UtszCardAuth",
+      "description": "XinZhongXin cloud router & Synjones OAuth/JWT authentication"
+    },
+    {
+      "name": "UtszCampusCard",
+      "description": "Campus card balance, online/offline payment barcodes, bill turnover, analytics & notices"
+    },
+    {
+      "name": "UtszUtilityBilling",
+      "description": "Dormitory electricity & water cascade selection and real-time balance queries (feeitemid 201-221)"
+    },
+    {
+      "name": "UtszCardExtension",
+      "description": "Campus card validity extension service (yktline.utsz.edu.cn)"
+    },
+    {
+      "name": "UtszSportsCenter",
+      "description": "University Town Sports Center court availability, tickets, VIP cards & legacy bills"
+    },
+    {
+      "name": "UtszHotWaterAndLock",
+      "description": "Dormitory hot water systems (ykthot / yktrs) and Bluetooth smart lock lookup"
+    }
+  ],
+  "paths": {
+    "/cloud-api/uni/info/id": {
+      "get": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "Resolve university service hub URL by WeChat Mini Program appId",
+        "description": "Entry bootstrap on ecampus.xzxpay.com.cn resolving Shenzhen University Town hub URL (https://yktdt.utsz.edu.cn).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://ecampus.xzxpay.com.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "query",
+            "required": true,
+            "description": "WeChat Mini Program appId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platType",
+            "in": "query",
+            "required": false,
+            "description": "Client platform type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access channel identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-auth/wechat/token/mina/verify": {
+      "post": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "Exchange WeChat wx.login code for Synjones access_token",
+        "description": "Exchanges a one-time WeChat Mini Program login code for a JWT bearer token used in the synjones-auth header.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "appId": {
+                    "type": "string"
+                  },
+                  "synAccessSource": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "appId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/berserker-auth/oauth/authorize": {
+      "get": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "OAuth2 authorize redirect for UTSZ campus card sub-apps",
+        "description": "Standard OAuth2 authorization code redirect used when jumping to yktline/yktsport/yktwtt.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": true,
+            "description": "Target app id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": true,
+            "description": "Callback URL",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "required": true,
+            "description": "OAuth response type (code)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Opaque state",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-base/user": {
+      "get": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "Fetch current UTSZ campus card user profile",
+        "description": "Returns student number (sno), cardAccount, campusCode, departmentName, and identity metadata. Never log or commit real personal identity fields.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-base/h5Auth": {
+      "get": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "Validate session before opening embedded H5 sub-app WebView",
+        "description": "Called by the mini program before launching /campus-card/, /applications/, or /plat/ H5 views.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-base/redirect": {
+      "get": {
+        "tags": [
+          "UtszCardAuth"
+        ],
+        "summary": "Single-sign-on redirect gateway for mini-program H5 modules",
+        "description": "Issues HTTP 302 redirect to target sub-applications (card extension, sports center, campus news).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "query",
+            "required": false,
+            "description": "Sub-app id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "App type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "Language code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/frontInfo": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch mini-program theme and front-end feature config",
+        "description": "Returns active theme colors, supported languages, and front-end module toggles.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/frontInit": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch localized UI dictionary (cn/hk/en)",
+        "description": "Returns multi-language UI string maps for mini-program and embedded H5 views.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "platType",
+            "in": "query",
+            "required": false,
+            "description": "Platform type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "Language code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/app/listAppByType": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "List grouped mini-program service tiles (Card/Life/Billing)",
+        "description": "Returns the 3 service categories and 17 campus sub-apps (bill, utility fees, sports booking, hot water, library, card extension).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/appScheme/info": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch mini-program home layout scheme",
+        "description": "Returns home page layout definition by serviceType and type.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serviceType",
+            "in": "query",
+            "required": false,
+            "description": "Service type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Scheme type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/appScheme/singleNodeInfo": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch single home layout node metadata",
+        "description": "Returns configuration for a single home screen component node.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "query",
+            "required": true,
+            "description": "Node identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/cardStyle": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch virtual campus card visual skin template",
+        "description": "Returns card visual layout template model keyed by card style ID.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/queryCard": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Query campus card balance, transition amount, and status flags",
+        "description": "Core campus card balance query returning db_balance (cents), unsettle_amount, elec_accamt, lostflag, freezeflag, and expiry date.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardQueryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scene",
+            "in": "query",
+            "required": false,
+            "description": "Optional display scene",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/getCampusCards": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "List all campus cards bound to current student account",
+        "description": "Used by card loss/unfreeze and password management pages to enumerate cards and status flags.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardQueryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/codebarPayinfo": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch payment barcode funding accounts and voucher metadata",
+        "description": "Returns eligible payment accounts (paytype, payacc, voucher, db_balance) before generating payment barcodes.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/batchGetBarCodeGet": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch batch of short-lived online campus payment barcodes",
+        "description": "Returns short-lived online payment barcode array and TTL (expires). Strictly personal session use; never log or share barcodes.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": true,
+            "description": "Card account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "payacc",
+            "in": "query",
+            "required": true,
+            "description": "Payment sub-account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paytype",
+            "in": "query",
+            "required": true,
+            "description": "Payment type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/offlienPar": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch offline payment QR code generation parameters",
+        "description": "Returns offline QR parameters (offline_userdata, offline_effective_time, offline_number, lostflag). Note upstream path spelling 'offlienPar'.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payacc",
+            "in": "query",
+            "required": true,
+            "description": "Payment sub-account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paytype",
+            "in": "query",
+            "required": true,
+            "description": "Payment type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "voucher",
+            "in": "query",
+            "required": true,
+            "description": "Account voucher",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/ykt/tsm/getUserOfflienSwitch": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Query user's offline payment QR switch state",
+        "description": "Returns whether offline payment code generation is enabled (userOfflienSwitch).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/orderPay/getOrderPayinfoStatus": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Query payment order status for current user",
+        "description": "Checks status of pending payment orders.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Optional order type",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/websocket/mobile_service_platform/qrcode_ykt/payCode": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Payment QR callback status endpoint (404 observed)",
+        "description": "Polled/upgraded by the mini-program payment code page for real-time scan confirmation; observed returning HTTP 404 on current deployment.",
+        "x-verification-status": "live-read-only",
+        "responses": {
+          "404": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ]
+      }
+    },
+    "/berserker-search/search/personal/turnover": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Query paginated campus card transaction bill records",
+        "description": "Supports pagination (current, size) plus date/type/sort filters (timeFrom, timeTo, type, sortFields, sortType). Amounts are integer cents.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnoverPageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "current",
+            "in": "query",
+            "required": false,
+            "description": "Page index (1-based)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "timeFrom",
+            "in": "query",
+            "required": false,
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "timeTo",
+            "in": "query",
+            "required": false,
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Transaction type filter",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortFields",
+            "in": "query",
+            "required": false,
+            "description": "Sort field",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortType",
+            "in": "query",
+            "required": false,
+            "description": "Sort direction",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-search/search/turnoverType": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch campus card transaction category dictionary",
+        "description": "Returns transaction category IDs, localized Chinese/English labels, and icons.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-search/statistics/turnover/count": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch total income and expense summary for date range",
+        "description": "Returns aggregated income and expenses (yuan float) between timeFrom and timeTo.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "timeFrom",
+            "in": "query",
+            "required": true,
+            "description": "Start date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "timeTo",
+            "in": "query",
+            "required": true,
+            "description": "End date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-search/statistics/turnover": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch campus card spending breakdown by category",
+        "description": "Returns per-category spending totals for bill analytics charts.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "timeFrom",
+            "in": "query",
+            "required": true,
+            "description": "Start date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "timeTo",
+            "in": "query",
+            "required": true,
+            "description": "End date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Income/expense type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-search/statistics/turnover/sum/user": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch daily spending time-series totals",
+        "description": "Returns a date-keyed map (YYYY-MM-DD -> amount) for monthly/daily spending charts.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dateStr",
+            "in": "query",
+            "required": true,
+            "description": "Target month/period string",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateType",
+            "in": "query",
+            "required": true,
+            "description": "Aggregation granularity",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "statisticsDateStr",
+            "in": "query",
+            "required": false,
+            "description": "Statistics reference date",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Income/expense type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/notice/page": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch paginated UTSZ campus card notices and news",
+        "description": "Returns published notices with title, digest, publishDatetime, and department.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "current",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "isPublish",
+            "in": "query",
+            "required": false,
+            "description": "Published flag",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sendType",
+            "in": "query",
+            "required": false,
+            "description": "Channel sendType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isread",
+            "in": "query",
+            "required": false,
+            "description": "Read state filter",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "param",
+            "in": "query",
+            "required": false,
+            "description": "Optional keyword",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/notice": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch full HTML body of a single UTSZ notice article",
+        "description": "Returns full notice content and publisher department by notice ID.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Notice ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isPublish",
+            "in": "query",
+            "required": false,
+            "description": "Published flag",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sendType",
+            "in": "query",
+            "required": false,
+            "description": "Channel sendType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/notice/getBindNotice": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch component-bound banner notices",
+        "description": "Returns unread notices attached to a specific mini-program UI component.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "componentId",
+            "in": "query",
+            "required": false,
+            "description": "UI component ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isread",
+            "in": "query",
+            "required": false,
+            "description": "Read flag",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/notice/protocol": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch user agreement / service protocol notice by code",
+        "description": "Returns protocol text configured for H5 modules such as photo collection or settings.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "Protocol code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-app/message/getMessageUnReadAmount": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch unread message badge count",
+        "description": "Returns integer unread notification count for the logged-in user.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-message/subscribe/user": {
+      "get": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Fetch user transaction push subscription preferences",
+        "description": "Returns configured push subscription templates and transaction code triggers.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/berserker-log/exception/save": {
+      "post": {
+        "tags": [
+          "UtszCampusCard"
+        ],
+        "summary": "Submit client-side H5 exception telemetry log",
+        "description": "Client error reporting endpoint observed when opening embedded H5 pages.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "errorInfo": {
+                    "type": "string"
+                  },
+                  "remark": {
+                    "type": "string"
+                  },
+                  "errorFrom": {
+                    "type": "string"
+                  },
+                  "synAccessSource": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/charge/feeitem/toAppitem": {
+      "get": {
+        "tags": [
+          "UtszUtilityBilling"
+        ],
+        "summary": "Authenticate and redirect into utility charge-app H5",
+        "description": "Validates Synjones session for a feeitemid (201=card recharge, 202=grad elec, 203=grad water, 204=design dorm, 205=Liyuan 6-10 utilities, 221=international campus) and 302-redirects to /charge-app/.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "feeitemid",
+            "in": "query",
+            "required": true,
+            "description": "Fee item ID (201/202/203/204/205/221)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "appId",
+            "in": "query",
+            "required": false,
+            "description": "Sub-app ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/charge/user/caslogin_userxx": {
+      "get": {
+        "tags": [
+          "UtszUtilityBilling"
+        ],
+        "summary": "Fetch current user context inside utility billing module",
+        "description": "Returns student account, cardAccount, sno, and captcha flag for the charge-app session.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ]
+      }
+    },
+    "/charge/feeitem/singleFeeitem": {
+      "get": {
+        "tags": [
+          "UtszUtilityBilling"
+        ],
+        "summary": "Fetch metadata and layout rules for a utility fee item",
+        "description": "Returns feeitem name, billing_unit, chargeunit, flag, and selector layout. Verified IDs: 201, 202, 203, 204, 205 (Liyuan 6-10), 221.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "feeitemid",
+            "in": "query",
+            "required": true,
+            "description": "Fee item ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "synAccessSource",
+            "in": "query",
+            "required": false,
+            "description": "Optional access source",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/charge/feeitem/getThirdData": {
+      "post": {
+        "tags": [
+          "UtszUtilityBilling"
+        ],
+        "summary": "Cascade-select dorm building/floor/room or query real-time electricity & water balance",
+        "description": "Core dormitory utility query. Use type=select with level=0/1/2 (plus campus/building/floor) to list options, or type=IEC with level=3 (building, floor, room) to fetch surplusCharge, zye (balance), zydl (kWh), zysl (water), subsidy balances (bzdye/bzsye), and allocation totals.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilityThirdDataResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SynjonesAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "feeitemid": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "'select' for cascade options or 'IEC' for room balance"
+                  },
+                  "level": {
+                    "type": "string",
+                    "description": "0/1/2 for cascade levels, 3 for room balance"
+                  },
+                  "campus": {
+                    "type": "string"
+                  },
+                  "building": {
+                    "type": "string"
+                  },
+                  "floor": {
+                    "type": "string"
+                  },
+                  "room": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "feeitemid",
+                  "type",
+                  "level"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delay/index": {
+      "get": {
+        "tags": [
+          "UtszCardExtension"
+        ],
+        "summary": "OAuth2 landing page for UTSZ campus card extension",
+        "description": "Handles OAuth callback from yktdt.utsz.edu.cn and renders the card extension portal.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktline.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "OAuth authorization code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "OAuth state",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/apc/dictData": {
+      "post": {
+        "tags": [
+          "UtszCardExtension"
+        ],
+        "summary": "Fetch card extension reference dictionaries (campus, dept, identity, delay rules)",
+        "description": "Returns area, idtype, nation, department, pid, and pidClassFutureTime dictionaries for a given insCode.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktline.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "insCode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "insCode"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/apc/selectDelayReq": {
+      "post": {
+        "tags": [
+          "UtszCardExtension"
+        ],
+        "summary": "Query existing campus card extension application status",
+        "description": "Read-only lookup of current student's submitted campus card extension requests.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktline.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stuNum": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "insCode": {
+                    "type": "string"
+                  },
+                  "deptCode": {
+                    "type": "string"
+                  },
+                  "pidCode": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/authorize": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "OAuth2 SSO entry for UTSZ Sports Center",
+        "description": "Exchanges UTSZ redirect ticket for yktwtt.utsz.edu.cn session cookies.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "query",
+            "required": false,
+            "description": "App ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticket",
+            "in": "query",
+            "required": false,
+            "description": "SSO ticket",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/app/banner/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch sports center home banner carousel",
+        "description": "Lists active banners by position with pagination.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "description": "Banner slot position",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/news/article/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch sports center news and venue announcements",
+        "description": "Lists published venue notices, opening hours changes, and maintenance bulletins.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/user/entity/info": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch logged-in sports center user profile",
+        "description": "Returns user ID, nickname, auth status, and login timestamp.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ]
+      }
+    },
+    "/m/api/user/playerstore/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List saved sports venue companion/player entries",
+        "description": "Returns registered entry companions used for real-name venue check-in. Mask identity numbers in client logs.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/mch/venue/info": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch sports venue address, GPS coordinates, and open status",
+        "description": "Returns detailed venue metadata for a given venue ID.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Venue ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/sport/project/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List bookable sports projects (badminton, swimming, tennis, etc.)",
+        "description": "Returns available sports projects with base pricing, openstatus, and venueid.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projecttype",
+            "in": "query",
+            "required": false,
+            "description": "Project category (1=court, 2=ticket)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/sport/project/info": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch sports project detail, court list, and booking rules",
+        "description": "Returns placelist[], min/max booking duration, refund rules, and attention HTML.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Sport project ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/sport/calendar/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Fetch bookable calendar dates, sale release times, and open slot counts",
+        "description": "Returns per-date availability summary (slicedate, slicenum, opennum, locknum, saletime) for a project.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectid",
+            "in": "query",
+            "required": true,
+            "description": "Sport project ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/sport/slice/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Query real-time court time-slot availability and pricing matrix",
+        "description": "Core court availability endpoint returning placelist[] and slicelist[] with starttime, endtime, status, stocknum, and finalunitpricey (cents).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SportsSliceResponse"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectid",
+            "in": "query",
+            "required": true,
+            "description": "Sport project ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slicedate",
+            "in": "query",
+            "required": true,
+            "description": "Target date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paytype",
+            "in": "query",
+            "required": false,
+            "description": "Payment type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scene",
+            "in": "query",
+            "required": false,
+            "description": "Booking scene",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/admission/ticket/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List admission tickets for ticketed venues (e.g., swimming/gym)",
+        "description": "Returns available admission tickets for a project.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectid",
+            "in": "query",
+            "required": true,
+            "description": "Project ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/m/api/sport/order/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List personal court reservation orders",
+        "description": "Paginated list of the user's sports court reservations.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/admission/order/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List personal admission ticket orders",
+        "description": "Paginated list of the user's venue admission ticket orders.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/trade/order/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List unified sports center trade orders",
+        "description": "Paginated payment/trade order history filtered by status.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/trade/receipt/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List sports center electronic receipts / invoice records",
+        "description": "Returns invoice availability flag and receipt records.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/card/owner/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List owned sports center multi-visit or season cards",
+        "description": "Paginated list of personal pass/punch cards.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  },
+                  "addtype": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/vip/member/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List sports center VIP member cards and balances",
+        "description": "Returns member card balanceprice, giftprice, totalprice, and tier levelname.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ispay": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/vip/team/list": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List sports center group/team memberships",
+        "description": "Paginated list of team VIP accounts.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/vip/team/consumelist": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List sports center team membership spending records",
+        "description": "Paginated consumption history for team VIP memberships.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pagesize": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/m/api/coupon/record/list": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "List personal sports center coupons",
+        "description": "Returns user coupon records filtered by coupontypes and status.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktwtt.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YktwttCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "coupontypes",
+            "in": "query",
+            "required": false,
+            "description": "Coupon types",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Coupon status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/DXC/AppDZ/SynjonesOAuth/OpenLoading": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Legacy sports portal OAuth bootstrap redirect",
+        "description": "Initiates Synjones OAuth flow on yktsport.utsz.edu.cn.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktsport.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "AuthorizerAppID",
+            "in": "query",
+            "required": false,
+            "description": "App ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "RedirectURL",
+            "in": "query",
+            "required": false,
+            "description": "Target path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "TenancyName",
+            "in": "query",
+            "required": false,
+            "description": "Tenant name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "UserName",
+            "in": "query",
+            "required": false,
+            "description": "Username",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/DXC/AppDZ/SynjonesOAuth/OAuth": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Legacy sports portal OAuth code exchange",
+        "description": "Processes OAuth code and state redirect on yktsport.utsz.edu.cn.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktsport.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "RedirectURL",
+            "in": "query",
+            "required": false,
+            "description": "Target path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "OAuth code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "OAuth state",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/DXC/AppDZ/SynjonesOAuth/OpenUser": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Legacy sports portal user session establishment",
+        "description": "Completes OAuth login and sets ABP session cookie.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Observed response",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktsport.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "RedirectURL",
+            "in": "query",
+            "required": false,
+            "description": "Target path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appid",
+            "in": "query",
+            "required": false,
+            "description": "App ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "OAuth code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "OAuth state",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/DXC/AppBill/Bill/MyBill": {
+      "get": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Legacy sports center My Bill HTML page",
+        "description": "Renders historical sports billing view on yktsport.utsz.edu.cn.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {}
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktsport.utsz.edu.cn"
+          }
+        ],
+        "security": []
+      }
+    },
+    "/DXC/api/services/app/Bill/GetMyBillListAsync": {
+      "post": {
+        "tags": [
+          "UtszSportsCenter"
+        ],
+        "summary": "Query historical sports center bill records (ABP)",
+        "description": "Paginated query of legacy sports center bills returning ABP envelope {result, success, __abp}.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktsport.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageIndex": {
+                    "type": "string"
+                  },
+                  "pageNum": {
+                    "type": "string"
+                  },
+                  "webApiUniqueID": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/applet/basisblock-service/api/v1/user/queryextend": {
+      "get": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Authenticate hot water applet session and obtain AccessToken",
+        "description": "Exchanges mini-program identity parameters on ykthot.utsz.edu.cn for an accesstoken header and UserId.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://ykthot.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "Channel",
+            "in": "query",
+            "required": false,
+            "description": "Channel code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "LoginType",
+            "in": "query",
+            "required": false,
+            "description": "Login type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Uid",
+            "in": "query",
+            "required": false,
+            "description": "User identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Token",
+            "in": "query",
+            "required": false,
+            "description": "Bootstrap token",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ExtendParams",
+            "in": "query",
+            "required": false,
+            "description": "Extended params",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/applet/basisblock-service/api/v1/merchant/query": {
+      "get": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Query school hot water merchants and operator metadata",
+        "description": "Returns SchoolId, SchoolName, and MerchantMergeItems (InvestorId, TypeItem).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://ykthot.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YkthotAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "UserId",
+            "in": "query",
+            "required": true,
+            "description": "Hot water user ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/applet/basisblock-service/api/v1/user/addinvestor": {
+      "post": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Bind user session to a hot water operator (InvestorId)",
+        "description": "Associates UserId with SchoolId and InvestorId before querying machine state.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://ykthot.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YkthotAccessToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "UserId": {
+                    "type": "string"
+                  },
+                  "SchoolId": {
+                    "type": "integer"
+                  },
+                  "InvestorId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "UserId",
+                  "SchoolId",
+                  "InvestorId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/applet/equipment-service/api/v1/machineUseRecordCache/get": {
+      "get": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Query active hot water dispenser/shower machine usage cache",
+        "description": "Returns cached active session state for a user/device cache key.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://ykthot.utsz.edu.cn"
+          }
+        ],
+        "security": [
+          {
+            "YkthotAccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "Cache key",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/yktrsutsz/publicApi/loginByYKTProgram": {
+      "post": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Obtain Liyuan Buildings 6-10 hot water service token",
+        "description": "Form login endpoint on yktrs.utsz.edu.cn returning a session token for personal hot water queries.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktrs.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentNo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "studentNo"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/yktrsutsz/shareapp/business/recently": {
+      "post": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Query Liyuan Buildings 6-10 hot water prepay and recent status",
+        "description": "Returns prePay, needPay, upPrePay, isWriteError, and tokenState.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktrs.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/account/byNum/cardUser": {
+      "post": {
+        "tags": [
+          "UtszHotWaterAndLock"
+        ],
+        "summary": "Query dormitory Bluetooth smart lock binding by student/card number",
+        "description": "Requires tenantId header (2500) and signed payload {number, rqTime, signature}. Returns HTTP 400 when user's building is not enrolled.",
+        "x-verification-status": "live-read-only",
+        "responses": {
+          "400": {
+            "description": "Observed response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "servers": [
+          {
+            "url": "https://yktms-cs.utsz.edu.cn"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "string"
+                  },
+                  "rqTime": {
+                    "type": "string"
+                  },
+                  "signature": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "rqTime",
+                  "signature"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SynjonesAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "synjones-auth",
+        "description": "Bearer token formatted as 'bearer <access_token>' obtained from /berserker-auth/wechat/token/mina/verify."
+      },
+      "YktwttCookie": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Cookie",
+        "description": "Session Cookie on yktwtt.utsz.edu.cn paired with Console-Apptype: WEB_H5 and Console-Appid headers."
+      },
+      "YkthotAccessToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "accesstoken",
+        "description": "AccessToken returned by ykthot.utsz.edu.cn /applet/basisblock-service/api/v1/user/queryextend."
+      }
+    },
+    "schemas": {
+      "GenericEnvelope": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "CardQueryResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "retcode": {
+                "type": "string"
+              },
+              "card": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "type": "string"
+                    },
+                    "db_balance": {
+                      "type": "integer",
+                      "description": "Main balance in cents"
+                    },
+                    "unsettle_amount": {
+                      "type": "integer",
+                      "description": "Transition balance in cents"
+                    },
+                    "elec_accamt": {
+                      "type": "integer"
+                    },
+                    "lostflag": {
+                      "type": "integer"
+                    },
+                    "freezeflag": {
+                      "type": "integer"
+                    },
+                    "expdate": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "TurnoverPageResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "current": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "UtilityThirdDataResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "map": {
+            "type": "object",
+            "properties": {
+              "surplusCharge": {
+                "type": "string"
+              },
+              "showData": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "data": {
+                "type": [
+                  "object",
+                  "array"
+                ]
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "SportsSliceResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "placelist": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "slicelist": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

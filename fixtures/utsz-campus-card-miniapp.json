@@ -1,0 +1,216 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic anonymized sample matching Shenzhen University Town (UTSZ) WeChat Mini Program yktdt.utsz.edu.cn responses.",
+  "uniInfo": {
+    "timestamp": "2026-12-05 00:00:00.000",
+    "status": 200,
+    "message": "成功",
+    "data": {
+      "uniId": 10001,
+      "uniName": "深圳大学城",
+      "province": "广东省",
+      "city": "深圳市",
+      "cityCode": "440300",
+      "url": "https://yktdt.utsz.edu.cn",
+      "customerType": "01",
+      "customize": true,
+      "bundleId": "example-bundle-placeholder"
+    }
+  },
+  "user": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "id": 100001,
+      "account": "2026000001",
+      "name": "示例同学",
+      "avatar": "https://yktdt.utsz.edu.cn/static/avatar-placeholder.png",
+      "email": "",
+      "mobile": null,
+      "userType": "1",
+      "sno": "2026000001",
+      "cardAccount": "100001",
+      "sex": 1,
+      "identityCode": "01",
+      "identityName": "学生",
+      "campusCode": "001",
+      "departmentCode": "001001",
+      "departmentName": "示例学院",
+      "idNumber": "440300200001010000"
+    }
+  },
+  "queryCard": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "retcode": "0",
+      "errmsg": null,
+      "account": null,
+      "sno": null,
+      "card": [
+        {
+          "account": "100001",
+          "name": "示例同学",
+          "unsettle_amount": 0,
+          "db_balance": 12560,
+          "acc_status": 0,
+          "lostflag": 0,
+          "freezeflag": 0,
+          "barflag": 1,
+          "idflag": 1,
+          "createdate": "20260901",
+          "expdate": "20300701",
+          "cardtype": "STUDENT",
+          "elec_accamt": 0,
+          "card_name": "校园卡",
+          "card_name_en": "Campus Card",
+          "voucher": "example-voucher-placeholder",
+          "voucherStatus": 1
+        }
+      ]
+    }
+  },
+  "codebarPayinfo": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": [
+      {
+        "account": "100001",
+        "paytype": "1",
+        "payacc": "001",
+        "bankRelation": false,
+        "name": "校园卡余额",
+        "code": "yktcard",
+        "status": 1,
+        "payid": 1,
+        "voucher": "example-voucher-placeholder",
+        "voucherStatus": 1,
+        "lostflag": 0,
+        "freezeflag": 0,
+        "expdate": "20300701",
+        "unsettle_amount": 0,
+        "db_balance": 12560,
+        "elec_accamt": 0,
+        "accinfo_balance": 12560
+      }
+    ]
+  },
+  "batchGetBarCodeGet": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "retcode": "0",
+      "errmsg": "操作成功",
+      "account": "100001",
+      "sno": null,
+      "expires": 60,
+      "barcode": [
+        "00000000000000000001",
+        "00000000000000000002"
+      ]
+    }
+  },
+  "turnover": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "records": [
+        {
+          "isRefund": null,
+          "fromAccount": "100001",
+          "accType": "001",
+          "fromJnNumber": 1001,
+          "toAccount": 2001,
+          "posCode": 101,
+          "jndatetime": "2026-12-04T12:15:00.000+0800",
+          "effectdateStr": "2026-12-04 12:15:00",
+          "jndatetimeStr": "2026-12-04 12:15:00",
+          "cardBalance": 12560,
+          "tranamt": -1550,
+          "consumeType": "001",
+          "resume": "荔园食堂一楼窗口消费",
+          "turnoverType": "消费",
+          "tranCode": "01",
+          "orderId": "ORD202612040000000000000000000001",
+          "payName": "校园卡付款码",
+          "remark": "示例餐饮商户"
+        }
+      ],
+      "total": 1,
+      "size": 10,
+      "current": 1,
+      "orders": [],
+      "searchCount": true,
+      "pages": 1
+    }
+  },
+  "turnoverCount": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "income": 200.0,
+      "expenses": 142.5
+    }
+  },
+  "turnoverStatistics": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": [
+      {
+        "turnoverType": "餐饮",
+        "amount": 118.5,
+        "typeId": "1",
+        "icon": "dining",
+        "nameEn": "Dining"
+      },
+      {
+        "turnoverType": "商超",
+        "amount": 24.0,
+        "typeId": "2",
+        "icon": "market",
+        "nameEn": "Market"
+      }
+    ]
+  },
+  "turnoverDailySum": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "2026-12-01": 28.5,
+      "2026-12-02": 31.0,
+      "2026-12-03": 24.5,
+      "2026-12-04": 15.5
+    }
+  },
+  "noticePage": {
+    "code": 200,
+    "success": true,
+    "msg": "操作成功",
+    "data": {
+      "records": [
+        {
+          "id": 8004,
+          "noticeId": 8004,
+          "title": "关于大学城一卡通系统例行维护的通知",
+          "publishDatetime": "2026-12-01 09:00:00",
+          "isTop": "0",
+          "isPublish": "1",
+          "contentDigest": "系统将于本周末凌晨进行例行维护。",
+          "isread": 0
+        }
+      ],
+      "total": 1,
+      "size": 10,
+      "current": 1,
+      "pages": 1
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **6 份 OpenAPI 3.1 规范**、**212 条唯一路径**、**214 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**283 条唯一路径**、**285 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -11,6 +11,7 @@
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
 | [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 58 | 58 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 10 | 10 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 10 | 10 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
@@ -373,6 +374,116 @@
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
 | `POST` | `/hgdrcm/a/casStu/payList` | `CasServiceCookie` | 已确认 | 查询学费系统历史缴费记录 HTML（严格只读） |
+
+---
+
+<a id="utsz-miniapp"></a>
+## 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁）
+
+- **OpenAPI 规范**：[`openapi/utsz-miniapp.openapi.json`](../openapi/utsz-miniapp.openapi.json)（v1.0.0）
+- **协议与避坑文档**：[`docs/07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md)
+- **典型基址**：`https://yktdt.utsz.edu.cn` / `https://ecampus.xzxpay.com.cn` / `https://yktline.utsz.edu.cn` / `https://yktwtt.utsz.edu.cn` / `https://yktsport.utsz.edu.cn` / `https://ykthot.utsz.edu.cn` / `https://yktrs.utsz.edu.cn` / `https://yktms-cs.utsz.edu.cn`
+
+### 大学城小程序多校路由与认证 (`ecampus.xzxpay.com.cn` / `yktdt.utsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/cloud-api/uni/info/id` | 公开 / 见文档 | 已确认 | 按微信小程序 appId 解析深圳大学城一卡通服务地址 |
+| `POST` | `/berserker-auth/wechat/token/mina/verify` | 公开 / 见文档 | 已确认 | 用微信 wx.login code 换取新中新 synjones-auth 令牌 |
+| `GET` | `/berserker-auth/oauth/authorize` | `SynjonesAuth` | 已确认 | 大学城一卡通子应用 OAuth2 授权跳转 |
+| `GET` | `/berserker-base/user` | `SynjonesAuth` | 已确认 | 获取当前一卡通用户档案（学号、卡号、院系） |
+| `GET` | `/berserker-base/h5Auth` | `SynjonesAuth` | 已确认 | 校验打开小程序内置 H5 子应用前的登录会话 |
+| `GET` | `/berserker-base/redirect` | `SynjonesAuth` | 已确认 | 小程序跳转第三方/内置 H5 子应用的单点重定向网关 |
+
+### 大学城校园卡余额、付款码、消费账单与通知 (`yktdt.utsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/berserker-app/frontInfo` | `SynjonesAuth` | 已确认 | 获取一卡通小程序主题配色与前端模块开关配置 |
+| `GET` | `/berserker-app/frontInit` | `SynjonesAuth` | 已确认 | 获取一卡通多语言 UI 文案字典（简/繁/英） |
+| `GET` | `/berserker-app/app/listAppByType` | `SynjonesAuth` | 已确认 | 获取按分类分组的全部 17 项一卡通小程序服务入口 |
+| `GET` | `/berserker-app/appScheme/info` | `SynjonesAuth` | 已确认 | 获取一卡通小程序首页布局方案配置 |
+| `GET` | `/berserker-app/appScheme/singleNodeInfo` | `SynjonesAuth` | 已确认 | 获取首页单个布局节点元数据 |
+| `GET` | `/berserker-app/cardStyle` | `SynjonesAuth` | 已确认 | 获取虚拟校园卡卡面视觉样式模板 |
+| `GET` | `/berserker-app/ykt/tsm/queryCard` | `SynjonesAuth` | 已确认 | 查询校园卡主余额、过渡余额、电子账户与挂失/冻结状态 |
+| `GET` | `/berserker-app/ykt/tsm/getCampusCards` | `SynjonesAuth` | 已确认 | 查询当前账号名下绑定的全部校园卡列表 |
+| `GET` | `/berserker-app/ykt/tsm/codebarPayinfo` | `SynjonesAuth` | 已确认 | 查询付款码可用支付账户与凭证元数据 |
+| `GET` | `/berserker-app/ykt/tsm/batchGetBarCodeGet` | `SynjonesAuth` | 已确认 | 批量获取短时有效在线校园卡付款条形码 |
+| `GET` | `/berserker-app/ykt/tsm/offlienPar` | `SynjonesAuth` | 已确认 | 获取离线脱机付款码生成参数（注意上游拼写 offlienPar） |
+| `GET` | `/berserker-app/ykt/tsm/getUserOfflienSwitch` | `SynjonesAuth` | 已确认 | 查询当前用户的脱机付款码开关状态 |
+| `GET` | `/berserker-app/orderPay/getOrderPayinfoStatus` | `SynjonesAuth` | 已确认 | 查询支付订单当前状态 |
+| `GET` | `/websocket/mobile_service_platform/qrcode_ykt/payCode` | `SynjonesAuth` | 已确认 | 付款码扫码状态回推端点（当前线上返回 404） |
+| `GET` | `/berserker-search/search/personal/turnover` | `SynjonesAuth` | 已确认 | 分页查询校园卡消费账单流水（支持时间/分类/排序筛选） |
+| `GET` | `/berserker-search/search/turnoverType` | `SynjonesAuth` | 已确认 | 获取校园卡账单交易分类字典 |
+| `GET` | `/berserker-search/statistics/turnover/count` | `SynjonesAuth` | 已确认 | 按日期区间汇总校园卡总收入与总支出 |
+| `GET` | `/berserker-search/statistics/turnover` | `SynjonesAuth` | 已确认 | 按消费分类统计账单支出金额占比 |
+| `GET` | `/berserker-search/statistics/turnover/sum/user` | `SynjonesAuth` | 已确认 | 按天汇总消费趋势金额映射（折线图数据源） |
+| `GET` | `/berserker-app/notice/page` | `SynjonesAuth` | 已确认 | 分页查询大学城一卡通公告与校园新闻列表 |
+| `GET` | `/berserker-app/notice` | `SynjonesAuth` | 已确认 | 获取单篇大学城一卡通公告/新闻完整正文 |
+| `GET` | `/berserker-app/notice/getBindNotice` | `SynjonesAuth` | 已确认 | 获取绑定至小程序指定组件的横幅通知 |
+| `GET` | `/berserker-app/notice/protocol` | `SynjonesAuth` | 已确认 | 按协议编码查询 H5 子模块服务须知/用户协议 |
+| `GET` | `/berserker-app/message/getMessageUnReadAmount` | `SynjonesAuth` | 已确认 | 查询一卡通未读消息角标数量 |
+| `GET` | `/berserker-message/subscribe/user` | `SynjonesAuth` | 已确认 | 查询动账/消费推送消息订阅偏好配置 |
+| `POST` | `/berserker-log/exception/save` | `SynjonesAuth` | 已确认 | 提交小程序内嵌 H5 客户端异常日志 |
+
+### 宿舍水电费查询（5 种水电缴费项，`yktdt.utsz.edu.cn/charge`）
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/charge/feeitem/toAppitem` | `SynjonesAuth` | 已确认 | 校验会话并 302 跳转至宿舍水电费/充值 H5 页面 |
+| `GET` | `/charge/user/caslogin_userxx` | `SynjonesAuth` | 已确认 | 获取水电缴费模块当前登录学生信息 |
+| `GET` | `/charge/feeitem/singleFeeitem` | `SynjonesAuth` | 已确认 | 查询单个水电/充值缴费项元数据（feeitemid 201-221） |
+| `POST` | `/charge/feeitem/getThirdData` | `SynjonesAuth` | 已确认 | 级联选择宿舍楼栋/楼层/房间或查询实时水电余额与分摊用量 |
+
+### 校园卡延期服务 (`yktline.utsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/delay/index` | 公开 / 见文档 | 已确认 | 校园卡延期服务 OAuth2 回调落地页（yktline） |
+| `POST` | `/apc/dictData` | 公开 / 见文档 | 已确认 | 获取校园卡延期院系、校区、身份与延期规则字典 |
+| `POST` | `/apc/selectDelayReq` | 公开 / 见文档 | 已确认 | 查询当前学生的校园卡延期申请记录 |
+
+### 大学城体育中心订场购票与历史账单 (`yktwtt.utsz.edu.cn` / `yktsport.utsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/oauth/authorize` | 公开 / 见文档 | 已确认 | 大学城体育中心 OAuth2 单点登录入口（yktwtt） |
+| `GET` | `/m/api/app/banner/list` | `YktwttCookie` | 已确认 | 获取体育中心首页轮播图列表 |
+| `GET` | `/m/api/news/article/list` | `YktwttCookie` | 已确认 | 获取体育中心场馆公告与资讯列表 |
+| `GET` | `/m/api/user/entity/info` | `YktwttCookie` | 已确认 | 获取体育中心当前登录用户资料 |
+| `POST` | `/m/api/user/playerstore/list` | `YktwttCookie` | 已确认 | 查询体育场馆常用入场人员/同行人列表 |
+| `GET` | `/m/api/mch/venue/info` | `YktwttCookie` | 已确认 | 获取体育场馆地址、经纬度坐标与开放状态 |
+| `GET` | `/m/api/sport/project/list` | `YktwttCookie` | 已确认 | 查询可预约运动项目列表（羽毛球/游泳/网球等） |
+| `GET` | `/m/api/sport/project/info` | `YktwttCookie` | 已确认 | 获取运动项目详情、场地清单与订场须知 |
+| `GET` | `/m/api/sport/calendar/list` | `YktwttCookie` | 已确认 | 查询项目可预约日期、开售时间与每日剩余开放片数 |
+| `GET` | `/m/api/sport/slice/list` | `YktwttCookie` | 已确认 | 查询指定日期全部场地的实时空余时段、库存与单价矩阵 |
+| `GET` | `/m/api/admission/ticket/list` | `YktwttCookie` | 已确认 | 查询散客入场门票列表（游泳/健身等） |
+| `POST` | `/m/api/sport/order/list` | `YktwttCookie` | 已确认 | 分页查询个人体育订场订单列表 |
+| `POST` | `/m/api/admission/order/list` | `YktwttCookie` | 已确认 | 分页查询个人体育馆门票订单列表 |
+| `POST` | `/m/api/trade/order/list` | `YktwttCookie` | 已确认 | 分页查询体育中心综合交易订单列表 |
+| `POST` | `/m/api/trade/receipt/list` | `YktwttCookie` | 已确认 | 分页查询体育中心电子收据/开票记录 |
+| `POST` | `/m/api/card/owner/list` | `YktwttCookie` | 已确认 | 分页查询个人体育馆次卡/年卡列表 |
+| `POST` | `/m/api/vip/member/list` | `YktwttCookie` | 已确认 | 查询体育中心会员卡与余额列表 |
+| `POST` | `/m/api/vip/team/list` | `YktwttCookie` | 已确认 | 分页查询团体会员账户列表 |
+| `POST` | `/m/api/vip/team/consumelist` | `YktwttCookie` | 已确认 | 分页查询团体会员消费明细 |
+| `GET` | `/m/api/coupon/record/list` | `YktwttCookie` | 已确认 | 查询个人体育中心优惠券记录 |
+| `GET` | `/DXC/AppDZ/SynjonesOAuth/OpenLoading` | 公开 / 见文档 | 已确认 | 旧版体育系统新中新 OAuth 引导跳转（yktsport） |
+| `GET` | `/DXC/AppDZ/SynjonesOAuth/OAuth` | 公开 / 见文档 | 已确认 | 旧版体育系统 OAuth 授权码交换 |
+| `GET` | `/DXC/AppDZ/SynjonesOAuth/OpenUser` | 公开 / 见文档 | 已确认 | 旧版体育系统建立 ABP 登录会话 |
+| `GET` | `/DXC/AppBill/Bill/MyBill` | 公开 / 见文档 | 已确认 | 旧版体育中心我的账单 HTML 页面 |
+| `POST` | `/DXC/api/services/app/Bill/GetMyBillListAsync` | 公开 / 见文档 | 已确认 | 分页查询旧版体育中心历史账单（ABP JSON） |
+
+### 宿舍热水淋浴与蓝牙门锁 (`ykthot` / `yktrs` / `yktms-cs.utsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/applet/basisblock-service/api/v1/user/queryextend` | 公开 / 见文档 | 已确认 | 热水淋浴小程序会话鉴权并换取 accesstoken（ykthot） |
+| `GET` | `/applet/basisblock-service/api/v1/merchant/query` | `YkthotAccessToken` | 已确认 | 查询学校热水淋浴设备运营商配置 |
+| `POST` | `/applet/basisblock-service/api/v1/user/addinvestor` | `YkthotAccessToken` | 已确认 | 将热水用户会话关联至指定运营商（InvestorId） |
+| `GET` | `/applet/equipment-service/api/v1/machineUseRecordCache/get` | `YkthotAccessToken` | 已确认 | 查询热水洗浴设备当前使用缓存状态 |
+| `POST` | `/yktrsutsz/publicApi/loginByYKTProgram` | 公开 / 见文档 | 已确认 | 获取荔园 6-10 栋热水服务会话 token（yktrs） |
+| `POST` | `/yktrsutsz/shareapp/business/recently` | 公开 / 见文档 | 已确认 | 查询荔园 6-10 栋热水预付余额与最近用水状态 |
+| `POST` | `/v1/account/byNum/cardUser` | 公开 / 见文档 | 已确认 | 按学号/卡号查询宿舍蓝牙门锁绑定状态（yktms-cs） |
 
 ---
 

@@ -817,3 +817,154 @@ class ZsbAdmissionsClient:
     def fetch_historical_scores(self, form: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
         payload = self._post_form("/zs_common/bkzn/creatLnfsArea", form)
         return (payload.get("module") or {}).get("data", [])
+
+
+class UtszMiniAppClient:
+    """Reference client for Shenzhen University Town (UTSZ) Campus Card & Utility Mini Program (yktdt.utsz.edu.cn)."""
+
+    def __init__(
+        self,
+        base_url: str = "https://yktdt.utsz.edu.cn",
+        synjones_auth: str = "",
+        access_source: str = "wechat-mina",
+        timeout: float = 15.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        auth = synjones_auth.strip()
+        if auth and not auth.lower().startswith("bearer "):
+            auth = f"bearer {auth}"
+        self.synjones_auth = auth
+        self.access_source = access_source
+        self.timeout = timeout
+
+    def _headers(self, extra: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+        headers = {
+            "Accept": "application/json, text/plain, */*",
+            "synAccessSource": self.access_source,
+        }
+        if self.synjones_auth:
+            headers["synjones-auth"] = self.synjones_auth
+        if extra:
+            headers.update(extra)
+        return headers
+
+    def _get_json(self, path: str, query: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        params = {"synAccessSource": self.access_source}
+        if query:
+            for k, v in query.items():
+                if v is not None and v != "":
+                    params[k] = str(v)
+        qs = urllib.parse.urlencode(params)
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}{path}?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if status in (401, 403):
+            raise SessionExpiredError(f"UTSZ mini-app session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"UTSZ mini-app request failed (HTTP {status})")
+        return json.loads(raw)
+
+    def query_card(self) -> List[Dict[str, Any]]:
+        payload = self._get_json("/berserker-app/ykt/tsm/queryCard")
+        return (payload.get("data") or {}).get("card", [])
+
+    def fetch_turnover(self, current: int = 1, size: int = 10) -> Dict[str, Any]:
+        payload = self._get_json("/berserker-search/search/personal/turnover", {"current": current, "size": size})
+        return payload.get("data") or {}
+
+    def fetch_daily_spending(self, date_str: str, date_type: str = "month", stat_type: str = "2") -> Dict[str, Any]:
+        payload = self._get_json(
+            "/berserker-search/statistics/turnover/sum/user",
+            {"dateStr": date_str, "dateType": date_type, "statisticsDateStr": date_str, "type": stat_type},
+        )
+        return payload.get("data") or {}
+
+    def query_utility_balance(self, feeitemid: int, building: str, floor: str, room: str) -> Dict[str, Any]:
+        form = {
+            "feeitemid": str(feeitemid),
+            "type": "IEC",
+            "level": "3",
+            "building": building,
+            "floor": floor,
+            "room": room,
+        }
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/charge/feeitem/getThirdData",
+            headers=self._headers({"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}),
+            body=urllib.parse.urlencode(form).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if status in (401, 403):
+            raise SessionExpiredError(f"UTSZ utility billing session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"UTSZ utility query failed (HTTP {status})")
+        return json.loads(raw).get("map") or {}
+
+
+class UtszSportsCenterClient:
+    """Reference client for Shenzhen University Town Sports Center (yktwtt.utsz.edu.cn)."""
+
+    def __init__(
+        self,
+        base_url: str = "https://yktwtt.utsz.edu.cn",
+        cookie_header: str = "",
+        console_appid: str = "d3d4at566n42vmcpjdl0",
+        timeout: float = 15.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.console_appid = console_appid
+        self.timeout = timeout
+
+    def _headers(self, json_body: bool = False) -> Dict[str, str]:
+        headers = {
+            "Accept": "*/*",
+            "Console-Apptype": "WEB_H5",
+            "Console-Appid": self.console_appid,
+            "Cookie": self.cookie_header,
+        }
+        if json_body:
+            headers["Content-Type"] = "application/json; charset=UTF-8"
+        return headers
+
+    def list_projects(self, projecttype: int = 1, page: int = 1, pagesize: int = 20) -> List[Dict[str, Any]]:
+        qs = urllib.parse.urlencode({"projecttype": projecttype, "page": page, "pagesize": pagesize})
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}/m/api/sport/project/list?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports project list failed (HTTP {status})")
+        return (json.loads(raw).get("data") or {}).get("list", [])
+
+    def fetch_calendar(self, projectid: str) -> List[Dict[str, Any]]:
+        qs = urllib.parse.urlencode({"projectid": projectid})
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}/m/api/sport/calendar/list?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports calendar failed (HTTP {status})")
+        return (json.loads(raw).get("data") or {}).get("list", [])
+
+    def fetch_slices(self, projectid: str, slicedate: str, paytype: str = "1", scene: str = "1") -> Dict[str, Any]:
+        qs = urllib.parse.urlencode(
+            {"projectid": projectid, "slicedate": slicedate, "paytype": paytype, "scene": scene}
+        )
+        status, _, raw = _http_request(
+            "GET", f"{self.base_url}/m/api/sport/slice/list?{qs}", headers=self._headers(), timeout=self.timeout
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports slice list failed (HTTP {status})")
+        return json.loads(raw).get("data") or {}
+
+    def list_vip_members(self, ispay: int = 1) -> List[Dict[str, Any]]:
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/m/api/vip/member/list",
+            headers=self._headers(json_body=True),
+            body=json.dumps({"ispay": ispay}).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Sports VIP list failed (HTTP {status})")
+        return (json.loads(raw).get("data") or {}).get("list", [])

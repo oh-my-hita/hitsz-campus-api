@@ -504,6 +504,74 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun queryUtszCampusCard(
+        yktBaseUrl: String = "https://yktdt.utsz.edu.cn",
+        synjonesAuth: String,
+        accessSource: String = "wechat-mina",
+    ): String {
+        val bearer = if (synjonesAuth.trim().lowercase().startsWith("bearer ")) synjonesAuth.trim() else "bearer ${synjonesAuth.trim()}"
+        val resp = get(
+            url = "${yktBaseUrl.trimEnd('/')}/berserker-app/ykt/tsm/queryCard?synAccessSource=${urlEncode(accessSource)}",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "synjones-auth" to bearer,
+                "synAccessSource" to accessSource,
+            ),
+        )
+        ensureAuthenticated(resp, "UtszMiniApp")
+        return resp.body
+    }
+
+    fun queryUtszUtilityBalance(
+        yktBaseUrl: String = "https://yktdt.utsz.edu.cn",
+        synjonesAuth: String,
+        feeitemid: Int,
+        building: String,
+        floor: String,
+        room: String,
+        accessSource: String = "wechat-mina",
+    ): String {
+        val bearer = if (synjonesAuth.trim().lowercase().startsWith("bearer ")) synjonesAuth.trim() else "bearer ${synjonesAuth.trim()}"
+        val resp = postForm(
+            url = "${yktBaseUrl.trimEnd('/')}/charge/feeitem/getThirdData",
+            form = linkedMapOf(
+                "feeitemid" to feeitemid.toString(),
+                "type" to "IEC",
+                "level" to "3",
+                "building" to building,
+                "floor" to floor,
+                "room" to room,
+            ),
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "synjones-auth" to bearer,
+                "synAccessSource" to accessSource,
+            ),
+        )
+        ensureAuthenticated(resp, "UtszUtilityBilling")
+        return resp.body
+    }
+
+    fun fetchUtszSportsSlices(
+        wttBaseUrl: String = "https://yktwtt.utsz.edu.cn",
+        cookieHeader: String,
+        projectId: String,
+        sliceDate: String,
+        consoleAppId: String = "d3d4at566n42vmcpjdl0",
+    ): String {
+        val resp = get(
+            url = "${wttBaseUrl.trimEnd('/')}/m/api/sport/slice/list?projectid=${urlEncode(projectId)}&slicedate=${urlEncode(sliceDate)}&paytype=1&scene=1",
+            headers = mapOf(
+                "Accept" to "*/*",
+                "Console-Apptype" to "WEB_H5",
+                "Console-Appid" to consoleAppId,
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "UtszSportsCenter")
+        return resp.body
+    }
+
     private fun easWebHeaders(baseUrl: String, cookieHeader: String, refererPath: String): Map<String, String> =
         mapOf(
             "Accept" to "application/json, text/javascript, */*; q=0.01",

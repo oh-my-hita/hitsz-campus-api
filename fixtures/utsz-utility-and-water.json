@@ -1,0 +1,112 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic anonymized sample for UTSZ dormitory utility billing, hot water, and card extension APIs.",
+  "feeitemCatalog": [
+    { "feeitemid": 201, "name": "卡片充值" },
+    { "feeitemid": 202, "name": "研究生公寓楼电表缴费" },
+    { "feeitemid": 203, "name": "研究生公寓楼水表缴费" },
+    { "feeitemid": 204, "name": "哈工大国际设计学院公寓水电缴费" },
+    { "feeitemid": 205, "name": "哈工大荔园6-10栋公寓楼水电费" },
+    { "feeitemid": 221, "name": "深圳大学城国际校区水电费缴费" }
+  ],
+  "singleFeeitem": {
+    "msg": "success",
+    "view": "charge",
+    "code": 0,
+    "feeitem": {
+      "feeitemid": 205,
+      "feetypeid": 11,
+      "name": "哈工大荔园6-10栋公寓楼水电费",
+      "status": 1,
+      "createdate": "2026-09-01 00:00:00",
+      "price": 1,
+      "flag": "1100000000",
+      "billing_unit": "元",
+      "paycost": 1,
+      "pay_productid": 1001,
+      "layout": "campus-building-room",
+      "chargeunit": "56321"
+    }
+  },
+  "utilityCascadeSelect": {
+    "msg": "success",
+    "code": 0,
+    "map": {
+      "total": 2,
+      "data": [
+        { "value": "example-bldg-06", "name": "示例公寓6栋" },
+        { "value": "example-bldg-07", "name": "示例公寓7栋" }
+      ]
+    }
+  },
+  "utilityBalanceIec": {
+    "msg": "success",
+    "code": 0,
+    "map": {
+      "showData": {
+        "1.房间名称": "示例公寓6栋-0001",
+        "2.当前总余额": "68.50",
+        "3.房间总用电量": "124.6",
+        "4.房间总用水量": "12.4",
+        "5.房间总用金额": "98.20",
+        "6.分摊总用电量": "18.2",
+        "7.分摊总用水量": "1.5",
+        "8.分摊总用金额": "14.30",
+        "数据更新时间": "2026-12-05 00:00:00"
+      },
+      "data": {
+        "aliasName": "示例公寓6栋-0001",
+        "buildingID": "example-room-id-0001",
+        "buildingId": "example-room-id-0001",
+        "buildingName": "示例公寓6栋-0001",
+        "zye": 68.5,
+        "yffye": 58.5,
+        "bzdye": 10.0,
+        "bzsye": 0.0,
+        "bzzye": 10.0,
+        "zydl": 124.6,
+        "zysl": 12.4,
+        "zyje": 98.2,
+        "allocationZydl": 18.2,
+        "allocationZysl": 1.5,
+        "allocationZye": 14.3,
+        "zgje": 166.7,
+        "updateDateTime": "2026-12-05 00:00:00"
+      },
+      "surplusCharge": "68.50"
+    }
+  },
+  "yktrsRecently": {
+    "msg": "操作成功",
+    "code": 200,
+    "data": {
+      "prePay": 0.0,
+      "isWriteError": false,
+      "needPay": 0.0,
+      "tokenState": 1,
+      "upPrePay": 5.0
+    }
+  },
+  "ykthotMerchants": {
+    "Data": [
+      {
+        "SchoolId": 1001,
+        "SchoolName": "深圳大学城",
+        "MerchantMergeItems": [
+          {
+            "InvestorId": 2001,
+            "InvestorName": "示例水控服务商",
+            "TypeItem": "hotwater"
+          }
+        ]
+      }
+    ],
+    "Serial": "1764892800000",
+    "Message": "获取商户信息成功",
+    "Code": 0
+  },
+  "cardDelayQuery": {
+    "msg": "操作成功",
+    "code": 200
+  }
+}
