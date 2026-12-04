@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Academic System (EAS) API",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "summary": "Unofficial community OpenAPI 3.1 specification for HITSZ EAS mobile (mjw) and web (jw) endpoints.",
     "description": "Compiled from OH-MY-HITA Android/Desktop clients and live read-only exploration of jw.hitsz.edu.cn. Supports both mobile SpringBoot endpoints (mjw.hitsz.edu.cn/incoSpringBoot) and web session endpoints (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn).",
     "license": {
@@ -3349,6 +3349,182 @@
         "responses": {
           "200": {
             "description": "Favorite menu items array"
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/component/shouCang": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Pin a menu shortcut to EAS homepage favorites (reversible write, live-verified)",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qxdm": { "type": "string", "example": "1803" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Favorite pin result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 200 },
+                    "content": { "type": ["string", "object", "null"] },
+                    "msg": { "type": ["string", "null"] },
+                    "msg_en": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/component/qxshouCang": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Remove a pinned shortcut from EAS homepage favorites (drag-to-trash action, live-verified)",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qxdm": { "type": "string", "example": "1803" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Favorite unpin result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer", "example": 200 },
+                    "content": { "type": ["string", "object", "null"] },
+                    "msg": { "type": ["string", "null"] },
+                    "msg_en": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/component/rcxxAdd": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Create a custom personal reminder item in EAS floating schedule panel (reversible write, live-verified)",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bt": { "type": "string", "example": "示例自定义日程" },
+                  "nr": { "type": "string", "example": "示例提醒内容" },
+                  "sj": { "type": "string", "example": "2026-12-04 14:00:00" },
+                  "lb": { "type": "string", "example": "04" },
+                  "sfxs": { "type": "string", "example": "1" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule creation result ({GJHCZZTM, jg})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "GJHCZZTM": { "type": "string", "example": "0" },
+                    "jg": { "type": "string", "example": "1" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/component/rcxxdel": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Delete a custom personal reminder item from EAS floating schedule panel (live-verified)",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "example": "rc-2026-0001" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule deletion result ({GJHCZZTM, jg})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "GJHCZZTM": { "type": "string", "example": "0" },
+                    "jg": { "type": "string", "example": "1" }
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"

@@ -416,6 +416,67 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun addEasFavorite(baseUrl: String, cookieHeader: String, permissionCode: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/component/shouCang",
+            form = mapOf("qxdm" to permissionCode),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/student_index"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun removeEasFavorite(baseUrl: String, cookieHeader: String, permissionCode: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/component/qxshouCang",
+            form = mapOf("qxdm" to permissionCode),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/student_index"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun addEasScheduleItem(
+        baseUrl: String,
+        cookieHeader: String,
+        title: String,
+        content: String,
+        timeStr: String,
+        categoryCode: String,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/component/rcxxAdd",
+            form = linkedMapOf("bt" to title, "nr" to content, "sj" to timeStr, "lb" to categoryCode, "sfxs" to "1"),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/authentication/main"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun deleteEasScheduleItem(baseUrl: String, cookieHeader: String, scheduleId: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/component/rcxxdel",
+            form = mapOf("id" to scheduleId),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/authentication/main"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchFuwuHitSessions(fuwuBaseUrl: String, cookieHeader: String, signKey: String = "", page: Int = 1): String {
+        val headers = linkedMapOf(
+            "Accept" to "application/json, text/plain, */*",
+            "Cookie" to sanitizeCookie(cookieHeader),
+        )
+        if (signKey.isNotBlank()) headers["sign-key"] = signKey.trim()
+        val resp = get(
+            url = "${fuwuBaseUrl.trimEnd('/')}/site/session/list?status=&p=$page",
+            headers = headers,
+        )
+        ensureAuthenticated(resp, "FuwuHit")
+        return resp.body
+    }
+
     private fun easWebHeaders(baseUrl: String, cookieHeader: String, refererPath: String): Map<String, String> =
         mapOf(
             "Accept" to "application/json, text/javascript, */*; q=0.01",

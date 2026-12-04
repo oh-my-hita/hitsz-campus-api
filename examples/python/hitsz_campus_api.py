@@ -181,6 +181,22 @@ class HitszEasWebClient:
         )
         return payload.get("list", []) if isinstance(payload, dict) else []
 
+    def add_favorite(self, permission_code: str) -> Dict[str, Any]:
+        return self._post_form("/component/shouCang", {"qxdm": permission_code}, referer_path="/student_index")
+
+    def remove_favorite(self, permission_code: str) -> Dict[str, Any]:
+        return self._post_form("/component/qxshouCang", {"qxdm": permission_code}, referer_path="/student_index")
+
+    def add_schedule_item(self, title: str, content: str, time_str: str, category_code: str, visible: str = "1") -> Dict[str, Any]:
+        return self._post_form(
+            "/component/rcxxAdd",
+            {"bt": title, "nr": content, "sj": time_str, "lb": category_code, "sfxs": visible},
+            referer_path="/authentication/main",
+        )
+
+    def delete_schedule_item(self, schedule_id: str) -> Dict[str, Any]:
+        return self._post_form("/component/rcxxdel", {"id": schedule_id}, referer_path="/authentication/main")
+
 
 class HitszEasMobileClient:
     """Reference client for HITSZ Mobile EAS (mjw.hitsz.edu.cn/incoSpringBoot)."""
@@ -689,3 +705,41 @@ class ServiceHallClient:
 
     def fetch_pending_tasks(self, page_no: int = 1) -> Dict[str, Any]:
         return self._request_json("GET", f"/service/a/person/task/need?pageNo={int(page_no)}").get("content", {})
+
+
+class FuwuHitClient:
+    """Reference client for HIT Unified Online Service Hall (fuwu.hit.edu.cn)."""
+
+    def __init__(self, base_url: str, cookie_header: str, sign_key: str = "", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.sign_key = sign_key.strip()
+        self.timeout = timeout
+
+    def _get(self, path_and_query: str) -> Any:
+        headers = {
+            "Accept": "application/json, text/plain, */*",
+            "Cookie": self.cookie_header,
+        }
+        if self.sign_key:
+            headers["sign-key"] = self.sign_key
+        status, _, body = _http_request("GET", f"{self.base_url}{path_and_query}", headers=headers, timeout=self.timeout)
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"FuwuHit session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"FuwuHit request failed (HTTP {status})")
+        parsed = json.loads(body)
+        if parsed.get("e"):
+            raise CampusApiError(str(parsed.get("m") or parsed["e"]))
+        return parsed.get("d")
+
+    def fetch_baseinfo(self) -> Dict[str, Any]:
+        return self._get("/site/user/baseinfo") or {}
+
+    def list_sessions(self, status: str = "", page: int = 1) -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"status": status, "p": str(page)})
+        return self._get(f"/site/session/list?{qs}") or {}
+
+    def list_tasks(self, task_type: int = 1, query_type: int = 1, page: int = 1) -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"task_type": str(task_type), "query_type": str(query_type), "p": str(page)})
+        return self._get(f"/site/task/list?{qs}") or {}

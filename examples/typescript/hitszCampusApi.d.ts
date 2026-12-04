@@ -21,6 +21,10 @@ export class HitszEasWebClient {
   fetchGpa(): Promise<Record<string, unknown>>;
   fetchRequiredCreditProgress(): Promise<Record<string, unknown>>;
   fetchExams(yearCode?: string, termCode?: string): Promise<Array<Record<string, unknown>>>;
+  addFavorite(permissionCode: string): Promise<Record<string, unknown>>;
+  removeFavorite(permissionCode: string): Promise<Record<string, unknown>>;
+  addScheduleItem(title: string, content: string, timeStr: string, categoryCode: string, visible?: string): Promise<Record<string, unknown>>;
+  deleteScheduleItem(scheduleId: string): Promise<Record<string, unknown>>;
 }
 
 export class HitszEasMobileClient {
@@ -108,4 +112,11 @@ export class ServiceHallClient {
   constructor(baseUrl: string, cookieHeader: string);
   listServices(pageNo?: number, pageSize?: number): Promise<Record<string, unknown>>;
   fetchPendingTasks(pageNo?: number): Promise<Record<string, unknown>>;
+}
+
+export class FuwuHitClient {
+  constructor(baseUrl: string, cookieHeader: string, signKey?: string);
+  fetchBaseinfo(): Promise<Record<string, unknown>>;
+  listSessions(status?: string, page?: number): Promise<Record<string, unknown>>;
+  listTasks(taskType?: number, queryType?: number, page?: number): Promise<Record<string, unknown>>;
 }

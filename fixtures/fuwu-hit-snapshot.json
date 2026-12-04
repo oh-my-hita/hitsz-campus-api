@@ -1,0 +1,49 @@
+{
+  "baseinfo": {
+    "e": "",
+    "m": "操作成功",
+    "d": {
+      "uid": 100001,
+      "username": "2026000001",
+      "number": "2026000001",
+      "name": "示例同学",
+      "depart_id": 101,
+      "depart_name": "计算机科学与技术学院（深圳）",
+      "identity_type": "student"
+    }
+  },
+  "sessions": {
+    "e": "",
+    "m": "操作成功",
+    "d": {
+      "page": "1",
+      "perpage": 10,
+      "running": 1,
+      "total": 1,
+      "list": [
+        {
+          "id": "sess-2026-001",
+          "app_name": "校内固定IP地址申请",
+          "status": "running",
+          "create_time": "2026-03-15 10:00:00"
+        }
+      ]
+    }
+  },
+  "tasks": {
+    "e": "",
+    "m": "操作成功",
+    "d": {
+      "page": 1,
+      "perpage": 10,
+      "total": 1,
+      "list": [
+        {
+          "id": "task-hit-001",
+          "title": "示例办事待办任务",
+          "status": "pending"
+        }
+      ]
+    }
+  }
+}

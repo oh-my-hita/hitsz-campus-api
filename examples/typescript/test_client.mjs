@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   CampusCardClient,
+  FuwuHitClient,
   GeniusTaClient,
   GraderClient,
   HitszEasMobileClient,
@@ -32,6 +33,8 @@ const fixtures = {
   easGpaWeb: loadFixture("eas-gpa-web.json"),
   easExamsWeb: loadFixture("eas-exams-web.json"),
   easMobile: loadFixture("eas-mobile-snapshot.json"),
+  easFavRc: loadFixture("eas-favorites-and-schedule.json"),
+  fuwuHit: loadFixture("fuwu-hit-snapshot.json"),
   easScores: loadFixture("eas-scores.json"),
   easClassrooms: loadFixture("eas-classrooms.json"),
   hoaPreview: loadFixture("hoa-preview.json"),
@@ -71,6 +74,10 @@ const server = http.createServer((req, res) => {
       if (p === "/cjgl/grcjcx/getgpa") return sendJson(res, 200, fixtures.easGpaWeb.gpa);
       if (p === "/cjgl/cjzhtjcx/cjcx/queryBxkqk") return sendJson(res, 200, fixtures.easGpaWeb.requiredProgress);
       if (p === "/kscxtj/queryXsksByxhList") return sendJson(res, 200, fixtures.easExamsWeb);
+      if (p === "/component/shouCang") return sendJson(res, 200, fixtures.easFavRc.favoritesAdd);
+      if (p === "/component/qxshouCang") return sendJson(res, 200, fixtures.easFavRc.favoritesRemove);
+      if (p === "/component/rcxxAdd") return sendJson(res, 200, fixtures.easFavRc.scheduleAdd);
+      if (p === "/component/rcxxdel") return sendJson(res, 200, fixtures.easFavRc.scheduleDelete);
       if (p === "/center/getjbxx") return sendJson(res, 200, fixtures.xuegong.profile);
       if (p === "/center/getwdsq") return sendJson(res, 200, fixtures.xuegong.applications);
       if (p === "/xs/jxjsqls/getjxjls") return sendJson(res, 200, fixtures.xuegong.scholarships);
@@ -109,6 +116,9 @@ const server = http.createServer((req, res) => {
   if (p === "/portal-api/index/getAppEntrances") return sendJson(res, 200, fixtures.portalInfo.appEntrances);
   if (p === "/portal-api/index/getBookDetailList") return sendJson(res, 200, fixtures.portalInfo.bookBorrows);
   if (p === "/service/a/person/task/need") return sendJson(res, 200, fixtures.ihitsz.pendingTasks);
+  if (p === "/site/user/baseinfo") return sendJson(res, 200, fixtures.fuwuHit.baseinfo);
+  if (p === "/site/session/list") return sendJson(res, 200, fixtures.fuwuHit.sessions);
+  if (p === "/site/task/list") return sendJson(res, 200, fixtures.fuwuHit.tasks);
   if (p === "/api/auth/current_user/") {
     if (req.headers.cookie !== "sessionid=example-grader-placeholder") {
       res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
@@ -239,7 +249,18 @@ try {
   const preview = await teacherHoa.previewHoaCourse("COMP1001", [{ op: "append", section: "advice", text: "示例" }]);
   assert.equal(preview.result.valid, true);
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 6 domains + mobile EAS verified)");
+  // 7. EAS Reversible Writes & FuwuHit
+  assert.equal((await eas.addFavorite("1803")).code, 200);
+  assert.equal((await eas.removeFavorite("1803")).code, 200);
+  assert.equal((await eas.addScheduleItem("示例日程", "示例内容", "2026-12-04 14:00:00", "04")).jg, "1");
+  assert.equal((await eas.deleteScheduleItem("rc-2026-0001")).jg, "1");
+
+  const fuwu = new FuwuHitClient(baseUrl, "SESSION=example-fuwu-placeholder", "example-sign-placeholder");
+  assert.equal((await fuwu.fetchBaseinfo()).name, "示例同学");
+  assert.equal((await fuwu.listSessions()).total, 1);
+  assert.equal((await fuwu.listTasks()).total, 1);
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 7 domains verified)");
 } finally {
   server.close();
 }

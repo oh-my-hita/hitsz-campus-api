@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Student Affairs, Service Hall & Campus Subsystems API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "Unofficial OpenAPI 3.1 spec covering Student Affairs (xuegong.hitsz.edu.cn), One-Stop Service Hall (i.hitsz.edu.cn), Office Info Portal (info.hitsz.edu.cn), Cloud Teaching Platform (jxypt.hitsz.edu.cn), Dormitory Portal (gongyu.hitsz.edu.cn), and Tuition Inquiry (xuefei.hitsz.edu.cn:8333).",
     "license": {
       "name": "MIT",
@@ -37,6 +37,18 @@
     {
       "url": "http://www.hitsz.edu.cn",
       "description": "HITSZ Public Website (Unauthenticated Academic Lectures & News HTML)"
+    },
+    {
+      "url": "https://fuwu.hit.edu.cn",
+      "description": "HIT Main-Campus / Unified Online Service Hall (CAS SSO + sign-key, envelope {d, e, m})"
+    },
+    {
+      "url": "https://labsafe.hitsz.edu.cn",
+      "description": "HITSZ Lab Safety & Equipment Portal (CAS SSO + CryptoJS IoControl RPC)"
+    },
+    {
+      "url": "https://zb.hit.edu.cn",
+      "description": "HIT Licensed Campus Software Portal (Public catalog + CAS profile HTML)"
     }
   ],
   "tags": [
@@ -47,6 +59,18 @@
     {
       "name": "ServiceHall",
       "description": "One-stop campus service catalog and personal todo/done workflow tasks"
+    },
+    {
+      "name": "FuwuHit",
+      "description": "fuwu.hit.edu.cn unified online workflow portal (applications, tasks, messages, statistics)"
+    },
+    {
+      "name": "LabSafe",
+      "description": "labsafe.hitsz.edu.cn safety qualification, credit score, and equipment booking RPC"
+    },
+    {
+      "name": "LicensedSoftware",
+      "description": "zb.hit.edu.cn licensed software catalog and activation guides"
     },
     {
       "name": "CampusInfo",
@@ -196,6 +220,15 @@
               }
             }
           }
+        }
+      },
+      "FuwuHitEnvelope": {
+        "type": "object",
+        "required": ["d"],
+        "properties": {
+          "e": { "type": "string", "example": "" },
+          "m": { "type": "string", "example": "操作成功" },
+          "d": {}
         }
       }
     }
@@ -1161,6 +1194,221 @@
         "responses": {
           "200": {
             "description": "Server-rendered HTML table of historical fee records"
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/user/baseinfo": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "Fetch authenticated user profile and department metadata on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "User profile envelope ({d, e, m})",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/user/departs": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "List user department affiliations on fuwu.hit.edu.cn (requires sign-key header)",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Department list ({d: {departs: [{id, name}]}})",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/app/all": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "List available workflow applications on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application list envelope",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/session/list": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "List current user's submitted workflow applications ('我的申请') on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "default": "" } },
+          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated application sessions ({d: {list, page, perpage, running, total}})",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/task/list": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "List pending or completed workflow approval tasks ('我的任务') on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "parameters": [
+          { "name": "task_type", "in": "query", "schema": { "type": "integer", "example": 1 } },
+          { "name": "query_type", "in": "query", "schema": { "type": "integer", "example": 1 } },
+          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated workflow tasks ({d: {list, page, perpage, total}})",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/message/list": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "List workflow notifications and messages on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "read_status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated message list",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/department/tree": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "Fetch university department tree on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Department hierarchy tree",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/site/statistics-base/list": {
+      "get": {
+        "tags": ["FuwuHit"],
+        "summary": "Query workflow monitoring and process statistics on fuwu.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "parameters": [
+          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Process statistics page",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/WebService/wxPublicInterface.asmx/IoControl": {
+      "post": {
+        "tags": ["LabSafe"],
+        "summary": "Unified CryptoJS-encrypted RPC endpoint on labsafe.hitsz.edu.cn (safety status, credit score, equipment reservations)",
+        "security": [{ "CasServiceCookie": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "DESJson": { "type": "string", "description": "CryptoJS-encrypted payload carrying controller c and function f (e.g. GetUserInfo, GetDevsPreList, GetApparatusList_Nei)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ASP.NET WebService envelope with CryptoJS-encrypted JSON string in d",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["d"],
+                  "properties": {
+                    "d": { "type": "string", "example": "example-encrypted-rpc-payload" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/soft": {
+      "get": {
+        "tags": ["LicensedSoftware"],
+        "summary": "Browse public HIT licensed software catalog HTML on zb.hit.edu.cn",
+        "parameters": [
+          { "name": "categoryid", "in": "query", "schema": { "type": "integer", "example": 2 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-rendered HTML software catalog",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/soft/detail/{softwareId}": {
+      "get": {
+        "tags": ["LicensedSoftware"],
+        "summary": "Fetch software version, MD5 checksum, and activation guide HTML on zb.hit.edu.cn",
+        "parameters": [
+          { "name": "softwareId", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Software detail HTML page",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": ["LicensedSoftware"],
+        "summary": "View authenticated CAS user profile HTML on zb.hit.edu.cn",
+        "security": [{ "CasServiceCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "User profile HTML page",
+            "content": { "text/html": { "schema": { "type": "string" } } }
           }
         },
         "x-verification-status": "live-verified"

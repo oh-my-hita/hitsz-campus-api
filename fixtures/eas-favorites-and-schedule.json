@@ -1,0 +1,46 @@
+{
+  "favoritesAdd": {
+    "code": 200,
+    "content": null,
+    "msg": null,
+    "msg_en": null
+  },
+  "favoritesRemove": {
+    "code": 200,
+    "content": null,
+    "msg": null,
+    "msg_en": null
+  },
+  "favoritesList": [
+    {
+      "bt": "校历查询",
+      "icon": "calendar",
+      "jsdm": "01",
+      "qxdm": "1803",
+      "qxmc": "校历查询",
+      "qxmc_en": "School Calendar",
+      "url": "/Xiaoli/query",
+      "yhdm": "2026000001",
+      "yhid": "example-user-001",
+      "yhxm": "示例同学"
+    }
+  ],
+  "scheduleAdd": {
+    "GJHCZZTM": "0",
+    "jg": "1"
+  },
+  "scheduleDelete": {
+    "GJHCZZTM": "0",
+    "jg": "1"
+  },
+  "scheduleItems": [
+    {
+      "ID": "rc-2026-0001",
+      "BT": "示例自定义日程",
+      "NR": "示例会议提醒内容",
+      "SJ": "2026-12-04 14:00",
+      "LB": "04",
+      "COLOR": "#722ED1"
+    }
+  ]
+}

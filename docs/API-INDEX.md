@@ -1,16 +1,16 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **6 份 OpenAPI 3.1 规范**、**161 条唯一路径**、**163 个 HTTP 操作**。
+> 当前共收录 **6 份 OpenAPI 3.1 规范**、**192 条唯一路径**、**194 个 HTTP 操作**。
 
 ## 快速导航
 
 | 规范文件 | 覆盖系统 | 路径数 | 操作数 | 详细协议文档 |
 | --- | --- | ---: | ---: | --- |
-| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 67 | 67 | [`02-eas-academic.md`](02-eas-academic.md) |
-| [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 20 | 20 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 71 | 71 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 26 | 26 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 38 | 38 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 10 | 10 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 10 | 10 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
@@ -19,7 +19,7 @@
 <a id="eas"></a>
 ## 教务系统 EAS（移动端 & Web 端核心）
 
-- **OpenAPI 规范**：[`openapi/eas.openapi.json`](../openapi/eas.openapi.json)（v1.2.0）
+- **OpenAPI 规范**：[`openapi/eas.openapi.json`](../openapi/eas.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/02-eas-academic.md`](02-eas-academic.md)
 - **典型基址**：`https://mjw.hitsz.edu.cn/incoSpringBoot` / `https://jw.hitsz.edu.cn` / `https://jw-hitsz-edu-cn.hitsz.edu.cn`
 
@@ -100,6 +100,10 @@
 | `POST` | `/user/getMknodeMore` | `EasWebCookie` | 已确认 | 按父节点获取教务嵌套功能菜单树 |
 | `POST` | `/component/queryTongZhiGongGao` | `EasWebCookie` | 已确认 | 获取教务首页通知公告列表 |
 | `POST` | `/component/queryShouCang` | `EasWebCookie` | 已确认 | 获取教务首页「我的收藏」快捷入口 |
+| `POST` | `/component/shouCang` | `EasWebCookie` | 已确认 | 添加菜单项至教务首页「我的收藏」（已实测可逆写接口） |
+| `POST` | `/component/qxshouCang` | `EasWebCookie` | 已确认 | 从教务首页「我的收藏」移除快捷项（拖入回收站，已实测） |
+| `POST` | `/component/rcxxAdd` | `EasWebCookie` | 已确认 | 在教务左侧浮动日程面板新增个人自定义日程（已实测可逆写接口） |
+| `POST` | `/component/rcxxdel` | `EasWebCookie` | 已确认 | 在教务左侧浮动日程面板删除个人自定义日程（已实测） |
 | `POST` | `/UserManager/queryxszcxx` | `EasWebCookie` | 已确认 | 查询学期注册状态（非注册期返回暂未开放） |
 | `POST` | `/UserManager/querypdpj` | `EasWebCookie` | 已确认 | 检查首页待评教任务列表 |
 | `POST` | `/xjgl/xjxxxg/queryBkxgxsxx` | `EasWebCookie` | 已确认 | 获取详细学籍档案视图（高度敏感，仅只读） |
@@ -110,7 +114,7 @@
 <a id="eas-workflows"></a>
 ## 教务系统业务办理与写接口（静态 JS 目录）
 
-- **OpenAPI 规范**：[`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json)（v1.0.0）
+- **OpenAPI 规范**：[`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json)（v1.1.0）
 - **协议与避坑文档**：[`docs/02-eas-academic.md`](02-eas-academic.md)
 - **典型基址**：`https://jw.hitsz.edu.cn` / `https://jw-hitsz-edu-cn.hitsz.edu.cn`
 
@@ -153,6 +157,31 @@
 | `POST` | `/xjgl/xsydsq/queryXsYdsqList` | `EasWebCookie` | 已确认 | 查询已提交的学籍异动申请列表 |
 | `POST` | `/xjgl/xsydsq/addupdXsYdsq` | `EasWebCookie` | 静态分析（待验证） | 新建或修改学籍异动申请（multipart/form-data） |
 | `POST` | `/xjgl/ydsq/deleteYdsqById` | `EasWebCookie` | 静态分析（待验证） | 按 ID 删除学籍异动申请 |
+
+### 社会实践、创新大赛与竞赛学籍 (`Cxxf_wh` / `xjcxds` / `jsxj`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/Cxxf_wh/queryShsjSqList/sq/1` | `EasWebCookie` | 已确认 | 分页查询社会实践学分申请记录 |
+| `POST` | `/Cxxf_wh/queryShsjZxf` | `EasWebCookie` | 已确认 | 查询社会实践累计已获学分汇总 |
+| `POST` | `/cxcy/xjcxds/query/{czlx}/{lcbz}` | `EasWebCookie` | 已确认 | 分页查询中国国际大学生创新大赛报名记录 |
+| `POST` | `/cxcy/xjcxds/add/{czlx}/{lcbz}` | `EasWebCookie` | 静态分析（待验证） | 提交大学生创新大赛报名（multipart/form-data） |
+| `POST` | `/jsgl/jsxj/query` | `EasWebCookie` | 已确认 | 分页查询竞赛学籍审核申请记录 |
+| `POST` | `/jsgl/jsxj/add` | `EasWebCookie` | 静态分析（待验证） | 提交竞赛学籍审核申请（FormData） |
+
+### 实习行程日志、交流交换与学分认定 (`sxgl` / `jljh` / `Wxcjrzgl`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/sxgl/xclr/queryRwList` | `EasWebCookie` | 已确认 | 查询实习任务列表及行程申报开放时间窗 |
+| `POST` | `/sxgl/xclr/addSxxc` | `EasWebCookie` | 静态分析（待验证） | 新增学生实习行程录入记录 |
+| `POST` | `/sxgl/sxxsrz/queryRwList` | `EasWebCookie` | 已确认 | 查询需填报日志的实习任务列表 |
+| `POST` | `/sxgl/sxxsrz/addUpdRz` | `EasWebCookie` | 静态分析（待验证） | 新增或修改学生实习日志（FormData） |
+| `POST` | `/jljh/jljhsqgl/queryJljhxmList` | `EasWebCookie` | 已确认 | 查询开放中与已申报的交流交换项目列表 |
+| `POST` | `/jljh/jljhsqgl/queryJljhfxrdsq` | `EasWebCookie` | 已确认 | 分页查询交流交换返校学分认定申请记录 |
+| `POST` | `/jljh/jljhsqgl/addupdFxrdsq` | `EasWebCookie` | 静态分析（待验证） | 新建或修改交流返校学分认定申请 |
+| `POST` | `/Jljh/Wxcjrzgl/queryxfrdsq_xin` | `EasWebCookie` | 已确认 | 分页查询本科生学分认定申请记录（新版流程） |
+| `POST` | `/Jljh/Wxcjrzgl/xfrdsq_xin` | `EasWebCookie` | 静态分析（待验证） | 提交本科生学分认定申请（FormData） |
 
 ---
 
@@ -223,9 +252,9 @@
 <a id="campus-services"></a>
 ## 学工系统、一站式服务大厅、信息网、教学云、公寓与学费
 
-- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.1.0）
+- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.2.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn`
 
 ### 学工系统 (`xuegong.hitsz.edu.cn`)
 
@@ -249,6 +278,33 @@
 | `GET` | `/service/a/person/task/done` | `CasServiceCookie` | 已确认 | 分页查询一站式服务大厅「我的已办」 |
 | `GET` | `/service/a/person/mytask` | `CasServiceCookie` | 已确认 | 分页查询一站式服务大厅「我发起的事项」 |
 | `POST` | `/service/a/person/recommend` | `CasServiceCookie` | 已确认 | 获取一站式服务大厅推荐办事事项 |
+
+### 校本部/联动网上办事大厅 (`fuwu.hit.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/site/user/baseinfo` | `CasServiceCookie` | 已确认 | 获取校本部网上办事大厅用户基本资料与部门信息 |
+| `GET` | `/site/user/departs` | `CasServiceCookie` | 已确认 | 查询用户在网上办事大厅的所属部门列表 |
+| `GET` | `/site/app/all` | `CasServiceCookie` | 已确认 | 分页获取网上办事大厅全部可办事项目录 |
+| `GET` | `/site/session/list` | `CasServiceCookie` | 已确认 | 分页查询网上办事大厅「我的申请」办理进度 |
+| `GET` | `/site/task/list` | `CasServiceCookie` | 已确认 | 分页查询网上办事大厅「我的任务」待办/已办事项 |
+| `GET` | `/site/message/list` | `CasServiceCookie` | 已确认 | 分页查询网上办事大厅站内流程通知消息 |
+| `GET` | `/site/department/tree` | `CasServiceCookie` | 已确认 | 获取网上办事大厅全校组织机构部门树 |
+| `GET` | `/site/statistics-base/list` | `CasServiceCookie` | 已确认 | 查询网上办事大厅流程监控与统计列表 |
+
+### 实验室安全与设备预约系统 (`labsafe.hitsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/WebService/wxPublicInterface.asmx/IoControl` | `CasServiceCookie` | 已确认 | 实验室安全与设备平台统一 CryptoJS 加密 RPC 入口（安全准入/信誉分/设备预约） |
+
+### 正版软件平台 (`zb.hit.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/soft` | 公开 / 见文档 | 已确认 | 浏览正版软件平台公开软件目录与分类页 HTML |
+| `GET` | `/soft/detail/{softwareId}` | 公开 / 见文档 | 已确认 | 查看正版软件版本、MD5 校验值与激活指南 HTML |
+| `GET` | `/profile` | `CasServiceCookie` | 已确认 | 查看正版软件平台 CAS 登录后个人资料页 HTML |
 
 ### 校内办公/综合信息网 (`info.hitsz.edu.cn`)
 

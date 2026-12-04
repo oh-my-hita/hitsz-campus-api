@@ -12,6 +12,7 @@ from typing import Any, Dict
 
 from hitsz_campus_api import (
     CampusCardClient,
+    FuwuHitClient,
     GeniusTaClient,
     GeniusTaSessionRef,
     GraderClient,
@@ -74,6 +75,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/service/a/person/task/need":
             self._send_json(200, self.fixtures["ihitsz"]["pendingTasks"])
             return
+        if path == "/site/user/baseinfo":
+            self._send_json(200, self.fixtures["fuwu_hit"]["baseinfo"])
+            return
+        if path == "/site/session/list":
+            self._send_json(200, self.fixtures["fuwu_hit"]["sessions"])
+            return
+        if path == "/site/task/list":
+            self._send_json(200, self.fixtures["fuwu_hit"]["tasks"])
+            return
         if path == "/api/auth/current_user/":
             if self.headers.get("Cookie") != "sessionid=example-grader-placeholder":
                 self.send_response(302)
@@ -134,6 +144,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/kscxtj/queryXsksByxhList":
             self._send_json(200, self.fixtures["eas_exams_web"])
+            return
+        if path == "/component/shouCang":
+            self._send_json(200, self.fixtures["eas_fav_rc"]["favoritesAdd"])
+            return
+        if path == "/component/qxshouCang":
+            self._send_json(200, self.fixtures["eas_fav_rc"]["favoritesRemove"])
+            return
+        if path == "/component/rcxxAdd":
+            self._send_json(200, self.fixtures["eas_fav_rc"]["scheduleAdd"])
+            return
+        if path == "/component/rcxxdel":
+            self._send_json(200, self.fixtures["eas_fav_rc"]["scheduleDelete"])
             return
         if path == "/center/getjbxx":
             self._send_json(200, self.fixtures["xuegong"]["profile"])
@@ -203,6 +225,8 @@ class HitszCampusApiTest(unittest.TestCase):
             "eas_gpa_web": load_fixture("eas-gpa-web.json"),
             "eas_exams_web": load_fixture("eas-exams-web.json"),
             "eas_mobile": load_fixture("eas-mobile-snapshot.json"),
+            "eas_fav_rc": load_fixture("eas-favorites-and-schedule.json"),
+            "fuwu_hit": load_fixture("fuwu-hit-snapshot.json"),
             "eas_scores": load_fixture("eas-scores.json"),
             "eas_classrooms": load_fixture("eas-classrooms.json"),
             "hoa_preview": load_fixture("hoa-preview.json"),
@@ -347,6 +371,21 @@ class HitszCampusApiTest(unittest.TestCase):
         hoa = TeacherHoaClient(self.base_url, self.base_url)
         preview = hoa.preview_hoa_course("COMP1001", [{"op": "append", "section": "advice", "text": "示例"}])
         self.assertTrue(preview["result"]["valid"])
+
+    def test_eas_reversible_writes_and_fuwu_hit(self) -> None:
+        eas = HitszEasWebClient(
+            self.base_url,
+            "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+        )
+        self.assertEqual(eas.add_favorite("1803")["code"], 200)
+        self.assertEqual(eas.remove_favorite("1803")["code"], 200)
+        self.assertEqual(eas.add_schedule_item("示例日程", "示例内容", "2026-12-04 14:00:00", "04")["jg"], "1")
+        self.assertEqual(eas.delete_schedule_item("rc-2026-0001")["jg"], "1")
+
+        fuwu = FuwuHitClient(self.base_url, "SESSION=example-fuwu-placeholder", sign_key="example-sign-placeholder")
+        self.assertEqual(fuwu.fetch_baseinfo()["name"], "示例同学")
+        self.assertEqual(fuwu.list_sessions()["total"], 1)
+        self.assertEqual(fuwu.list_tasks()["total"], 1)
 
 
 if __name__ == "__main__":

@@ -76,8 +76,29 @@
 
 ---
 
-## 6. 学费查询与实测异常系统备忘
+## 6. 校本部/联动网上办事大厅 (`https://fuwu.hit.edu.cn`)
+
+- **CAS 入口**：`https://fuwu.hit.edu.cn/fe/taskCenter/matterApplication` -> CAS SSO（Cookie 会话；部分接口要求额外 `sign-key` 请求头）。
+- **响应信封**：所有接口统一返回 `{"d": ..., "e": "", "m": "操作成功"}`。
+- **已实测核心端点**：
+  - 个人与部门：`GET /site/user/baseinfo`、`GET /site/user/departs`、`GET /site/department/tree`
+  - 办事与任务：`GET /site/app/all?page=1`、`GET /site/session/list?status=&p=1`（我的申请）、`GET /site/task/list?task_type=1&query_type=1&p=1`（我的任务）、`GET /site/share/tasks`、`GET /site/message/list?page=1&pageSize=10`、`GET /site/statistics-base/list?p=1&pageSize=10`
+
+---
+
+## 7. 实验室安全与设备平台 (`https://labsafe.hitsz.edu.cn`) & 正版软件 (`https://zb.hit.edu.cn`)
+
+- **实验室安全信息管理系统 (`https://labsafe.hitsz.edu.cn`)**：
+  - CAS 入口 `GET /caslogin.aspx` -> 学生中心 `/Customer/MasterPage/UserCenterPage.html`（含信誉积分、资格证书、仪器预约、安全准入）。
+  - **统一 RPC 架构**：前端通过 `POST /WebService/wxPublicInterface.asmx/IoControl`（`Content-Type: application/json`，请求携带 CryptoJS 加密的 `DESJson`，包含控制器 `c` 与方法 `f`，如 `GetUserInfo`、`GetDevsPreList`、`GetApparatusList_Nei`）返回 `{"d": "<加密 JSON 字符串>"}`。（合规红线：仅支持只读准入/预约状态查询，严禁任何代考/自动答题逻辑。）
+- **正版软件平台 (`https://zb.hit.edu.cn`)**：
+  - 纯服务端渲染 HTML；目录与指南可免登录公开访问：`GET /soft?categoryid={2|3|5|6|8|12|13|14|18}`、`GET /soft/detail/{softwareId}`、`GET /help/detail/{id}`；点击 `GET /login` 完成 CAS 登录后可访问 `GET /profile` 与客户端下载。
+
+---
+
+## 8. 学费查询与实测异常系统备忘
 
 - **学费管理系统 (`https://xuefei.hitsz.edu.cn:8333/hgdrcm/a/casStu/info`)**：CAS 自动登录，纯服务端渲染 HTML；支持 `GET /hgdrcm/a/casStu/info?cas_stu_id=<id>`（个人信息）与 `POST /hgdrcm/a/casStu/payList?stuId=<id>`（历史缴费记录，只读，绝不涉及支付写入）。
+- **国际事务系统 (`http://management-intlaffairs.hitsz.edu.cn/common/casLogin`)**：当前上游返回 `HTTP 502 Bad Gateway`（不可达）。
 - **Blackboard (`https://bb.hitsz.edu.cn/`)**：当前实测返回 `net::ERR_EMPTY_RESPONSE`（不可达）。
 - **信息化报修 (`http://baoxiu.hitsz.edu.cn/`)**：CAS 发票跳转至 `https://baoxiu.hitsz.edu.cn/OAuth?ticket=...` 后服务端 TLS 证书过期（`net::ERR_CERT_DATE_INVALID`），客户端不得关闭证书校验绕过。

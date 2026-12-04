@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ EAS Workflows & Applications API (Static JS Catalog)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Static frontend JS catalog of HITSZ Web EAS workflow and application endpoints (course drop/conflict requests, score appeals/deferrals, room booking, and status changes).",
     "description": "Endpoints in this specification were extracted via read-only static analysis of frontend JavaScript bundles on jw.hitsz.edu.cn without triggering live write mutations. Write operations are marked with x-verification-status: static-js-extracted and tracked as community verification tasks.",
     "license": {
@@ -24,7 +24,9 @@
     { "name": "CourseSelectionWorkflow", "description": "Course drop (xstxsq) and conflict/make-up selection (ctxksq/xsbxsq) workflows from xsxksq-*.js" },
     { "name": "ScoreWorkflow", "description": "Deferred exam, exemption, and score review requests from xscjswsq-*.js" },
     { "name": "RoomBookingWorkflow", "description": "Teaching room reservation inquiry and scheduling from /cdjy/query/1/sq" },
-    { "name": "StatusChangeWorkflow", "description": "Student status change applications from ydsqwh-*.js" }
+    { "name": "StatusChangeWorkflow", "description": "Student status change applications from ydsqwh-*.js" },
+    { "name": "PracticeAndCompetitionWorkflow", "description": "Social practice (Cxxf_wh), innovation competition (xjcxds), and competition status (jsxj) workflows" },
+    { "name": "InternshipAndExchangeWorkflow", "description": "Internship itinerary/logs (sxgl) and international/domestic exchange & credit recognition (jljh / Wxcjrzgl)" }
   ],
   "components": {
     "securitySchemes": {
@@ -257,6 +259,149 @@
         "x-verification-status": "static-js-extracted",
         "security": [{ "EasWebCookie": [] }],
         "responses": { "200": { "description": "Deletion result (pending community verification)" } }
+      }
+    },
+    "/Cxxf_wh/queryShsjSqList/sq/1": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "List submitted social practice credit applications (PageInfo)",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated social practice records (list[].{id, hdmc, hdlb, xf, shztmc, sqsj})" } }
+      }
+    },
+    "/Cxxf_wh/queryShsjZxf": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "Fetch accumulated social practice credits summary (shsjxf, zxf)",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Credit summary ({cjb, shsjxf, zxf})" } }
+      }
+    },
+    "/cxcy/xjcxds/query/{czlx}/{lcbz}": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "List China International College Students' Innovation Competition registrations",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "parameters": [
+          { "name": "czlx", "in": "path", "required": true, "schema": { "type": "string", "example": "sq" } },
+          { "name": "lcbz", "in": "path", "required": true, "schema": { "type": "string", "example": "1" } }
+        ],
+        "responses": { "200": { "description": "Paginated competition registration list" } }
+      }
+    },
+    "/cxcy/xjcxds/add/{czlx}/{lcbz}": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "Submit innovation competition registration (multipart/form-data)",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "parameters": [
+          { "name": "czlx", "in": "path", "required": true, "schema": { "type": "string", "example": "sq" } },
+          { "name": "lcbz", "in": "path", "required": true, "schema": { "type": "string", "example": "1" } }
+        ],
+        "responses": { "200": { "description": "Submission result" } }
+      }
+    },
+    "/jsgl/jsxj/query": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "List competition academic-status review applications",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated competition status applications" } }
+      }
+    },
+    "/jsgl/jsxj/add": {
+      "post": {
+        "tags": ["PracticeAndCompetitionWorkflow"],
+        "summary": "Submit competition academic-status review application (FormData)",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Submission result" } }
+      }
+    },
+    "/sxgl/xclr/queryRwList": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "List student internship tasks and itinerary reporting windows (sbsj)",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Internship tasks (rwlist) and open window timestamps (sbsj)" } }
+      }
+    },
+    "/sxgl/xclr/addSxxc": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "Create an internship itinerary record",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Creation result" } }
+      }
+    },
+    "/sxgl/sxxsrz/queryRwList": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "List internship logbook tasks for student diary submission",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Internship logbook tasks (rwlist)" } }
+      }
+    },
+    "/sxgl/sxxsrz/addUpdRz": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "Create or update a student internship log entry (FormData)",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Save/submit result" } }
+      }
+    },
+    "/jljh/jljhsqgl/queryJljhxmList": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "List available and applied student exchange programs",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Exchange programs payload ({jsdm, xmbList})" } }
+      }
+    },
+    "/jljh/jljhsqgl/queryJljhfxrdsq": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "List post-exchange return credit recognition applications",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated return credit recognition records" } }
+      }
+    },
+    "/jljh/jljhsqgl/addupdFxrdsq": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "Create or update a post-exchange credit recognition application",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Save/submit result" } }
+      }
+    },
+    "/Jljh/Wxcjrzgl/queryxfrdsq_xin": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "List undergraduate credit recognition applications (new workflow)",
+        "x-verification-status": "live-read-only",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Paginated credit recognition applications" } }
+      }
+    },
+    "/Jljh/Wxcjrzgl/xfrdsq_xin": {
+      "post": {
+        "tags": ["InternshipAndExchangeWorkflow"],
+        "summary": "Submit undergraduate credit recognition application (FormData)",
+        "x-verification-status": "static-js-extracted",
+        "security": [{ "EasWebCookie": [] }],
+        "responses": { "200": { "description": "Submission result" } }
       }
     }
   }

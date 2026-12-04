@@ -135,6 +135,17 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
 | 全校课程库 / 全校课表 / 抽签结果 | `POST /kck/kcxxwh/queryKcxxwhList`、`/Xsxktz/queryRwxxcxList`、`/Xsxkcq/queryCqjgcxList` | 全校开课查询、任务列表与抽签状态 (`cqzt, cqyxj, zrl, yxzrs`) |
 | 动态菜单与首页状态 | `POST /user/mk`、`/user/getMknodeMore`、`/component/queryTongZhiGongGao`、`/UserManager/{queryxszcxx, querypdpj}` | 角色菜单树、教务通知、注册状态、待评教检查 |
 
-### 4.2 业务办理与写接口静态目录 (`eas-workflows.openapi.json`)
+### 4.2 实测可逆写接口（我的收藏与个人日程）
 
-通过前端 JS 静态分析（零真实写入）提取了退选课申请（`Xsxksq/*`）、成绩类申请（缓考/免修/成绩复核 `xscjswsq/*`）、场地借用（`cdjy/*`）与学籍异动（`xjgl/xsydsq/*`）端点，统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并标注 `x-verification-status`，便于社区在对应窗口期安全验证。
+以下 4 条首页快捷交互写接口已完成受控实测与原状复原（均为 `POST` + `application/x-www-form-urlencoded`）：
+
+| 功能 | 路径 | 返回信封与交互要点 |
+| --- | --- | --- |
+| 添加首页收藏快捷项 | `POST /component/shouCang` | `{code: 200, content: null, msg: null}`；在 `⋮` 设置弹窗中点击功能项触发 |
+| 移除首页收藏快捷项 | `POST /component/qxshouCang` | `{code: 200, content: null, msg: null}`；**坑点**：弹窗内再次点击不会取消，须将收藏项拖入卡片顶部垃圾桶图标触发 |
+| 新增个人自定义日程 | `POST /component/rcxxAdd` | `{GJHCZZTM, jg}`；左侧浮动「日程」面板 `添加日程` 提交（支持 7 大日程分类） |
+| 删除个人自定义日程 | `POST /component/rcxxdel` | `{GJHCZZTM, jg}`；展开对应日程分类后点击条目右侧删除按钮触发 |
+
+### 4.3 业务办理与写接口目录 (`eas-workflows.openapi.json`)
+
+通过只读列表探测 + 前端静态 JS 分析（零真实写入）整理了退选课申请（`Xsxksq/*`）、成绩类申请（`xscjswsq/*`）、场地借用（`cdjy/*`）、学籍异动（`xjgl/xsydsq/*`）、社会实践（`Cxxf_wh/*`）、创新大赛（`cxcy/xjcxds/*`）、竞赛学籍（`jsgl/jsxj/*`）、实习行程与日志（`sxgl/{xclr,sxxsrz}/*`）、交流交换与返校认定（`jljh/jljhsqgl/*`）以及学分认定（`Jljh/Wxcjrzgl/*`），统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并明确标注 `x-verification-status`。

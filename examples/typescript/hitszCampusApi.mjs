@@ -155,6 +155,26 @@ export class HitszEasWebClient {
     const payload = await this._postForm("/kscxtj/queryXsksByxhList", form, "/kscxtj/queryXskscxByXh");
     return payload.list ?? [];
   }
+
+  async addFavorite(permissionCode) {
+    return this._postForm("/component/shouCang", { qxdm: String(permissionCode) }, "/student_index");
+  }
+
+  async removeFavorite(permissionCode) {
+    return this._postForm("/component/qxshouCang", { qxdm: String(permissionCode) }, "/student_index");
+  }
+
+  async addScheduleItem(title, content, timeStr, categoryCode, visible = "1") {
+    return this._postForm(
+      "/component/rcxxAdd",
+      { bt: title, nr: content, sj: timeStr, lb: categoryCode, sfxs: visible },
+      "/authentication/main",
+    );
+  }
+
+  async deleteScheduleItem(scheduleId) {
+    return this._postForm("/component/rcxxdel", { id: String(scheduleId) }, "/authentication/main");
+  }
 }
 
 export class HitszEasMobileClient {
@@ -621,5 +641,51 @@ export class ServiceHallClient {
   async fetchPendingTasks(pageNo = 1) {
     const payload = await this._requestJson("GET", `/service/a/person/task/need?pageNo=${Number(pageNo)}`);
     return payload.content ?? {};
+  }
+}
+
+export class FuwuHitClient {
+  constructor(baseUrl, cookieHeader, signKey = "") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+    this.signKey = String(signKey).trim();
+  }
+
+  async _get(pathAndQuery) {
+    const headers = {
+      Accept: "application/json, text/plain, */*",
+      Cookie: this.cookieHeader,
+    };
+    if (this.signKey) headers["sign-key"] = this.signKey;
+    const resp = await fetch(`${this.baseUrl}${pathAndQuery}`, {
+      method: "GET",
+      redirect: "manual",
+      headers,
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`FuwuHit session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`FuwuHit request failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (parsed.e) throw new CampusApiError(String(parsed.m || parsed.e));
+    return parsed.d;
+  }
+
+  async fetchBaseinfo() {
+    return (await this._get("/site/user/baseinfo")) ?? {};
+  }
+
+  async listSessions(status = "", page = 1) {
+    const qs = new URLSearchParams({ status, p: String(page) }).toString();
+    return (await this._get(`/site/session/list?${qs}`)) ?? {};
+  }
+
+  async listTasks(taskType = 1, queryType = 1, page = 1) {
+    const qs = new URLSearchParams({
+      task_type: String(taskType),
+      query_type: String(queryType),
+      p: String(page),
+    }).toString();
+    return (await this._get(`/site/task/list?${qs}`)) ?? {};
   }
 }
