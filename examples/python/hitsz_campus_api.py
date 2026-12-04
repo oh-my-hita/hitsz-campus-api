@@ -182,6 +182,122 @@ class HitszEasWebClient:
         return payload.get("list", []) if isinstance(payload, dict) else []
 
 
+class HitszEasMobileClient:
+    """Reference client for HITSZ Mobile EAS (mjw.hitsz.edu.cn/incoSpringBoot)."""
+
+    def __init__(
+        self,
+        base_url: str,
+        bearer_value: str = "",
+        cookie_header: str = "",
+        role_code: str = "06",
+        timeout: float = 15.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.bearer_value = bearer_value.strip()
+        self.cookie_header = _sanitize_cookie_header(cookie_header) if cookie_header.strip() else ""
+        self.role_code = role_code
+        self.timeout = timeout
+
+    def _base_headers(self, auth_header: str, role_code: Optional[str] = None) -> Dict[str, str]:
+        headers = {
+            "Accept": "*/*",
+            "_lang": "cn",
+            "rolecode": role_code or self.role_code,
+            "authorization": auth_header,
+        }
+        if self.cookie_header:
+            headers["Cookie"] = self.cookie_header
+        return headers
+
+    def _post_form(self, path: str, form: Dict[str, str], auth_header: str, role_code: Optional[str] = None) -> Any:
+        headers = self._base_headers(auth_header, role_code)
+        headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+        status, _, body = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers=headers,
+            body=urllib.parse.urlencode(form).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"Mobile EAS session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Mobile EAS request failed (HTTP {status})")
+        return json.loads(body)
+
+    def _post_json(self, path: str, payload: Dict[str, Any], role_code: Optional[str] = None) -> Any:
+        headers = self._base_headers(f"bearer {self.bearer_value}", role_code)
+        headers["Content-Type"] = "application/json; charset=UTF-8"
+        status, _, body = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers=headers,
+            body=json.dumps(payload).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"Mobile EAS session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Mobile EAS request failed (HTTP {status})")
+        return json.loads(body)
+
+    def query_rsa_setting(self, prelogin_basic_auth: str) -> Dict[str, Any]:
+        return self._post_form("/component/queryApplicationSetting/rsa", {}, prelogin_basic_auth, role_code="01")
+
+    def fetch_rsa_key(self, prelogin_basic_auth: str) -> Dict[str, Any]:
+        return self._post_form("/c_raskey", {}, prelogin_basic_auth, role_code="06")
+
+    def login_ldap(self, username: str, password: str, prelogin_basic_auth: str) -> Dict[str, Any]:
+        resp = self._post_form(
+            "/authentication/ldap",
+            {"username": username, "password": password},
+            prelogin_basic_auth,
+            role_code="06",
+        )
+        if isinstance(resp, dict) and resp.get("access_token"):
+            self.bearer_value = str(resp["access_token"]).strip()
+        return resp
+
+    def fetch_terms(self) -> List[Dict[str, Any]]:
+        payload = self._post_form("/app/commapp/queryxnxqlist", {}, f"bearer {self.bearer_value}")
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+    def fetch_weeks(self, year_code: str, term_code: str) -> List[Dict[str, Any]]:
+        payload = self._post_json("/app/commapp/queryzclistbyxnxq", {"xn": year_code, "xq": term_code})
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+    def fetch_day_schedule(self, date_str: str) -> List[Dict[str, Any]]:
+        payload = self._post_form("/app/kbrcbyapp/querykbrcbyday", {"nyr": date_str}, f"bearer {self.bearer_value}")
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+    def fetch_schedule_overview(self, date_str: str) -> List[Dict[str, Any]]:
+        payload = self._post_form("/app/kbrcbyapp/querykbrczong", {"nyr": date_str}, f"bearer {self.bearer_value}")
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+    def fetch_scores(self, year_code: str, term_code: str, flag: str = "qm") -> List[Dict[str, Any]]:
+        payload = self._post_json(
+            "/app/cjgl/xscjList?_lang=zh_CN",
+            {"xn": year_code, "xq": term_code, "qzqmFlag": flag, "type": "json"},
+        )
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+    def fetch_gpa_summary(self, pylx: str = "1") -> Dict[str, Any]:
+        payload = self._post_json(
+            "/app/cjgl/xfj",
+            {"type": "json", "ksxnxq": "-1-1", "jsxnxq": "-1-1", "pylx": pylx},
+        )
+        return payload.get("content", payload) if isinstance(payload, dict) else {}
+
+    def fetch_classroom_occupancy(self, date_str: str, building_code: str) -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/app/kbrcbyapp/querycdzyxx",
+            {"nyr": date_str, "jxl": building_code},
+            f"bearer {self.bearer_value}",
+        )
+        return payload.get("content", []) if isinstance(payload, dict) else []
+
+
 class CampusCardClient:
     """Reference client for HITSZ Info Portal Campus Card (dxcdp.hitsz.edu.cn/portal-api)."""
 
@@ -472,6 +588,24 @@ class TeacherHoaClient:
         if not parsed.get("ok"):
             raise CampusApiError(parsed.get("error", {}).get("message", "HOA error"))
         return parsed["data"]["results"]
+
+    def preview_hoa_course(self, course_code: str, ops: Sequence[Dict[str, Any]], campus: str = "shenzhen") -> Dict[str, Any]:
+        payload = json.dumps(
+            {"target": {"campus": campus, "course_code": course_code}, "ops": list(ops)}
+        ).encode("utf-8")
+        status, _, body = _http_request(
+            "POST",
+            f"{self.hoa_base_url}/v1/course:preview",
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            body=payload,
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HOA preview failed (HTTP {status})")
+        parsed = json.loads(body)
+        if not parsed.get("ok"):
+            raise CampusApiError((parsed.get("error") or {}).get("message", "HOA preview error"))
+        return parsed["data"]
 
 
 class XuegongClient:

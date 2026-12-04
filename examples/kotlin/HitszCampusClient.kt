@@ -186,6 +186,294 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchEasProfile(baseUrl: String, cookieHeader: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/UserManager/queryxsxx",
+            form = emptyMap(),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/authentication/main"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasRequiredCreditProgress(baseUrl: String, cookieHeader: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryBxkqk",
+            form = emptyMap(),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/cjxqList"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasExams(baseUrl: String, cookieHeader: String, yearCode: String = "", termCode: String = ""): String {
+        val form = linkedMapOf<String, String>()
+        if (yearCode.isNotBlank()) form["xn"] = yearCode
+        if (termCode.isNotBlank()) form["xq"] = termCode
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/kscxtj/queryXsksByxhList",
+            form = form,
+            headers = easWebHeaders(baseUrl, cookieHeader, "/kscxtj/queryXskscxByXh"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun loginMobileEasLdap(
+        mobileBaseUrl: String,
+        username: String,
+        password: String,
+        preloginBasicAuth: String,
+        cookieHeader: String = "",
+    ): String {
+        val headers = linkedMapOf(
+            "Accept" to "*/*",
+            "_lang" to "cn",
+            "rolecode" to "06",
+            "authorization" to preloginBasicAuth.trim(),
+        )
+        if (cookieHeader.isNotBlank()) headers["Cookie"] = sanitizeCookie(cookieHeader)
+        val resp = postForm(
+            url = "${mobileBaseUrl.trimEnd('/')}/authentication/ldap",
+            form = linkedMapOf("username" to username, "password" to password),
+            headers = headers,
+        )
+        ensureAuthenticated(resp, "MobileEAS")
+        return resp.body
+    }
+
+    fun fetchMobileEasWeeks(
+        mobileBaseUrl: String,
+        bearerValue: String,
+        yearCode: String,
+        termCode: String,
+        cookieHeader: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${mobileBaseUrl.trimEnd('/')}/app/commapp/queryzclistbyxnxq",
+            jsonBody = """{"xn":"$yearCode","xq":"$termCode"}""",
+            headers = mobileEasHeaders(bearerValue, cookieHeader),
+        )
+        ensureAuthenticated(resp, "MobileEAS")
+        return resp.body
+    }
+
+    fun fetchMobileEasDaySchedule(
+        mobileBaseUrl: String,
+        bearerValue: String,
+        dateStr: String,
+        cookieHeader: String = "",
+    ): String {
+        val resp = postForm(
+            url = "${mobileBaseUrl.trimEnd('/')}/app/kbrcbyapp/querykbrcbyday",
+            form = mapOf("nyr" to dateStr),
+            headers = mobileEasHeaders(bearerValue, cookieHeader),
+        )
+        ensureAuthenticated(resp, "MobileEAS")
+        return resp.body
+    }
+
+    fun fetchMobileEasScores(
+        mobileBaseUrl: String,
+        bearerValue: String,
+        yearCode: String,
+        termCode: String,
+        flag: String = "qm",
+        cookieHeader: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${mobileBaseUrl.trimEnd('/')}/app/cjgl/xscjList?_lang=zh_CN",
+            jsonBody = """{"xn":"$yearCode","xq":"$termCode","qzqmFlag":"$flag","type":"json"}""",
+            headers = mobileEasHeaders(bearerValue, cookieHeader),
+        )
+        ensureAuthenticated(resp, "MobileEAS")
+        return resp.body
+    }
+
+    fun fetchMobileEasClassrooms(
+        mobileBaseUrl: String,
+        bearerValue: String,
+        dateStr: String,
+        buildingCode: String,
+        cookieHeader: String = "",
+    ): String {
+        val resp = postForm(
+            url = "${mobileBaseUrl.trimEnd('/')}/app/kbrcbyapp/querycdzyxx",
+            form = linkedMapOf("nyr" to dateStr, "jxl" to buildingCode),
+            headers = mobileEasHeaders(bearerValue, cookieHeader),
+        )
+        ensureAuthenticated(resp, "MobileEAS")
+        return resp.body
+    }
+
+    fun fetchCampusCardTransactions(portalBaseUrl: String, portalHeaderValue: String, page: Int = 1, pageSize: Int = 20): String {
+        val resp = get(
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/index/getBillDetailList?status=1&pageNum=$page&pageSize=$pageSize",
+            headers = portalHeaders(portalBaseUrl, portalHeaderValue),
+        )
+        ensureAuthenticated(resp, "CampusCard")
+        return resp.body
+    }
+
+    fun fetchPortalAppEntrances(portalBaseUrl: String, portalHeaderValue: String): String {
+        val resp = get(
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/index/getAppEntrances",
+            headers = portalHeaders(portalBaseUrl, portalHeaderValue),
+        )
+        ensureAuthenticated(resp, "PortalInfo")
+        return resp.body
+    }
+
+    fun fetchPortalBookBorrows(portalBaseUrl: String, portalHeaderValue: String, page: Int = 1, pageSize: Int = 10): String {
+        val resp = get(
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/index/getBookDetailList?pageNum=$page&pageSize=$pageSize",
+            headers = portalHeaders(portalBaseUrl, portalHeaderValue),
+        )
+        ensureAuthenticated(resp, "PortalInfo")
+        return resp.body
+    }
+
+    fun fetchGraderCurrentUser(graderBaseUrl: String, sessionIdValue: String): String {
+        val resp = get(
+            url = "${graderBaseUrl.trimEnd('/')}/api/auth/current_user/",
+            headers = mapOf("Accept" to "application/json", "Cookie" to sanitizeCookie("sessionid=${sessionIdValue.trim()}")),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun fetchGraderCourses(graderBaseUrl: String, sessionIdValue: String): String {
+        val resp = get(
+            url = "${graderBaseUrl.trimEnd('/')}/api/courses/?all=true",
+            headers = mapOf("Accept" to "application/json", "Cookie" to sanitizeCookie("sessionid=${sessionIdValue.trim()}")),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun fetchGraderSubmissions(graderBaseUrl: String, sessionIdValue: String): String {
+        val resp = get(
+            url = "${graderBaseUrl.trimEnd('/')}/api/submissions/",
+            headers = mapOf("Accept" to "application/json", "Cookie" to sanitizeCookie("sessionid=${sessionIdValue.trim()}")),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun fetchGeniusTaCourses(geniusTaBaseUrl: String, sessionId: String, sessionCookieValue: String): String {
+        val resp = get(
+            url = "${geniusTaBaseUrl.trimEnd('/')}/api/v1/courses",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "X-GeniusTA-Session" to sessionId.trim(),
+                "Cookie" to sanitizeCookie("gta_prod_session_${sessionId.trim()}=${sessionCookieValue.trim()}"),
+            ),
+        )
+        ensureAuthenticated(resp, "GeniusTA")
+        return resp.body
+    }
+
+    fun fetchXuegongProfile(xuegongBaseUrl: String, cookieHeader: String): String =
+        postXuegong(xuegongBaseUrl, "/center/getjbxx", cookieHeader)
+
+    fun fetchXuegongScholarships(xuegongBaseUrl: String, cookieHeader: String): String =
+        postXuegong(xuegongBaseUrl, "/xs/jxjsqls/getjxjls", cookieHeader)
+
+    fun fetchXuegongLeaveRecords(xuegongBaseUrl: String, cookieHeader: String): String =
+        postXuegong(xuegongBaseUrl, "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl", cookieHeader)
+
+    fun listServiceHallServices(serviceHallBaseUrl: String, cookieHeader: String, pageNo: Int = 1, pageSize: Int = 10): String {
+        val resp = postForm(
+            url = "${serviceHallBaseUrl.trimEnd('/')}/service/a/service/center/list",
+            form = linkedMapOf("pageNo" to pageNo.toString(), "pageSize" to pageSize.toString()),
+            headers = mapOf(
+                "Accept" to "application/json, text/javascript, */*; q=0.01",
+                "X-Requested-With" to "XMLHttpRequest",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "ServiceHall")
+        return resp.body
+    }
+
+    fun searchHoaCourses(hoaBaseUrl: String, jsonBody: String): String {
+        val resp = postJson(
+            url = "${hoaBaseUrl.trimEnd('/')}/v1/courses:search",
+            jsonBody = jsonBody,
+            headers = mapOf("Accept" to "application/json"),
+        )
+        ensureAuthenticated(resp, "HOA")
+        return resp.body
+    }
+
+    fun previewHoaCourse(hoaBaseUrl: String, jsonBody: String): String {
+        val resp = postJson(
+            url = "${hoaBaseUrl.trimEnd('/')}/v1/course:preview",
+            jsonBody = jsonBody,
+            headers = mapOf("Accept" to "application/json"),
+        )
+        ensureAuthenticated(resp, "HOA")
+        return resp.body
+    }
+
+    private fun easWebHeaders(baseUrl: String, cookieHeader: String, refererPath: String): Map<String, String> =
+        mapOf(
+            "Accept" to "application/json, text/javascript, */*; q=0.01",
+            "X-Requested-With" to "XMLHttpRequest",
+            "RoleCode" to "01",
+            "Origin" to baseUrl.trimEnd('/'),
+            "Referer" to "${baseUrl.trimEnd('/')}$refererPath",
+            "Cookie" to sanitizeCookie(cookieHeader),
+        )
+
+    private fun mobileEasHeaders(bearerValue: String, cookieHeader: String): Map<String, String> {
+        val headers = linkedMapOf(
+            "Accept" to "*/*",
+            "_lang" to "cn",
+            "rolecode" to "06",
+            "authorization" to "bearer ${bearerValue.trim()}",
+        )
+        if (cookieHeader.isNotBlank()) headers["Cookie"] = sanitizeCookie(cookieHeader)
+        return headers
+    }
+
+    private fun portalHeaders(portalBaseUrl: String, portalHeaderValue: String): Map<String, String> =
+        mapOf(
+            "Accept" to "application/json, text/plain, */*",
+            "Referer" to "${portalBaseUrl.trimEnd('/')}/portal/",
+            "token" to portalHeaderValue.trim(),
+        )
+
+    private fun postXuegong(xuegongBaseUrl: String, path: String, cookieHeader: String): String {
+        val resp = postJson(
+            url = "${xuegongBaseUrl.trimEnd('/')}$path",
+            jsonBody = "{}",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "Origin" to xuegongBaseUrl.trimEnd('/'),
+                "Referer" to "${xuegongBaseUrl.trimEnd('/')}/xs/mh",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "Xuegong")
+        return resp.body
+    }
+
+    private fun postJson(url: String, jsonBody: String, headers: Map<String, String>): RawHttpResponse {
+        val builder = HttpRequest.newBuilder()
+            .uri(URI.create(url))
+            .timeout(requestTimeout)
+            .header("Content-Type", "application/json; charset=UTF-8")
+            .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        val response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+        return RawHttpResponse(
+            statusCode = response.statusCode(),
+            location = response.headers().firstValue("Location").orElse(null),
+            body = response.body().orEmpty(),
+        )
+    }
+
     private fun get(url: String, headers: Map<String, String>): RawHttpResponse {
         val builder = HttpRequest.newBuilder()
             .uri(URI.create(url))

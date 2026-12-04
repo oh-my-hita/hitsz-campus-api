@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "data": {
+    "result": {
+      "course_code": "COMP1001",
+      "diff_summary": "Added 1 synthetic review entry",
+      "valid": true
+    },
+    "base": {
+      "branch": "main",
+      "commit": "0000000"
+    }
+  },
+  "error": null
+}

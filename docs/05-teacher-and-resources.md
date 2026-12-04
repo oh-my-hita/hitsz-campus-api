@@ -61,6 +61,14 @@ id={teacherId}
 - 解析带有 `data-class` 包含 `tab` 的 `<li>` 标签，跳过英文标签（`ptaben` / `pTabEn`）；
 - 以 `data-class` 属性值查找对应元素 ID，若内部包含 `<table>`，将其第一个表格 HTML 作为该栏目内容（如个人简介、研究方向、主讲课程等）。
 
+### 1.4 拼音/关键字检索回退页（HTML）
+
+```http
+GET https://homepage.hit.edu.cn/search-teacher-by-phoneticize?condition=%E7%8E%8B%E7%A4%BA%E4%BE%8B
+```
+
+当外部跳转或无法直接拿到 `teacherUrl` 时，可引导浏览器打开此公开检索页。
+
 ---
 
 ## 2. HOA / HITCS 课程攻略与社区共建 API
@@ -81,6 +89,7 @@ id={teacherId}
 | 搜索课程仓库 | `POST /v1/courses:search` | `{"keyword": "数据结构", "campus": ""}`（`campus` 留空检索三校区） | `data.results[].{org, repo, code, name, repo_type, teachers[], aliases[]}`；`repoName` 拼接为 `"{org}/{repo}"` |
 | 读取课程攻略与结构 | `POST /v1/course:read` | `{"target": {"campus": "shenzhen", "course_code": "COMP1001"}, "include_toml": false}` | `data.result.{readme_toml, readme_md, summary}`；`summary` 含 `meta.repo_type`、`sections`、`courses[]`、`teachers[]` |
 | 校验 README 与转 TOML | `POST /v1/courses/readme/validate` | `{"repo_name", "course_code", "course_name", "repo_type", "readme_md"}` | `{ok, toml, normalized_readme_md}` |
+| 预览课程攻略改动（Dry-Run） | `POST /v1/course:preview` | `{"target": {"campus": "shenzhen", "course_code": "COMP1001"}, "ops": [...]}` | 返回 `data.{result, base}` 预览差异，不创建实际 GitHub PR |
 | 提交课程攻略贡献（创建 PR） | `POST /v1/course:submit` | `{"target": {"campus", "course_code", "course_name"?}, "ops": [...], "idempotency_key": "<uuid>"}` | 建议超时 60s（后端需调用 GitHub API）；返回 `data.pr.url` |
 | 查询贡献 PR 状态 | `GET /v1/pr:lookup` | Query `org`, `repo`, `number` | `data` 返回 PR 当前状态（如 `state`, `merged`, `url`） |
 

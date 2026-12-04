@@ -15,6 +15,7 @@ from hitsz_campus_api import (
     GeniusTaClient,
     GeniusTaSessionRef,
     GraderClient,
+    HitszEasMobileClient,
     HitszEasWebClient,
     LibrarySmartWallSigner,
     ServiceHallClient,
@@ -149,6 +150,42 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/service/a/service/center/list":
             self._send_json(200, self.fixtures["ihitsz"]["catalog"])
             return
+        if path == "/component/queryApplicationSetting/rsa":
+            self._send_json(200, self.fixtures["eas_mobile"]["rsaSetting"])
+            return
+        if path == "/c_raskey":
+            self._send_json(200, self.fixtures["eas_mobile"]["rsaKey"])
+            return
+        if path == "/authentication/ldap":
+            self._send_json(200, self.fixtures["eas_mobile"]["login"])
+            return
+        if path == "/app/commapp/queryxnxqlist":
+            if self.headers.get("authorization") != "bearer example-access-placeholder":
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            self._send_json(200, self.fixtures["eas_terms"])
+            return
+        if path == "/app/commapp/queryzclistbyxnxq":
+            self._send_json(200, self.fixtures["eas_mobile"]["weeks"])
+            return
+        if path == "/app/kbrcbyapp/querykbrcbyday":
+            self._send_json(200, self.fixtures["eas_mobile"]["daySchedule"])
+            return
+        if path == "/app/kbrcbyapp/querykbrczong":
+            self._send_json(200, self.fixtures["eas_mobile"]["scheduleOverview"])
+            return
+        if path == "/app/cjgl/xscjList":
+            self._send_json(200, self.fixtures["eas_scores"]["scores"])
+            return
+        if path == "/app/cjgl/xfj":
+            self._send_json(200, self.fixtures["eas_scores"]["summary"])
+            return
+        if path == "/app/kbrcbyapp/querycdzyxx":
+            self._send_json(200, self.fixtures["eas_classrooms"]["occupancy"])
+            return
+        if path == "/v1/course:preview":
+            self._send_json(200, self.fixtures["hoa_preview"])
+            return
         if path == "/v1/courses:search":
             self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
             return
@@ -165,6 +202,10 @@ class HitszCampusApiTest(unittest.TestCase):
             "eas_timetable": load_fixture("eas-timetable-web.json"),
             "eas_gpa_web": load_fixture("eas-gpa-web.json"),
             "eas_exams_web": load_fixture("eas-exams-web.json"),
+            "eas_mobile": load_fixture("eas-mobile-snapshot.json"),
+            "eas_scores": load_fixture("eas-scores.json"),
+            "eas_classrooms": load_fixture("eas-classrooms.json"),
+            "hoa_preview": load_fixture("hoa-preview.json"),
             "card_summary": load_fixture("campus-card-summary.json"),
             "card_tx": load_fixture("campus-card-transactions.json"),
             "portal_info": load_fixture("portal-info-and-apps.json"),
@@ -288,6 +329,24 @@ class HitszCampusApiTest(unittest.TestCase):
         hall = ServiceHallClient(self.base_url, "JSESSIONID=example-hall-placeholder")
         self.assertEqual(hall.list_services()["count"], 2)
         self.assertEqual(hall.fetch_pending_tasks()["count"], 1)
+
+    def test_mobile_eas_client_and_hoa_preview(self) -> None:
+        mobile = HitszEasMobileClient(self.base_url, cookie_header="route=example-route-placeholder")
+        self.assertEqual(mobile.query_rsa_setting("Basic example-basic-placeholder")["code"], 0)
+        self.assertEqual(mobile.fetch_rsa_key("Basic example-basic-placeholder")["CLIENT_RSA_MODULUS"], "10001")
+        login = mobile.login_ldap("2026000001", "example-pass-placeholder", "Basic example-basic-placeholder")
+        self.assertEqual(login["data"]["yhxm"], "示例同学")
+        self.assertEqual(len(mobile.fetch_terms()), 2)
+        self.assertEqual(len(mobile.fetch_weeks("2025-2026", "2")), 3)
+        self.assertEqual(len(mobile.fetch_day_schedule("2026-03-09")), 2)
+        self.assertEqual(mobile.fetch_schedule_overview("2026-03-09")[0]["RQ"], "2026-03-09")
+        self.assertEqual(len(mobile.fetch_scores("2025-2026", "1")), 2)
+        self.assertIn("xfj", mobile.fetch_gpa_summary())
+        self.assertEqual(len(mobile.fetch_classroom_occupancy("2026-03-02", "T2")), 2)
+
+        hoa = TeacherHoaClient(self.base_url, self.base_url)
+        preview = hoa.preview_hoa_course("COMP1001", [{"op": "append", "section": "advice", "text": "示例"}])
+        self.assertTrue(preview["result"]["valid"])
 
 
 if __name__ == "__main__":

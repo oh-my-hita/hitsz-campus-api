@@ -1,0 +1,89 @@
+{
+  "rsaSetting": {
+    "code": 0,
+    "msg": null,
+    "msg_en": null,
+    "content": "0"
+  },
+  "rsaKey": {
+    "CLIENT_RSA_MODULUS": "10001",
+    "CLIENT_RSA_EXPONENT": "example-base64-public-key-placeholder"
+  },
+  "login": {
+    "access_token": "example-access-placeholder",
+    "refresh_token": "example-refresh-placeholder",
+    "token_type": "bearer",
+    "scope": "all",
+    "expires_in": 3600,
+    "data": {
+      "pylx": "1",
+      "lxdh": "13800000000",
+      "yhlx": "1",
+      "yhxm": "示例同学",
+      "sfjxyz": false,
+      "bmmc": "计算机科学与技术学院"
+    },
+    "info": {
+      "yhdm": "2026000001",
+      "xm": "示例同学",
+      "roles": ["01"]
+    }
+  },
+  "weeks": {
+    "code": 200,
+    "msg": "操作成功",
+    "msg_en": "success",
+    "content": [
+      { "ZCMC": "第1周", "ZC": 1 },
+      { "ZCMC": "第2周", "ZC": 2 },
+      { "ZCMC": "第3周", "ZC": 3 }
+    ]
+  },
+  "daySchedule": {
+    "code": 200,
+    "msg": "操作成功",
+    "msg_en": "success",
+    "content": [
+      { "KSJC": 1, "JSJC": 2, "XJ": "1 2 ", "JTSJ": "08:30-10:15", "DJ": 1 },
+      {
+        "KSJC": 5,
+        "JSJC": 6,
+        "XJ": "5 6 ",
+        "JTSJ": "14:00-15:45",
+        "DJ": 3,
+        "kbrc": [
+          {
+            "KSJC": 5,
+            "JSJC": 6,
+            "DJ": 3,
+            "CDMC": "T2301",
+            "XB": 1,
+            "KCMC": "操作系统",
+            "KCMC_EN": "Operating Systems"
+          }
+        ]
+      }
+    ]
+  },
+  "scheduleOverview": {
+    "code": 200,
+    "msg": "操作成功",
+    "msg_en": "success",
+    "content": [
+      {
+        "XN": "2025-2026",
+        "XQ": "2",
+        "XQJ": "1",
+        "RQ": "2026-03-09",
+        "kbrc": [
+          {
+            "XB": 1,
+            "KCMC": "操作系统",
+            "KCMC_EN": "Operating Systems",
+            "RQ": "2026-03-09"
+          }
+        ]
+      }
+    ]
+  }
+}

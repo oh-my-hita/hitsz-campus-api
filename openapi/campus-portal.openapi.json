@@ -28,11 +28,26 @@
     }
   ],
   "tags": [
-    { "name": "CampusCard", "description": "dxcdp.hitsz.edu.cn/portal-api balance, spending, and transaction history" },
-    { "name": "PortalInfo", "description": "dxcdp.hitsz.edu.cn/portal-api user profile, app directory, library borrows, applications, and JSON campus notices" },
-    { "name": "LibrarySmartWall", "description": "utszlib.edu.cn/smart-wall_api real-time occupancy" },
-    { "name": "LibrarySilentPod", "description": "utszlib.edu.cn/space-reservation-fg study pod booking" },
-    { "name": "LabLims", "description": "lab.hitsz.edu.cn/hitszlims lab course schedule" }
+    {
+      "name": "CampusCard",
+      "description": "dxcdp.hitsz.edu.cn/portal-api balance, spending, and transaction history"
+    },
+    {
+      "name": "PortalInfo",
+      "description": "dxcdp.hitsz.edu.cn/portal-api user profile, app directory, library borrows, applications, and JSON campus notices"
+    },
+    {
+      "name": "LibrarySmartWall",
+      "description": "utszlib.edu.cn/smart-wall_api real-time occupancy"
+    },
+    {
+      "name": "LibrarySilentPod",
+      "description": "utszlib.edu.cn/space-reservation-fg study pod booking"
+    },
+    {
+      "name": "LabLims",
+      "description": "lab.hitsz.edu.cn/hitszlims lab course schedule"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -58,60 +73,140 @@
     "schemas": {
       "PortalSsoLoginResponse": {
         "type": "object",
-        "required": ["code", "data"],
+        "required": [
+          "code",
+          "data"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
-          "msg": { "type": "string", "example": "success" },
-          "data": { "type": "string", "example": "example-portal-session-placeholder" }
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
+          "data": {
+            "type": "string",
+            "example": "example-portal-session-placeholder"
+          }
         }
       },
       "CampusCardSummaryResponse": {
         "type": "object",
-        "required": ["code", "data"],
+        "required": [
+          "code",
+          "data"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
-          "msg": { "type": "string", "example": "success" },
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
           "data": {
             "type": "object",
-            "required": ["cardbalance"],
+            "required": [
+              "cardbalance"
+            ],
             "properties": {
-              "cardbalance": { "type": ["string", "integer"], "description": "Balance in fen (cents)", "example": "12580" },
-              "flagname": { "type": "string", "example": "正常" },
-              "procdatetime": { "type": "string", "example": "2026-03-15 12:30:00" }
+              "cardbalance": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "Balance in fen (cents)",
+                "example": "12580"
+              },
+              "flagname": {
+                "type": "string",
+                "example": "正常"
+              },
+              "procdatetime": {
+                "type": "string",
+                "example": "2026-03-15 12:30:00"
+              }
             }
           }
         }
       },
       "CampusCardSpendingResponse": {
         "type": "object",
-        "required": ["code", "data"],
+        "required": [
+          "code",
+          "data"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
           "data": {
             "type": "object",
             "properties": {
-              "yesterdayAmount": { "type": "string", "example": "24.50" },
-              "weekAmount": { "type": "string", "example": "138.00" },
-              "monthAmount": { "type": "string", "example": "412.60" }
+              "yesterdayAmount": {
+                "type": "string",
+                "example": "24.50"
+              },
+              "weekAmount": {
+                "type": "string",
+                "example": "138.00"
+              },
+              "monthAmount": {
+                "type": "string",
+                "example": "412.60"
+              }
             }
           }
         }
       },
       "CampusCardTransactionsResponse": {
         "type": "object",
-        "required": ["code", "rows"],
+        "required": [
+          "code",
+          "rows"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
-          "total": { "type": ["integer", "string"], "example": 2 },
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "total": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 2
+          },
           "rows": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "tranamt": { "type": ["integer", "number", "string"], "description": "Amount in fen (negative = debit)", "example": -1450 },
-                "effectdate": { "type": "string", "example": "2026-03-15 12:18:05" },
-                "mercname": { "type": "string", "example": "荔园二食堂二楼窗口" },
-                "tranname": { "type": "string", "example": "餐费支出" }
+                "tranamt": {
+                  "type": [
+                    "integer",
+                    "number",
+                    "string"
+                  ],
+                  "description": "Amount in fen (negative = debit)",
+                  "example": -1450
+                },
+                "effectdate": {
+                  "type": "string",
+                  "example": "2026-03-15 12:18:05"
+                },
+                "mercname": {
+                  "type": "string",
+                  "example": "荔园二食堂二楼窗口"
+                },
+                "tranname": {
+                  "type": "string",
+                  "example": "餐费支出"
+                }
               }
             }
           }
@@ -119,115 +214,375 @@
       },
       "SmartWallPeoplesResponse": {
         "type": "object",
-        "required": ["success", "model"],
+        "required": [
+          "success",
+          "model"
+        ],
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "errorCode": { "type": ["string", "null"] },
-          "errorMsg": { "type": ["string", "null"] },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errorMsg": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "model": {
             "type": "object",
-            "required": ["curInNum", "todayInNum"],
+            "required": [
+              "curInNum",
+              "todayInNum"
+            ],
             "properties": {
-              "curInNum": { "type": ["integer", "string"], "example": "642" },
-              "todayInNum": { "type": ["integer", "string"], "example": "2180" }
+              "curInNum": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "example": "642"
+              },
+              "todayInNum": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "example": "2180"
+              }
             }
           }
         }
       },
       "SmartWallRoomNumsResponse": {
         "type": "object",
-        "required": ["success", "model"],
+        "required": [
+          "success",
+          "model"
+        ],
         "properties": {
-          "success": { "type": "boolean", "example": true },
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
           "model": {
             "type": "object",
-            "required": ["haveUse", "useAble"],
+            "required": [
+              "haveUse",
+              "useAble"
+            ],
             "properties": {
-              "haveUse": { "type": ["integer", "string"], "example": 14 },
-              "useAble": { "type": ["integer", "string"], "example": 26 }
+              "haveUse": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "example": 14
+              },
+              "useAble": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "example": 26
+              }
             }
           }
         }
       },
       "SilentPodSpace": {
         "type": "object",
-        "required": ["id", "name", "spaceTypeId"],
+        "required": [
+          "id",
+          "name",
+          "spaceTypeId"
+        ],
         "properties": {
-          "id": { "type": ["integer", "string"], "example": 401 },
-          "name": { "type": "string", "example": "S01" },
-          "areaFullName": { "type": "string", "example": "三楼南区静音仓" },
-          "spaceTypeId": { "type": ["integer", "string"], "description": "40=4-person locked, 42=4-person, 41=single", "example": 41 },
-          "spaceTypeName": { "type": "string", "example": "单人静音仓" },
-          "capacity": { "type": ["integer", "string"], "example": 1 },
-          "teamCapacity": { "type": ["integer", "string"], "example": 1 },
-          "reservationType": { "type": "string", "enum": ["PERSONAL", "TEAM"] },
-          "isAccessControl": { "type": ["boolean", "string", "integer"], "example": false },
-          "allowUseDurationList": { "type": "array", "items": { "type": "string", "example": "09:00-22:00" } },
-          "disabledDurationList": { "type": "array", "items": { "type": "string", "example": "10:00-12:00" } },
-          "gtDurationMinutes": { "type": ["integer", "string", "null"], "example": 30 },
-          "ltDurationMinutes": { "type": ["integer", "string", "null"], "example": 240 }
+          "id": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 401
+          },
+          "name": {
+            "type": "string",
+            "example": "S01"
+          },
+          "areaFullName": {
+            "type": "string",
+            "example": "三楼南区静音仓"
+          },
+          "spaceTypeId": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "40=4-person locked, 42=4-person, 41=single",
+            "example": 41
+          },
+          "spaceTypeName": {
+            "type": "string",
+            "example": "单人静音仓"
+          },
+          "capacity": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "teamCapacity": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "reservationType": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "TEAM"
+            ]
+          },
+          "isAccessControl": {
+            "type": [
+              "boolean",
+              "string",
+              "integer"
+            ],
+            "example": false
+          },
+          "allowUseDurationList": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "09:00-22:00"
+            }
+          },
+          "disabledDurationList": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "10:00-12:00"
+            }
+          },
+          "gtDurationMinutes": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "example": 30
+          },
+          "ltDurationMinutes": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "example": 240
+          }
         }
       },
       "SilentPodReservation": {
         "type": "object",
-        "required": ["id", "status"],
+        "required": [
+          "id",
+          "status"
+        ],
         "properties": {
-          "id": { "type": ["integer", "string"], "example": 9001 },
-          "spaceName": { "type": "string", "example": "S01" },
-          "areaName": { "type": "string", "example": "三楼南区静音仓" },
-          "spaceTypeName": { "type": "string", "example": "单人静音仓" },
-          "reservationDate": { "type": "string", "format": "date", "example": "2026-03-16" },
-          "startTime": { "type": "string", "example": "14:00:00" },
-          "endTime": { "type": "string", "example": "16:00:00" },
-          "reservationTypeStr": { "type": "string", "example": "个人预约" },
-          "status": { "type": "string", "enum": ["PENDING", "UNDERWAY", "ENDED", "CANCELED", "OFF"] },
-          "statusStr": { "type": "string", "example": "未开始" },
-          "isMain": { "type": "boolean", "example": true },
-          "isNeedSign": { "type": "boolean", "example": true },
-          "isAllowCancel": { "type": "boolean", "example": true }
+          "id": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 9001
+          },
+          "spaceName": {
+            "type": "string",
+            "example": "S01"
+          },
+          "areaName": {
+            "type": "string",
+            "example": "三楼南区静音仓"
+          },
+          "spaceTypeName": {
+            "type": "string",
+            "example": "单人静音仓"
+          },
+          "reservationDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-16"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "14:00:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "16:00:00"
+          },
+          "reservationTypeStr": {
+            "type": "string",
+            "example": "个人预约"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "UNDERWAY",
+              "ENDED",
+              "CANCELED",
+              "OFF"
+            ]
+          },
+          "statusStr": {
+            "type": "string",
+            "example": "未开始"
+          },
+          "isMain": {
+            "type": "boolean",
+            "example": true
+          },
+          "isNeedSign": {
+            "type": "boolean",
+            "example": true
+          },
+          "isAllowCancel": {
+            "type": "boolean",
+            "example": true
+          }
         }
       },
       "SilentPodCreateRequest": {
         "type": "object",
-        "required": ["reservationDate", "startTime", "endTime", "spaceId", "subUserContactsIds", "notes"],
+        "required": [
+          "reservationDate",
+          "startTime",
+          "endTime",
+          "spaceId",
+          "subUserContactsIds",
+          "notes"
+        ],
         "properties": {
-          "reservationDate": { "type": "string", "format": "date", "example": "2026-03-16" },
-          "startTime": { "type": "string", "example": "14:00" },
-          "endTime": { "type": "string", "example": "16:00" },
-          "spaceId": { "type": "integer", "example": 401 },
-          "subUserContactsIds": { "type": "array", "items": { "type": "integer" }, "example": [] },
-          "notes": { "type": "string", "example": "自习讨论" }
+          "reservationDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-16"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "14:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "16:00"
+          },
+          "spaceId": {
+            "type": "integer",
+            "example": 401
+          },
+          "subUserContactsIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": []
+          },
+          "notes": {
+            "type": "string",
+            "example": "自习讨论"
+          }
         }
       },
       "PortalAppEntrance": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "example": "app-eas-01" },
-          "name": { "type": "string", "example": "本研教学管理与服务" },
-          "type": { "type": "string", "example": "xxpt" },
-          "url": { "type": "string", "example": "http://jw.hitsz.edu.cn/cas" },
-          "deptName": { "type": "string", "example": "教务部" },
-          "visitsCount": { "type": "integer", "example": 12500 }
+          "id": {
+            "type": "string",
+            "example": "app-eas-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "本研教学管理与服务"
+          },
+          "type": {
+            "type": "string",
+            "example": "xxpt"
+          },
+          "url": {
+            "type": "string",
+            "example": "http://jw.hitsz.edu.cn/cas"
+          },
+          "deptName": {
+            "type": "string",
+            "example": "教务部"
+          },
+          "visitsCount": {
+            "type": "integer",
+            "example": 12500
+          }
         }
       },
       "PortalBookBorrowResponse": {
         "type": "object",
-        "required": ["code", "rows"],
+        "required": [
+          "code",
+          "rows"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
-          "msg": { "type": "string", "example": "success" },
-          "pageNum": { "type": "integer", "example": 1 },
-          "total": { "type": "integer", "example": 1 },
-          "rows": { "type": "array", "items": { "type": "object" } }
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
+          "pageNum": {
+            "type": "integer",
+            "example": 1
+          },
+          "total": {
+            "type": "integer",
+            "example": 1
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         }
       },
       "PortalInfoFeedResponse": {
         "type": "object",
-        "required": ["code", "data"],
+        "required": [
+          "code",
+          "data"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 0 },
-          "msg": { "type": "string", "example": "success" },
-          "data": { "type": "array", "items": {} }
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
+          "data": {
+            "type": "array",
+            "items": {}
+          }
         }
       }
     }
@@ -235,102 +590,209 @@
   "paths": {
     "/portal-api/ssologin": {
       "get": {
-        "tags": ["CampusCard"],
+        "tags": [
+          "CampusCard"
+        ],
         "summary": "Exchange CAS landing ticket t for portal header credential",
         "parameters": [
-          { "name": "t", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "t",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Portal credential envelope",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PortalSsoLoginResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSsoLoginResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getBillSummaryBySno": {
       "get": {
-        "tags": ["CampusCard"],
+        "tags": [
+          "CampusCard"
+        ],
         "summary": "Fetch campus card balance (in fen) and status",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Card balance summary",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CampusCardSummaryResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/CampusCardSummaryResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getCountYkt": {
       "get": {
-        "tags": ["CampusCard"],
+        "tags": [
+          "CampusCard"
+        ],
         "summary": "Fetch yesterday/week/month spending summary",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Spending statistics",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CampusCardSpendingResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/CampusCardSpendingResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getBillDetailList": {
       "get": {
-        "tags": ["CampusCard"],
+        "tags": [
+          "CampusCard"
+        ],
         "summary": "Fetch paginated campus card transactions",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "status", "in": "query", "required": true, "schema": { "type": "string", "default": "1" } },
-          { "name": "pageNum", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1, "default": 1 } },
-          { "name": "pageSize", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1, "default": 20 } },
-          { "name": "beginTime", "in": "query", "schema": { "type": "string", "example": "2026/03/01 00:00:00" } },
-          { "name": "endTime", "in": "query", "schema": { "type": "string", "example": "2026/03/31 23:59:59" } }
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "1"
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          },
+          {
+            "name": "beginTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026/03/01 00:00:00"
+            }
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026/03/31 23:59:59"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Paginated transactions",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CampusCardTransactionsResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/CampusCardTransactionsResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/system/getUserInfo": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch authenticated portal user profile and department office hierarchy",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "responses": { "200": { "description": "Portal user profile envelope ({code, msg, data})" } }
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Portal user profile envelope ({code, msg, data})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/system/getUserPic": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch portal user avatar URL or image data",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "responses": { "200": { "description": "Avatar payload ({code, msg, data})" } }
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avatar payload ({code, msg, data})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getAppEntrances": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "List official HITSZ campus subsystem app entrances (xxpt and xxxt)",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Campus subsystem directory",
@@ -339,240 +801,668 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 0 },
-                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/PortalAppEntrance" } }
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalAppEntrance"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getHotAppEntrances": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "List top campus subsystem entrances ranked by visitsCount",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "responses": { "200": { "description": "Hot campus app list" } }
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hot campus app list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalAppEntrance"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/index/getBookDetailList": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch paginated library book borrowing records via portal",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Paginated library borrow records",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PortalBookBorrowResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/PortalBookBorrowResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/service/new/s": {
       "get": {
-        "tags": ["PortalInfo"],
-        "summary": "List newest online campus services and guides",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        "tags": [
+          "PortalInfo"
         ],
-        "responses": { "200": { "description": "Newest services list" } }
+        "summary": "List newest online campus services and guides",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest services list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/service/ranking/day": {
       "get": {
-        "tags": ["PortalInfo"],
-        "summary": "List daily top-ranked campus services",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        "tags": [
+          "PortalInfo"
         ],
-        "responses": { "200": { "description": "Daily service ranking list" } }
+        "summary": "List daily top-ranked campus services",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily service ranking list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/personal/myApply": {
       "get": {
-        "tags": ["PortalInfo"],
-        "summary": "List current user portal service applications (status=0 in progress, status=1 completed)",
-        "security": [{ "PortalHeaderAuth": [] }],
-        "parameters": [
-          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["0", "1"], "default": "0" } },
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        "tags": [
+          "PortalInfo"
         ],
-        "responses": { "200": { "description": "Paginated user application list" } }
+        "summary": "List current user portal service applications (status=0 in progress, status=1 completed)",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ],
+              "default": "0"
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user application list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/workNotice": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch campus work notices (工作通知) as JSON rows",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Work notices JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/news": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch campus headline news (校区要闻) as JSON",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Campus news JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/synthesizeNews": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch comprehensive campus news (综合新闻) as JSON",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Comprehensive news JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/meetingActivities": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch campus lectures and meeting activities (会议活动) as JSON",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Meeting activities JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/announcementPublicity": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch public announcements and notices (公告公示) as JSON",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Announcements JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/portal-api/info/information": {
       "get": {
-        "tags": ["PortalInfo"],
+        "tags": [
+          "PortalInfo"
+        ],
         "summary": "Fetch general campus information feed (综合信息) as JSON",
-        "security": [{ "PortalHeaderAuth": [] }],
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "General info JSON feed",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PortalInfoFeedResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/smart-wall_api/smart-walls/peoples": {
       "get": {
-        "tags": ["LibrarySmartWall"],
+        "tags": [
+          "LibrarySmartWall"
+        ],
         "summary": "Fetch current in-library headcount and today visitors",
         "parameters": [
-          { "name": "lang", "in": "query", "required": true, "schema": { "type": "string", "const": "zh_CN" } },
-          { "name": "nonce", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "zh_CN"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Headcount model",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/SmartWallPeoplesResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/SmartWallPeoplesResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/smart-wall_api/smart-walls/room-nums": {
       "get": {
-        "tags": ["LibrarySmartWall"],
+        "tags": [
+          "LibrarySmartWall"
+        ],
         "summary": "Fetch occupied vs available silent pods count",
         "parameters": [
-          { "name": "lang", "in": "query", "required": true, "schema": { "type": "string", "const": "zh_CN" } },
-          { "name": "nonce", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "zh_CN"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Room occupancy counts",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/SmartWallRoomNumsResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/SmartWallRoomNumsResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/spaces": {
       "get": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "List silent pods and availability timelines for a date",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "selectedDate", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } },
-          { "name": "ruleIsNull", "in": "query", "schema": { "type": "string", "default": "false" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 1000 } },
-          { "name": "lang", "in": "query", "required": true, "schema": { "type": "string", "const": "zh_CN" } },
-          { "name": "nonce", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "trackingId", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "selectedDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ruleIsNull",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "false"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "zh_CN"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -582,31 +1472,85 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "total": { "type": "integer" },
+                    "total": {
+                      "type": "integer"
+                    },
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/SilentPodSpace" }
+                      "items": {
+                        "$ref": "#/components/schemas/SilentPodSpace"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservations": {
       "get": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "List current user silent pod reservations",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
-          { "name": "lang", "in": "query", "required": true, "schema": { "type": "string", "const": "zh_CN" } },
-          { "name": "nonce", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "trackingId", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "zh_CN"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -618,24 +1562,35 @@
                   "properties": {
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/SilentPodReservation" }
+                      "items": {
+                        "$ref": "#/components/schemas/SilentPodReservation"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       },
       "post": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "Create a silent pod reservation (top-level JSON fields are included in signature)",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/SilentPodCreateRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/SilentPodCreateRequest"
+              }
             }
           }
         },
@@ -647,23 +1602,45 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "model": { "type": ["integer", "object"] }
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "model": {
+                      "type": [
+                        "integer",
+                        "object"
+                      ]
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservations/{reservationId}/cancel": {
       "post": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "Cancel an active silent pod reservation",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "reservationId", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "reservationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -671,74 +1648,149 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["reason"],
+                "required": [
+                  "reason"
+                ],
                 "properties": {
-                  "reason": { "type": "string", "maxLength": 200, "example": "个人行程调整" }
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "个人行程调整"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Reservation canceled" }
-        }
+          "200": {
+            "description": "Reservation canceled"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservation-contacts": {
       "get": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "List saved team reservation companions",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "responses": {
-          "200": { "description": "Companion contact list" }
-        }
+          "200": {
+            "description": "Companion contact list"
+          }
+        },
+        "x-verification-status": "live-verified"
       },
       "post": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "Add a saved companion contact",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["contactUserName", "contactUserNo"],
+                "required": [
+                  "contactUserName",
+                  "contactUserNo"
+                ],
                 "properties": {
-                  "contactUserName": { "type": "string", "example": "张示例" },
-                  "contactUserNo": { "type": "string", "example": "2026000002" },
-                  "mobile": { "type": "string", "example": "13800000000" }
+                  "contactUserName": {
+                    "type": "string",
+                    "example": "张示例"
+                  },
+                  "contactUserNo": {
+                    "type": "string",
+                    "example": "2026000002"
+                  },
+                  "mobile": {
+                    "type": "string",
+                    "example": "13800000000"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Created companion model" }
-        }
+          "200": {
+            "description": "Created companion model"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservation-contacts/{contactId}/remove": {
       "post": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "Remove a saved companion contact",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "contactId", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Contact removed" }
-        }
+          "200": {
+            "description": "Contact removed"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/space-reservation-fg/x-bdc-service-api/commons/readers/{cardNo}": {
       "get": {
-        "tags": ["LibrarySilentPod"],
+        "tags": [
+          "LibrarySilentPod"
+        ],
         "summary": "Verify library reader card number before adding companion",
-        "security": [{ "SilentPodCookie": [] }],
+        "security": [
+          {
+            "SilentPodCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "cardNo", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "cardNo", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "cardNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cardNo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -748,12 +1800,20 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
+                    "success": {
+                      "type": "boolean"
+                    },
                     "model": {
                       "type": "object",
                       "properties": {
-                        "name": { "type": "string", "example": "张示例" },
-                        "cardNo": { "type": "string", "example": "2026000002" }
+                        "name": {
+                          "type": "string",
+                          "example": "张示例"
+                        },
+                        "cardNo": {
+                          "type": "string",
+                          "example": "2026000002"
+                        }
                       }
                     }
                   }
@@ -761,35 +1821,70 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/hitszlims/schedule/myScheduleInfo": {
       "get": {
-        "tags": ["LabLims"],
+        "tags": [
+          "LabLims"
+        ],
         "summary": "Fetch LIMS schedule HTML page to extract selected termId and current week",
-        "security": [{ "LabLimsCookie": [] }],
+        "security": [
+          {
+            "LabLimsCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "HTML page containing select#termId and select#week",
             "content": {
               "text/html": {
-                "schema": { "type": "string" }
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
-          "302": { "description": "Session expired, redirected to /hitszlims/login" }
-        }
+          "302": {
+            "description": "Session expired, redirected to /hitszlims/login"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/hitszlims/schedule/myScheduleInfoAjax": {
       "get": {
-        "tags": ["LabLims"],
+        "tags": [
+          "LabLims"
+        ],
         "summary": "Fetch raw 2D JSON array of LIMS lab sessions for the entire term",
-        "security": [{ "LabLimsCookie": [] }],
+        "security": [
+          {
+            "LabLimsCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "termId", "in": "query", "required": true, "schema": { "type": "string", "example": "42" } },
-          { "name": "week", "in": "query", "required": true, "description": "Must be present and empty string for full-term query.", "schema": { "type": "string", "default": "" } }
+          {
+            "name": "termId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "42"
+            }
+          },
+          {
+            "name": "week",
+            "in": "query",
+            "required": true,
+            "description": "Must be present and empty string for full-term query.",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -800,13 +1895,20 @@
                   "type": "array",
                   "items": {
                     "type": "array",
-                    "items": { "type": ["string", "integer", "null"] }
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "null"
+                      ]
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     }
   }

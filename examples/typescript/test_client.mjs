@@ -8,6 +8,7 @@ import {
   CampusCardClient,
   GeniusTaClient,
   GraderClient,
+  HitszEasMobileClient,
   HitszEasWebClient,
   LibrarySmartWallSigner,
   ServiceHallClient,
@@ -30,6 +31,10 @@ const fixtures = {
   easTimetable: loadFixture("eas-timetable-web.json"),
   easGpaWeb: loadFixture("eas-gpa-web.json"),
   easExamsWeb: loadFixture("eas-exams-web.json"),
+  easMobile: loadFixture("eas-mobile-snapshot.json"),
+  easScores: loadFixture("eas-scores.json"),
+  easClassrooms: loadFixture("eas-classrooms.json"),
+  hoaPreview: loadFixture("hoa-preview.json"),
   cardSummary: loadFixture("campus-card-summary.json"),
   cardTx: loadFixture("campus-card-transactions.json"),
   portalInfo: loadFixture("portal-info-and-apps.json"),
@@ -71,6 +76,22 @@ const server = http.createServer((req, res) => {
       if (p === "/xs/jxjsqls/getjxjls") return sendJson(res, 200, fixtures.xuegong.scholarships);
       if (p === "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl") return sendJson(res, 200, fixtures.xuegong.leaveRecords);
       if (p === "/service/a/service/center/list") return sendJson(res, 200, fixtures.ihitsz.catalog);
+      if (p === "/component/queryApplicationSetting/rsa") return sendJson(res, 200, fixtures.easMobile.rsaSetting);
+      if (p === "/c_raskey") return sendJson(res, 200, fixtures.easMobile.rsaKey);
+      if (p === "/authentication/ldap") return sendJson(res, 200, fixtures.easMobile.login);
+      if (p === "/app/commapp/queryxnxqlist") {
+        if (req.headers.authorization !== "bearer example-access-placeholder") {
+          return sendJson(res, 401, { error: "unauthorized" });
+        }
+        return sendJson(res, 200, fixtures.easTerms);
+      }
+      if (p === "/app/commapp/queryzclistbyxnxq") return sendJson(res, 200, fixtures.easMobile.weeks);
+      if (p === "/app/kbrcbyapp/querykbrcbyday") return sendJson(res, 200, fixtures.easMobile.daySchedule);
+      if (p === "/app/kbrcbyapp/querykbrczong") return sendJson(res, 200, fixtures.easMobile.scheduleOverview);
+      if (p === "/app/cjgl/xscjList") return sendJson(res, 200, fixtures.easScores.scores);
+      if (p === "/app/cjgl/xfj") return sendJson(res, 200, fixtures.easScores.summary);
+      if (p === "/app/kbrcbyapp/querycdzyxx") return sendJson(res, 200, fixtures.easClassrooms.occupancy);
+      if (p === "/v1/course:preview") return sendJson(res, 200, fixtures.hoaPreview);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
       return sendJson(res, 404, { error: "not found" });
     });
@@ -201,7 +222,24 @@ try {
   assert.equal((await hall.listServices()).count, 2);
   assert.equal((await hall.fetchPendingTasks()).count, 1);
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 6 domains verified)");
+  // 6. Mobile EAS & HOA Preview
+  const mobile = new HitszEasMobileClient(baseUrl, "", "route=example-route-placeholder");
+  assert.equal((await mobile.queryRsaSetting("Basic example-basic-placeholder")).code, 0);
+  assert.equal((await mobile.fetchRsaKey("Basic example-basic-placeholder")).CLIENT_RSA_MODULUS, "10001");
+  const login = await mobile.loginLdap("2026000001", "example-pass-placeholder", "Basic example-basic-placeholder");
+  assert.equal(login.data.yhxm, "示例同学");
+  assert.equal((await mobile.fetchTerms()).length, 2);
+  assert.equal((await mobile.fetchWeeks("2025-2026", "2")).length, 3);
+  assert.equal((await mobile.fetchDaySchedule("2026-03-09")).length, 2);
+  assert.equal((await mobile.fetchScheduleOverview("2026-03-09"))[0].RQ, "2026-03-09");
+  assert.equal((await mobile.fetchScores("2025-2026", "1")).length, 2);
+  assert.ok((await mobile.fetchGpaSummary()).xfj);
+  assert.equal((await mobile.fetchClassroomOccupancy("2026-03-02", "T2")).length, 2);
+
+  const preview = await teacherHoa.previewHoaCourse("COMP1001", [{ op: "append", section: "advice", text: "示例" }]);
+  assert.equal(preview.result.valid, true);
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 6 domains + mobile EAS verified)");
 } finally {
   server.close();
 }

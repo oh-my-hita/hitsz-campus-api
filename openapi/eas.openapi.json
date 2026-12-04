@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Academic System (EAS) API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "Unofficial community OpenAPI 3.1 specification for HITSZ EAS mobile (mjw) and web (jw) endpoints.",
     "description": "Compiled from OH-MY-HITA Android/Desktop clients and live read-only exploration of jw.hitsz.edu.cn. Supports both mobile SpringBoot endpoints (mjw.hitsz.edu.cn/incoSpringBoot) and web session endpoints (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn).",
     "license": {
@@ -25,9 +25,18 @@
     }
   ],
   "tags": [
-    { "name": "MobileAuth", "description": "Mobile EAS pre-login and LDAP authentication" },
-    { "name": "MobileAcademic", "description": "Terms, timetable, scores, exams, classrooms, and course selection" },
-    { "name": "WebAcademic", "description": "Web EAS profile, full-term timetable, training plans, credits, and attachments" }
+    {
+      "name": "MobileAuth",
+      "description": "Mobile EAS pre-login and LDAP authentication"
+    },
+    {
+      "name": "MobileAcademic",
+      "description": "Terms, timetable, scores, exams, classrooms, and course selection"
+    },
+    {
+      "name": "WebAcademic",
+      "description": "Web EAS profile, full-term timetable, training plans, credits, and attachments"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -47,62 +56,147 @@
       "RsaKeyResponse": {
         "type": "object",
         "properties": {
-          "CLIENT_RSA_MODULUS": { "type": "string", "example": "example-hex-modulus" },
-          "CLIENT_RSA_EXPONENT": { "type": "string", "example": "10001" }
+          "CLIENT_RSA_MODULUS": {
+            "type": "string",
+            "example": "example-hex-modulus"
+          },
+          "CLIENT_RSA_EXPONENT": {
+            "type": "string",
+            "example": "10001"
+          }
         }
       },
       "MobileLoginResponse": {
         "type": "object",
-        "required": ["access_token"],
+        "required": [
+          "access_token"
+        ],
         "properties": {
-          "access_token": { "type": "string", "example": "example-access-placeholder" },
-          "refresh_token": { "type": "string", "example": "example-refresh-placeholder" },
+          "access_token": {
+            "type": "string",
+            "example": "example-access-placeholder"
+          },
+          "refresh_token": {
+            "type": "string",
+            "example": "example-refresh-placeholder"
+          },
           "data": {
             "type": "object",
             "properties": {
-              "pylx": { "type": "string", "enum": ["1", "2"], "description": "1=Undergraduate, 2=Graduate" },
-              "yhxm": { "type": "string", "example": "示例同学" },
-              "bmmc": { "type": "string", "example": "计算机科学与技术学院" },
-              "lxdh": { "type": "string", "example": "13800000000" }
+              "pylx": {
+                "type": "string",
+                "enum": [
+                  "1",
+                  "2"
+                ],
+                "description": "1=Undergraduate, 2=Graduate"
+              },
+              "yhxm": {
+                "type": "string",
+                "example": "示例同学"
+              },
+              "bmmc": {
+                "type": "string",
+                "example": "计算机科学与技术学院"
+              },
+              "lxdh": {
+                "type": "string",
+                "example": "13800000000"
+              }
             }
           },
           "info": {
             "type": "object",
             "properties": {
-              "xm": { "type": "string", "example": "示例同学" },
-              "yhdm": { "type": "string", "example": "2026000001" }
+              "xm": {
+                "type": "string",
+                "example": "示例同学"
+              },
+              "yhdm": {
+                "type": "string",
+                "example": "2026000001"
+              }
             }
           }
         }
       },
       "TermRecord": {
         "type": "object",
-        "required": ["XN", "XQ", "XNXQMC"],
+        "required": [
+          "XN",
+          "XQ",
+          "XNXQMC"
+        ],
         "properties": {
-          "XN": { "type": "string", "example": "2025-2026" },
-          "XQ": { "type": "string", "enum": ["1", "2", "3"], "example": "2" },
-          "XNXQMC": { "type": "string", "example": "2025-2026春季" },
-          "SFDQXQ": { "type": "string", "enum": ["0", "1"], "example": "1" },
-          "KSRQ": { "type": ["string", "null"], "format": "date", "example": "2026-02-23" }
+          "XN": {
+            "type": "string",
+            "example": "2025-2026"
+          },
+          "XQ": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3"
+            ],
+            "example": "2"
+          },
+          "XNXQMC": {
+            "type": "string",
+            "example": "2025-2026春季"
+          },
+          "SFDQXQ": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ],
+            "example": "1"
+          },
+          "KSRQ": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "example": "2026-02-23"
+          }
         }
       },
       "TermListEnvelope": {
         "type": "object",
-        "required": ["code", "content"],
+        "required": [
+          "code",
+          "content"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 200 },
-          "msg": { "type": "string", "example": "success" },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
           "content": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/TermRecord" }
+            "items": {
+              "$ref": "#/components/schemas/TermRecord"
+            }
           }
         }
       },
       "WeeklyTimetableResponse": {
         "type": "object",
-        "required": ["code", "content"],
+        "required": [
+          "code",
+          "content"
+        ],
         "properties": {
-          "code": { "type": "integer", "example": 200 },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
           "content": {
             "type": "array",
             "items": {
@@ -113,7 +207,11 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "RQ": { "type": "string", "format": "date", "example": "2026-02-23" }
+                      "RQ": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-02-23"
+                      }
                     }
                   }
                 },
@@ -122,9 +220,18 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "KSJC": { "type": "integer", "example": 1 },
-                      "JSJC": { "type": "integer", "example": 2 },
-                      "SJ": { "type": "string", "example": "08:30-10:15" }
+                      "KSJC": {
+                        "type": "integer",
+                        "example": 1
+                      },
+                      "JSJC": {
+                        "type": "integer",
+                        "example": 2
+                      },
+                      "SJ": {
+                        "type": "string",
+                        "example": "08:30-10:15"
+                      }
                     }
                   }
                 },
@@ -133,14 +240,39 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "XQJ": { "type": "integer", "minimum": 1, "maximum": 7 },
-                      "KSJC": { "type": "integer", "minimum": 1 },
-                      "JSJC": { "type": "integer", "minimum": 1 },
-                      "KCDM": { "type": "string", "example": "MATH1001" },
-                      "KCMC": { "type": "string", "example": "高等数学（上）" },
-                      "SKJS": { "type": "string", "example": "王示例" },
-                      "JXCDMC": { "type": "string", "example": "T2301" },
-                      "KBXX": { "type": "string", "example": "高等数学（上）\n王示例\n[T2301]" }
+                      "XQJ": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 7
+                      },
+                      "KSJC": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "JSJC": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "KCDM": {
+                        "type": "string",
+                        "example": "MATH1001"
+                      },
+                      "KCMC": {
+                        "type": "string",
+                        "example": "高等数学（上）"
+                      },
+                      "SKJS": {
+                        "type": "string",
+                        "example": "王示例"
+                      },
+                      "JXCDMC": {
+                        "type": "string",
+                        "example": "T2301"
+                      },
+                      "KBXX": {
+                        "type": "string",
+                        "example": "高等数学（上）\n王示例\n[T2301]"
+                      }
                     }
                   }
                 }
@@ -152,41 +284,98 @@
       "WebTimetableRow": {
         "type": "object",
         "properties": {
-          "KEY": { "type": "string", "example": "xq1_jc1" },
-          "KSJC": { "type": "integer", "example": 1 },
-          "JSJC": { "type": "integer", "example": 2 },
-          "SKSJ": { "type": "string", "example": "高等数学（上）\n[王示例][1-16周][T2301]" },
-          "ZC": { "type": "string", "example": "011111111111111110" },
-          "RWH": { "type": "string", "example": "2025-2026-2-MATH1001-01" },
-          "KCDM": { "type": "string", "example": "MATH1001" }
+          "KEY": {
+            "type": "string",
+            "example": "xq1_jc1"
+          },
+          "KSJC": {
+            "type": "integer",
+            "example": 1
+          },
+          "JSJC": {
+            "type": "integer",
+            "example": 2
+          },
+          "SKSJ": {
+            "type": "string",
+            "example": "高等数学（上）\n[王示例][1-16周][T2301]"
+          },
+          "ZC": {
+            "type": "string",
+            "example": "011111111111111110"
+          },
+          "RWH": {
+            "type": "string",
+            "example": "2025-2026-2-MATH1001-01"
+          },
+          "KCDM": {
+            "type": "string",
+            "example": "MATH1001"
+          }
         }
       },
       "CourseScoreEntry": {
         "type": "object",
         "properties": {
-          "kcdm": { "type": "string", "example": "COMP1001" },
-          "kcmc": { "type": "string", "example": "数据结构与算法" },
-          "xf": { "type": "string", "example": "4" },
-          "zf": { "type": "string", "example": "92" },
-          "kcxz": { "type": "string", "example": "必修" },
-          "kclb": { "type": "string", "example": "专业核心" },
-          "xnxq": { "type": "string", "example": "2025-2026-1" },
-          "khfs": { "type": "string", "example": "考试" }
+          "kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "xf": {
+            "type": "string",
+            "example": "4"
+          },
+          "zf": {
+            "type": "string",
+            "example": "92"
+          },
+          "kcxz": {
+            "type": "string",
+            "example": "必修"
+          },
+          "kclb": {
+            "type": "string",
+            "example": "专业核心"
+          },
+          "xnxq": {
+            "type": "string",
+            "example": "2025-2026-1"
+          },
+          "khfs": {
+            "type": "string",
+            "example": "考试"
+          }
         }
       },
       "ScoreSummaryResponse": {
         "type": "object",
         "properties": {
-          "code": { "type": "integer", "example": 200 },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
           "content": {
             "type": "object",
             "properties": {
               "xfj": {
                 "type": "object",
                 "properties": {
-                  "XFJ": { "type": "string", "example": "89.45" },
-                  "RANK": { "type": "string", "example": "18" },
-                  "ZYZRS": { "type": "string", "example": "160" }
+                  "XFJ": {
+                    "type": "string",
+                    "example": "89.45"
+                  },
+                  "RANK": {
+                    "type": "string",
+                    "example": "18"
+                  },
+                  "ZYZRS": {
+                    "type": "string",
+                    "example": "160"
+                  }
                 }
               }
             }
@@ -196,44 +385,114 @@
       "BuildingRecord": {
         "type": "object",
         "properties": {
-          "DM": { "type": "string", "example": "T2" },
-          "MC": { "type": "string", "example": "T2教学楼" }
+          "DM": {
+            "type": "string",
+            "example": "T2"
+          },
+          "MC": {
+            "type": "string",
+            "example": "T2教学楼"
+          }
         }
       },
       "ClassroomOccupancyRecord": {
         "type": "object",
         "properties": {
-          "CDMC": { "type": "string", "example": "T2301" },
-          "DJ1": { "type": "string", "example": "1" },
-          "DJ2": { "type": "string", "example": "0" },
-          "DJ3": { "type": "string", "example": "1" },
-          "DJ4": { "type": "string", "example": "0" },
-          "DJ5": { "type": "string", "example": "0" },
-          "DJ6": { "type": "string", "example": "0" }
+          "CDMC": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "DJ1": {
+            "type": "string",
+            "example": "1"
+          },
+          "DJ2": {
+            "type": "string",
+            "example": "0"
+          },
+          "DJ3": {
+            "type": "string",
+            "example": "1"
+          },
+          "DJ4": {
+            "type": "string",
+            "example": "0"
+          },
+          "DJ5": {
+            "type": "string",
+            "example": "0"
+          },
+          "DJ6": {
+            "type": "string",
+            "example": "0"
+          }
         }
       },
       "ExamRecord": {
         "type": "object",
         "properties": {
-          "KCMC": { "type": "string", "example": "高等数学（上）" },
-          "KSRQ": { "type": "string", "format": "date", "example": "2026-06-22" },
-          "KSJTSJ": { "type": "string", "example": "09:00-11:00" },
-          "KSSJDMC": { "type": "string", "example": "期末考试" },
-          "JXLMC": { "type": "string", "example": "T2教学楼" },
-          "JXCDMC": { "type": "string", "example": "T2301" },
-          "XNXQMC": { "type": "string", "example": "2025-2026春季" },
-          "XIAOQUBMC": { "type": "string", "example": "深圳校区" }
+          "KCMC": {
+            "type": "string",
+            "example": "高等数学（上）"
+          },
+          "KSRQ": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-22"
+          },
+          "KSJTSJ": {
+            "type": "string",
+            "example": "09:00-11:00"
+          },
+          "KSSJDMC": {
+            "type": "string",
+            "example": "期末考试"
+          },
+          "JXLMC": {
+            "type": "string",
+            "example": "T2教学楼"
+          },
+          "JXCDMC": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "XNXQMC": {
+            "type": "string",
+            "example": "2025-2026春季"
+          },
+          "XIAOQUBMC": {
+            "type": "string",
+            "example": "深圳校区"
+          }
         }
       },
       "StudentProfile": {
         "type": "object",
         "properties": {
-          "XM": { "type": "string", "example": "示例同学" },
-          "XH": { "type": "string", "example": "2026000001" },
-          "YXMC": { "type": "string", "example": "计算机科学与技术学院" },
-          "ZYMC": { "type": "string", "example": "计算机科学与技术" },
-          "NJDM": { "type": "string", "example": "2026" },
-          "PYLX": { "type": "string", "example": "1" }
+          "XM": {
+            "type": "string",
+            "example": "示例同学"
+          },
+          "XH": {
+            "type": "string",
+            "example": "2026000001"
+          },
+          "YXMC": {
+            "type": "string",
+            "example": "计算机科学与技术学院"
+          },
+          "ZYMC": {
+            "type": "string",
+            "example": "计算机科学与技术"
+          },
+          "NJDM": {
+            "type": "string",
+            "example": "2026"
+          },
+          "PYLX": {
+            "type": "string",
+            "example": "1"
+          }
         }
       },
       "CreditProgressSummary": {
@@ -245,17 +504,44 @@
               "yqmsxf": {
                 "type": "object",
                 "properties": {
-                  "YQXF": { "type": "number", "example": 160.0 },
-                  "YQMS": { "type": "integer", "example": 58 },
-                  "XFJ": { "type": "number", "example": 89.45 },
-                  "PM": { "type": "integer", "example": 18 },
-                  "ZYRS": { "type": "integer", "example": 160 }
+                  "YQXF": {
+                    "type": "number",
+                    "example": 160.0
+                  },
+                  "YQMS": {
+                    "type": "integer",
+                    "example": 58
+                  },
+                  "XFJ": {
+                    "type": "number",
+                    "example": 89.45
+                  },
+                  "PM": {
+                    "type": "integer",
+                    "example": 18
+                  },
+                  "ZYRS": {
+                    "type": "integer",
+                    "example": 160
+                  }
                 }
               },
-              "ywcxf": { "type": "number", "example": 96.5 },
-              "wwcxf": { "type": "number", "example": 63.5 },
-              "ywcms": { "type": "integer", "example": 34 },
-              "wwcms": { "type": "integer", "example": 24 },
+              "ywcxf": {
+                "type": "number",
+                "example": 96.5
+              },
+              "wwcxf": {
+                "type": "number",
+                "example": 63.5
+              },
+              "ywcms": {
+                "type": "integer",
+                "example": 34
+              },
+              "wwcms": {
+                "type": "integer",
+                "example": 24
+              },
               "xflbyq": {
                 "type": "object",
                 "properties": {
@@ -264,13 +550,27 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "kclbdm": { "type": "string" },
-                        "kclbmc": { "type": "string" },
-                        "kcxzdm": { "type": "string" },
-                        "kcxzmc": { "type": "string" },
-                        "yqwcxf": { "type": "number" },
-                        "ywcxf": { "type": "number" },
-                        "wwcxf": { "type": "number" }
+                        "kclbdm": {
+                          "type": "string"
+                        },
+                        "kclbmc": {
+                          "type": "string"
+                        },
+                        "kcxzdm": {
+                          "type": "string"
+                        },
+                        "kcxzmc": {
+                          "type": "string"
+                        },
+                        "yqwcxf": {
+                          "type": "number"
+                        },
+                        "ywcxf": {
+                          "type": "number"
+                        },
+                        "wwcxf": {
+                          "type": "number"
+                        }
                       }
                     }
                   }
@@ -283,107 +583,354 @@
       "TrainingPlanItem": {
         "type": "object",
         "properties": {
-          "fah": { "type": "string", "example": "PLAN-2026-CS-01" },
-          "bgid": { "type": "string", "example": "0" },
-          "famc": { "type": "string", "example": "2026级计算机科学与技术本科培养方案" },
-          "zydm": { "type": "string", "example": "080901" },
-          "zymc": { "type": "string", "example": "计算机科学与技术" },
-          "yxmc": { "type": "string", "example": "计算机科学与技术学院" },
-          "njdm": { "type": "string", "example": "2026" }
+          "fah": {
+            "type": "string",
+            "example": "PLAN-2026-CS-01"
+          },
+          "bgid": {
+            "type": "string",
+            "example": "0"
+          },
+          "famc": {
+            "type": "string",
+            "example": "2026级计算机科学与技术本科培养方案"
+          },
+          "zydm": {
+            "type": "string",
+            "example": "080901"
+          },
+          "zymc": {
+            "type": "string",
+            "example": "计算机科学与技术"
+          },
+          "yxmc": {
+            "type": "string",
+            "example": "计算机科学与技术学院"
+          },
+          "njdm": {
+            "type": "string",
+            "example": "2026"
+          }
         }
       },
       "CourseCatalogEntry": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "description": "Selection request id (p_id)" },
-          "kcid": { "type": "string", "description": "External course id for attachment lookup" },
-          "rwh": { "type": "string", "description": "Teaching task number" },
-          "kcdm": { "type": "string", "example": "COMP2001" },
-          "kcmc": { "type": "string", "example": "操作系统" },
-          "kkyxmc": { "type": "string", "example": "计算机科学与技术学院" },
-          "xf": { "type": "string", "example": "3.5" },
-          "kclbmc": { "type": "string", "example": "专业核心" },
-          "kcxzmc": { "type": "string", "example": "必修" },
-          "DGJSMC": { "type": "string", "example": "李示例" }
+          "id": {
+            "type": "string",
+            "description": "Selection request id (p_id)"
+          },
+          "kcid": {
+            "type": "string",
+            "description": "External course id for attachment lookup"
+          },
+          "rwh": {
+            "type": "string",
+            "description": "Teaching task number"
+          },
+          "kcdm": {
+            "type": "string",
+            "example": "COMP2001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "操作系统"
+          },
+          "kkyxmc": {
+            "type": "string",
+            "example": "计算机科学与技术学院"
+          },
+          "xf": {
+            "type": "string",
+            "example": "3.5"
+          },
+          "kclbmc": {
+            "type": "string",
+            "example": "专业核心"
+          },
+          "kcxzmc": {
+            "type": "string",
+            "example": "必修"
+          },
+          "DGJSMC": {
+            "type": "string",
+            "example": "李示例"
+          }
         }
       },
       "WebGpaSummary": {
         "type": "object",
         "properties": {
-          "GPA": { "type": "number", "example": 3.85 },
-          "GPA_QBJQKC": { "type": "number", "example": 3.82 },
-          "GPA_QBJQKC_PM": { "type": "integer", "example": 15 },
-          "GPA_QBJQKC_PM_FW": { "type": "integer", "example": 160 },
-          "PJXFJ": { "type": "number", "example": 89.45 },
-          "PJXFJ_PM": { "type": "integer", "example": 18 },
-          "PJXFJ_PM_FW": { "type": "integer", "example": 160 },
-          "QBKCPJXFJ": { "type": "number", "example": 88.9 },
-          "HDXF": { "type": "number", "example": 96.5 },
-          "TGKC": { "type": "integer", "example": 34 },
-          "PM": { "type": "integer", "example": 15 },
-          "ZRS": { "type": "integer", "example": 160 },
-          "BL": { "type": "number", "example": 9.38 }
+          "GPA": {
+            "type": "number",
+            "example": 3.85
+          },
+          "GPA_QBJQKC": {
+            "type": "number",
+            "example": 3.82
+          },
+          "GPA_QBJQKC_PM": {
+            "type": "integer",
+            "example": 15
+          },
+          "GPA_QBJQKC_PM_FW": {
+            "type": "integer",
+            "example": 160
+          },
+          "PJXFJ": {
+            "type": "number",
+            "example": 89.45
+          },
+          "PJXFJ_PM": {
+            "type": "integer",
+            "example": 18
+          },
+          "PJXFJ_PM_FW": {
+            "type": "integer",
+            "example": 160
+          },
+          "QBKCPJXFJ": {
+            "type": "number",
+            "example": 88.9
+          },
+          "HDXF": {
+            "type": "number",
+            "example": 96.5
+          },
+          "TGKC": {
+            "type": "integer",
+            "example": 34
+          },
+          "PM": {
+            "type": "integer",
+            "example": 15
+          },
+          "ZRS": {
+            "type": "integer",
+            "example": 160
+          },
+          "BL": {
+            "type": "number",
+            "example": 9.38
+          }
         }
       },
       "WebScoreRecord": {
         "type": "object",
         "properties": {
-          "xnxq": { "type": "string", "example": "2025-2026-1" },
-          "xnxqmc": { "type": "string", "example": "2025-2026秋季" },
-          "kcdm": { "type": "string", "example": "COMP1001" },
-          "kcmc": { "type": "string", "example": "数据结构与算法" },
-          "kcmc_en": { "type": "string", "example": "Data Structures and Algorithms" },
-          "kcxz": { "type": "string", "example": "必修" },
-          "kclb": { "type": "string", "example": "专业核心" },
-          "xf": { "type": ["number", "string"], "example": 4.0 },
-          "xs": { "type": ["number", "string"], "example": 64 },
-          "zzcj": { "type": ["string", "number"], "example": "92" },
-          "zpcj": { "type": ["string", "number"], "example": "92" },
-          "zzzscj": { "type": ["number", "string"], "example": 92 },
-          "sfjg": { "type": "string", "example": "1" },
-          "khfs": { "type": "string", "example": "考试" },
-          "bkcx": { "type": "string", "example": "初修" },
-          "yxmc": { "type": "string", "example": "计算机科学与技术学院" },
-          "rwh": { "type": "string", "example": "2025-2026-1-COMP1001-01" }
+          "xnxq": {
+            "type": "string",
+            "example": "2025-2026-1"
+          },
+          "xnxqmc": {
+            "type": "string",
+            "example": "2025-2026秋季"
+          },
+          "kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "kcmc_en": {
+            "type": "string",
+            "example": "Data Structures and Algorithms"
+          },
+          "kcxz": {
+            "type": "string",
+            "example": "必修"
+          },
+          "kclb": {
+            "type": "string",
+            "example": "专业核心"
+          },
+          "xf": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "example": 4.0
+          },
+          "xs": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "example": 64
+          },
+          "zzcj": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "example": "92"
+          },
+          "zpcj": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "example": "92"
+          },
+          "zzzscj": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "example": 92
+          },
+          "sfjg": {
+            "type": "string",
+            "example": "1"
+          },
+          "khfs": {
+            "type": "string",
+            "example": "考试"
+          },
+          "bkcx": {
+            "type": "string",
+            "example": "初修"
+          },
+          "yxmc": {
+            "type": "string",
+            "example": "计算机科学与技术学院"
+          },
+          "rwh": {
+            "type": "string",
+            "example": "2025-2026-1-COMP1001-01"
+          }
         }
       },
       "WebExamRecord": {
         "type": "object",
         "properties": {
-          "XN": { "type": "string", "example": "2025-2026" },
-          "XQ": { "type": "string", "example": "2" },
-          "KCDM": { "type": "string", "example": "COMP2001" },
-          "KCMC": { "type": "string", "example": "操作系统" },
-          "KCMC_EN": { "type": "string", "example": "Operating Systems" },
-          "DJZ": { "type": ["integer", "string"], "example": 18 },
-          "XQJ": { "type": ["integer", "string"], "example": 1 },
-          "XQJMC": { "type": "string", "example": "星期一" },
-          "KSRQ": { "type": "string", "format": "date", "example": "2026-06-22" },
-          "KSSJDMC": { "type": "string", "example": "期末考试" },
-          "KSJTSJ": { "type": "string", "example": "09:00-11:00" },
-          "JXLMC": { "type": "string", "example": "T2教学楼" },
-          "CDMC": { "type": "string", "example": "T2301" },
-          "ZWH": { "type": ["string", "integer"], "example": "18" }
+          "XN": {
+            "type": "string",
+            "example": "2025-2026"
+          },
+          "XQ": {
+            "type": "string",
+            "example": "2"
+          },
+          "KCDM": {
+            "type": "string",
+            "example": "COMP2001"
+          },
+          "KCMC": {
+            "type": "string",
+            "example": "操作系统"
+          },
+          "KCMC_EN": {
+            "type": "string",
+            "example": "Operating Systems"
+          },
+          "DJZ": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 18
+          },
+          "XQJ": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "XQJMC": {
+            "type": "string",
+            "example": "星期一"
+          },
+          "KSRQ": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-22"
+          },
+          "KSSJDMC": {
+            "type": "string",
+            "example": "期末考试"
+          },
+          "KSJTSJ": {
+            "type": "string",
+            "example": "09:00-11:00"
+          },
+          "JXLMC": {
+            "type": "string",
+            "example": "T2教学楼"
+          },
+          "CDMC": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "ZWH": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "example": "18"
+          }
         }
       },
       "WebRequiredCreditProgress": {
         "type": "object",
         "properties": {
-          "code": { "type": "integer", "example": 200 },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
           "content": {
             "type": "object",
             "properties": {
               "yqmsxf": {
                 "type": "object",
                 "properties": {
-                  "YQMS": { "type": ["string", "integer"], "example": "58" },
-                  "YQXF": { "type": ["string", "number"], "example": "160.0" }
+                  "YQMS": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "example": "58"
+                  },
+                  "YQXF": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "example": "160.0"
+                  }
                 }
               },
-              "ywcms": { "type": ["string", "integer"], "example": "34" },
-              "ywcxf": { "type": ["string", "number"], "example": "96.5" },
-              "wwcms": { "type": ["string", "integer"], "example": "24" },
-              "wwcxf": { "type": ["string", "number"], "example": "63.5" }
+              "ywcms": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "example": "34"
+              },
+              "ywcxf": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "example": "96.5"
+              },
+              "wwcms": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "example": "24"
+              },
+              "wwcxf": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "example": "63.5"
+              }
             }
           }
         }
@@ -391,33 +938,212 @@
       "WebClassroomPageItem": {
         "type": "object",
         "properties": {
-          "DM": { "type": "string", "example": "T2301" },
-          "MC": { "type": "string", "example": "T2301" },
-          "MC_EN": { "type": "string", "example": "T2301" },
-          "ZWS": { "type": "integer", "example": 120 },
-          "SFJTJS": { "type": "string", "example": "0" },
-          "SFKJ": { "type": "string", "example": "1" }
+          "DM": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "MC": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "MC_EN": {
+            "type": "string",
+            "example": "T2301"
+          },
+          "ZWS": {
+            "type": "integer",
+            "example": 120
+          },
+          "SFJTJS": {
+            "type": "string",
+            "example": "0"
+          },
+          "SFKJ": {
+            "type": "string",
+            "example": "1"
+          }
         }
       },
       "CodeLabelOption": {
         "type": "object",
         "properties": {
-          "DM": { "type": "string", "example": "T2" },
-          "MC": { "type": "string", "example": "T2教学楼" },
-          "MC_EN": { "type": ["string", "null"], "example": "Building T2" }
+          "DM": {
+            "type": "string",
+            "example": "T2"
+          },
+          "MC": {
+            "type": "string",
+            "example": "T2教学楼"
+          },
+          "MC_EN": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Building T2"
+          }
         }
       },
       "TimetablePeriodRule": {
         "type": "object",
         "properties": {
-          "dj": { "type": ["integer", "string"], "example": 1 },
-          "xj": { "type": ["integer", "string"], "example": 1 },
-          "djms": { "type": "string", "example": "第一大节" },
-          "xjms": { "type": "string", "example": "第1节" },
-          "kssj": { "type": "string", "example": "08:30" },
-          "jssj": { "type": "string", "example": "09:20" },
-          "ksjc": { "type": ["integer", "string"], "example": 1 },
-          "jsjc": { "type": ["integer", "string"], "example": 2 }
+          "dj": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "xj": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "djms": {
+            "type": "string",
+            "example": "第一大节"
+          },
+          "xjms": {
+            "type": "string",
+            "example": "第1节"
+          },
+          "kssj": {
+            "type": "string",
+            "example": "08:30"
+          },
+          "jssj": {
+            "type": "string",
+            "example": "09:20"
+          },
+          "ksjc": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 1
+          },
+          "jsjc": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "example": 2
+          }
+        }
+      },
+      "MobileWeekItem": {
+        "type": "object",
+        "required": [
+          "ZC",
+          "ZCMC"
+        ],
+        "properties": {
+          "ZC": {
+            "type": "integer",
+            "example": 1
+          },
+          "ZCMC": {
+            "type": "string",
+            "example": "第1周"
+          }
+        }
+      },
+      "MobileDayScheduleSlot": {
+        "type": "object",
+        "properties": {
+          "DJ": {
+            "type": "integer",
+            "example": 3
+          },
+          "KSJC": {
+            "type": "integer",
+            "example": 5
+          },
+          "JSJC": {
+            "type": "integer",
+            "example": 6
+          },
+          "XJ": {
+            "type": "string",
+            "example": "5 6 "
+          },
+          "JTSJ": {
+            "type": "string",
+            "example": "14:00-15:45"
+          },
+          "kbrc": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "CDMC": {
+                  "type": "string",
+                  "example": "T2301"
+                },
+                "XB": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "KCMC": {
+                  "type": "string",
+                  "example": "操作系统"
+                },
+                "KCMC_EN": {
+                  "type": "string",
+                  "example": "Operating Systems"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MobileScheduleOverviewDay": {
+        "type": "object",
+        "properties": {
+          "XN": {
+            "type": "string",
+            "example": "2025-2026"
+          },
+          "XQ": {
+            "type": "string",
+            "example": "2"
+          },
+          "XQJ": {
+            "type": "string",
+            "example": "1"
+          },
+          "RQ": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-09"
+          },
+          "kbrc": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "XB": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "KCMC": {
+                  "type": "string",
+                  "example": "操作系统"
+                },
+                "KCMC_EN": {
+                  "type": "string",
+                  "example": "Operating Systems"
+                },
+                "RQ": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2026-03-09"
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -425,32 +1151,44 @@
   "paths": {
     "/component/queryApplicationSetting/rsa": {
       "post": {
-        "tags": ["MobileAuth"],
+        "tags": [
+          "MobileAuth"
+        ],
         "summary": "Check mobile EAS RSA login setting and warm up cookies",
         "responses": {
-          "200": { "description": "RSA application setting payload" }
-        }
+          "200": {
+            "description": "RSA application setting payload"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/c_raskey": {
       "post": {
-        "tags": ["MobileAuth"],
+        "tags": [
+          "MobileAuth"
+        ],
         "summary": "Fetch RSA public key parameters for mobile password encryption",
         "responses": {
           "200": {
             "description": "RSA key modulus/exponent",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/RsaKeyResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/RsaKeyResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/authentication/ldap": {
       "post": {
-        "tags": ["MobileAuth"],
+        "tags": [
+          "MobileAuth"
+        ],
         "summary": "Authenticate user with campus credentials on mobile EAS",
         "requestBody": {
           "required": true,
@@ -458,10 +1196,19 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["username", "password"],
+                "required": [
+                  "username",
+                  "password"
+                ],
                 "properties": {
-                  "username": { "type": "string", "example": "2026000001" },
-                  "password": { "type": "string", "description": "Plaintext or RSA/ECB/PKCS1Padding Base64 ciphertext" }
+                  "username": {
+                    "type": "string",
+                    "example": "2026000001"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "Plaintext or RSA/ECB/PKCS1Padding Base64 ciphertext"
+                  }
                 }
               }
             }
@@ -472,47 +1219,272 @@
             "description": "Access and refresh session response",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/MobileLoginResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/MobileLoginResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/commapp/queryxnxqlist": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "List academic terms and verify mobile session",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of terms",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TermListEnvelope" }
+                "schema": {
+                  "$ref": "#/components/schemas/TermListEnvelope"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
-    "/app/Kbcx/query": {
+    "/app/commapp/queryzclistbyxnxq": {
       "post": {
-        "tags": ["MobileAcademic"],
-        "summary": "Query weekly timetable matrix, dates, and period schedule",
-        "security": [{ "EasBearer": [] }],
+        "tags": [
+          "MobileAcademic"
+        ],
+        "summary": "List teaching weeks (1..18) for a given academic term on mobile EAS",
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["xn", "xq", "zc", "type"],
+                "required": [
+                  "xn",
+                  "xq"
+                ],
                 "properties": {
-                  "xn": { "type": "string", "example": "2025-2026" },
-                  "xq": { "type": "string", "example": "2" },
-                  "zc": { "type": "string", "example": "1" },
-                  "type": { "type": "string", "const": "json" }
+                  "xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "example": "2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Teaching weeks envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "content"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MobileWeekItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/app/kbrcbyapp/querykbrcbyday": {
+      "post": {
+        "tags": [
+          "MobileAcademic"
+        ],
+        "summary": "Query single-day class schedule by date on mobile EAS (also rotates JSESSIONID)",
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nyr"
+                ],
+                "properties": {
+                  "nyr": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-03-09"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Single-day period slots and course items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "content"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MobileDayScheduleSlot"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/app/kbrcbyapp/querykbrczong": {
+      "post": {
+        "tags": [
+          "MobileAcademic"
+        ],
+        "summary": "Query multi-day date-range schedule overview on mobile EAS",
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nyr"
+                ],
+                "properties": {
+                  "nyr": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-03-09"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Multi-day schedule overview array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "content"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MobileScheduleOverviewDay"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/app/Kbcx/query": {
+      "post": {
+        "tags": [
+          "MobileAcademic"
+        ],
+        "summary": "Query weekly timetable matrix, dates, and period schedule",
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "xn",
+                  "xq",
+                  "zc",
+                  "type"
+                ],
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "zc": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "json"
+                  }
                 }
               }
             }
@@ -523,20 +1495,36 @@
             "description": "Weekly timetable matrix",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/WeeklyTimetableResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyTimetableResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/Xsxk/queryYxkc": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "List enrolled courses for a term",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "parameters": [
-          { "name": "_lang", "in": "query", "schema": { "type": "string", "default": "zh_CN" } }
+          {
+            "name": "_lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "zh_CN"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -545,14 +1533,38 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "RoleCode": { "type": "string", "example": "01" },
-                  "p_pylx": { "type": "string", "example": "1" },
-                  "p_xn": { "type": "string", "example": "2025-2026" },
-                  "p_xq": { "type": "string", "example": "2" },
-                  "p_xnxq": { "type": "string", "example": "2025-20262" },
-                  "p_gjz": { "type": "string", "default": "" },
-                  "p_kc_gjz": { "type": "string", "default": "" },
-                  "p_xkfsdm": { "type": "string", "example": "yixuan" }
+                  "RoleCode": {
+                    "type": "string",
+                    "example": "01"
+                  },
+                  "p_pylx": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "example": "2025-20262"
+                  },
+                  "p_gjz": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_kc_gjz": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "example": "yixuan"
+                  }
                 }
               }
             }
@@ -568,23 +1580,39 @@
                   "properties": {
                     "yxkcList": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/CourseCatalogEntry" }
+                      "items": {
+                        "$ref": "#/components/schemas/CourseCatalogEntry"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/cjgl/xscjList": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Query personal course scores for a term",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "parameters": [
-          { "name": "_lang", "in": "query", "schema": { "type": "string", "default": "zh_CN" } }
+          {
+            "name": "_lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "zh_CN"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -592,12 +1620,32 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["xn", "xq", "qzqmFlag", "type"],
+                "required": [
+                  "xn",
+                  "xq",
+                  "qzqmFlag",
+                  "type"
+                ],
                 "properties": {
-                  "xn": { "type": "string", "example": "2025-2026" },
-                  "xq": { "type": "string", "example": "1" },
-                  "qzqmFlag": { "type": "string", "enum": ["qm", "qz"] },
-                  "type": { "type": "string", "const": "json" }
+                  "xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "qzqmFlag": {
+                    "type": "string",
+                    "enum": [
+                      "qm",
+                      "qz"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "json"
+                  }
                 }
               }
             }
@@ -611,24 +1659,36 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "content": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/CourseScoreEntry" }
+                      "items": {
+                        "$ref": "#/components/schemas/CourseScoreEntry"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/cjgl/xfj": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Query cumulative GPA (XFJ) and cohort rank summary",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -636,10 +1696,22 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "type": { "type": "string", "const": "json" },
-                  "ksxnxq": { "type": "string", "example": "-1-1" },
-                  "jsxnxq": { "type": "string", "example": "-1-1" },
-                  "pylx": { "type": "string", "example": "1" }
+                  "type": {
+                    "type": "string",
+                    "const": "json"
+                  },
+                  "ksxnxq": {
+                    "type": "string",
+                    "example": "-1-1"
+                  },
+                  "jsxnxq": {
+                    "type": "string",
+                    "example": "-1-1"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "example": "1"
+                  }
                 }
               }
             }
@@ -650,18 +1722,27 @@
             "description": "GPA and ranking summary",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ScoreSummaryResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreSummaryResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/commapp/queryjxllist": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "List teaching buildings for empty classroom lookup",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Teaching buildings",
@@ -670,34 +1751,56 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "content": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/BuildingRecord" }
+                      "items": {
+                        "$ref": "#/components/schemas/BuildingRecord"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/kbrcbyapp/querycdzyxx": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Query daily classroom occupancy by building",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["nyr", "jxl"],
+                "required": [
+                  "nyr",
+                  "jxl"
+                ],
                 "properties": {
-                  "nyr": { "type": "string", "format": "date", "example": "2026-03-02" },
-                  "jxl": { "type": "string", "example": "T2" }
+                  "nyr": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-03-02"
+                  },
+                  "jxl": {
+                    "type": "string",
+                    "example": "T2"
+                  }
                 }
               }
             }
@@ -711,39 +1814,76 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "content": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/ClassroomOccupancyRecord" }
+                      "items": {
+                        "$ref": "#/components/schemas/ClassroomOccupancyRecord"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/kscx/queryKsxxByXs": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Query student exam schedule",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["type", "xn", "xq"],
+                "required": [
+                  "type",
+                  "xn",
+                  "xq"
+                ],
                 "properties": {
-                  "type": { "type": "string", "const": "json" },
-                  "xn": { "type": "string", "example": "2025-2026" },
-                  "xq": { "type": "string", "example": "2" },
-                  "kssjddm": { "type": "string", "default": "" },
-                  "kcdmorkcmc": { "type": "string", "default": "" },
-                  "pageNum": { "type": "integer", "default": 1 },
-                  "pageSize": { "type": "integer", "default": 50 }
+                  "type": {
+                    "type": "string",
+                    "const": "json"
+                  },
+                  "xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "kssjddm": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "kcdmorkcmc": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 50
+                  }
                 }
               }
             }
@@ -757,13 +1897,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "content": {
                       "type": "object",
                       "properties": {
                         "list": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/ExamRecord" }
+                          "items": {
+                            "$ref": "#/components/schemas/ExamRecord"
+                          }
                         }
                       }
                     }
@@ -772,16 +1917,30 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/Xsxk/queryKxrw": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Search available courses for course selection",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "parameters": [
-          { "name": "_lang", "in": "query", "schema": { "type": "string", "default": "zh_CN" } }
+          {
+            "name": "_lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "zh_CN"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -790,16 +1949,46 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "RoleCode": { "type": "string", "default": "01" },
-                  "p_pylx": { "type": "string", "example": "1" },
-                  "p_xn": { "type": "string", "example": "2025-2026" },
-                  "p_xq": { "type": "string", "example": "2" },
-                  "p_xnxq": { "type": "string", "example": "2025-20262" },
-                  "p_gjz": { "type": "string", "example": "操作系统" },
-                  "p_kc_gjz": { "type": "string", "example": "操作系统" },
-                  "p_xkfsdm": { "type": "string", "example": "bx-b-b" },
-                  "pageNum": { "type": "integer", "default": 1 },
-                  "pageSize": { "type": "integer", "default": 20 }
+                  "RoleCode": {
+                    "type": "string",
+                    "default": "01"
+                  },
+                  "p_pylx": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "example": "2025-20262"
+                  },
+                  "p_gjz": {
+                    "type": "string",
+                    "example": "操作系统"
+                  },
+                  "p_kc_gjz": {
+                    "type": "string",
+                    "example": "操作系统"
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "example": "bx-b-b"
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  }
                 }
               }
             }
@@ -815,23 +2004,39 @@
                   "properties": {
                     "yxkcList": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/CourseCatalogEntry" }
+                      "items": {
+                        "$ref": "#/components/schemas/CourseCatalogEntry"
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/app/Xsxk/addGouwuche": {
       "post": {
-        "tags": ["MobileAcademic"],
+        "tags": [
+          "MobileAcademic"
+        ],
         "summary": "Submit a user-initiated course selection action",
-        "security": [{ "EasBearer": [] }],
+        "security": [
+          {
+            "EasBearer": []
+          }
+        ],
         "parameters": [
-          { "name": "_lang", "in": "query", "schema": { "type": "string", "default": "zh_CN" } }
+          {
+            "name": "_lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "zh_CN"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -839,15 +2044,41 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["p_id", "p_xn", "p_xq", "p_xkfsdm"],
+                "required": [
+                  "p_id",
+                  "p_xn",
+                  "p_xq",
+                  "p_xkfsdm"
+                ],
                 "properties": {
-                  "RoleCode": { "type": "string", "default": "01" },
-                  "p_pylx": { "type": "string", "example": "1" },
-                  "p_xn": { "type": "string", "example": "2025-2026" },
-                  "p_xq": { "type": "string", "example": "2" },
-                  "p_xkfsdm": { "type": "string", "example": "bx-b-b" },
-                  "p_xktjz": { "type": "string", "default": "rwtjzyx" },
-                  "p_id": { "type": "string", "example": "example-course-task-id" }
+                  "RoleCode": {
+                    "type": "string",
+                    "default": "01"
+                  },
+                  "p_pylx": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "example": "bx-b-b"
+                  },
+                  "p_xktjz": {
+                    "type": "string",
+                    "default": "rwtjzyx"
+                  },
+                  "p_id": {
+                    "type": "string",
+                    "example": "example-course-task-id"
+                  }
                 }
               }
             }
@@ -864,8 +2095,14 @@
                     "content": {
                       "type": "object",
                       "properties": {
-                        "jg": { "type": "string", "example": "1" },
-                        "message": { "type": "string", "example": "选课成功" }
+                        "jg": {
+                          "type": "string",
+                          "example": "1"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "选课成功"
+                        }
                       }
                     }
                   }
@@ -873,14 +2110,21 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/UserManager/queryxsxx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch student profile and verify Web EAS cookie session",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Student profile payload",
@@ -889,50 +2133,85 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "content": { "$ref": "#/components/schemas/StudentProfile" }
+                    "content": {
+                      "$ref": "#/components/schemas/StudentProfile"
+                    }
                   }
                 }
               }
             }
           },
-          "302": { "description": "Session expired, redirected to CAS login" },
-          "401": { "description": "Unauthenticated Web EAS session" }
-        }
+          "302": {
+            "description": "Session expired, redirected to CAS login"
+          },
+          "401": {
+            "description": "Unauthenticated Web EAS session"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryxnxqlist": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List academic terms on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Term array or envelope",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TermListEnvelope" }
+                "schema": {
+                  "$ref": "#/components/schemas/TermListEnvelope"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/xszykb/queryxszykbzong": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch full-term timetable rows on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["xn", "xq", "xnxq"],
+                "required": [
+                  "xn",
+                  "xq",
+                  "xnxq"
+                ],
                 "properties": {
-                  "xn": { "type": "string", "example": "2025-2026" },
-                  "xq": { "type": "string", "example": "2" },
-                  "xnxq": { "type": "string", "example": "2025-2026-2" }
+                  "xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "xnxq": {
+                    "type": "string",
+                    "example": "2025-2026-2"
+                  }
                 }
               }
             }
@@ -945,21 +2224,37 @@
               "application/json": {
                 "schema": {
                   "type": "array",
-                  "items": { "$ref": "#/components/schemas/WebTimetableRow" }
+                  "items": {
+                    "$ref": "#/components/schemas/WebTimetableRow"
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/faxq/query": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query training plans catalog (undergraduate/postgraduate)",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "sf_request_type", "in": "query", "schema": { "type": "string", "const": "ajax" } }
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "ajax"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -972,10 +2267,15 @@
                     "content": {
                       "type": "object",
                       "properties": {
-                        "pages": { "type": "integer", "example": 1 },
+                        "pages": {
+                          "type": "integer",
+                          "example": 1
+                        },
                         "list": {
                           "type": "array",
-                          "items": { "$ref": "#/components/schemas/TrainingPlanItem" }
+                          "items": {
+                            "$ref": "#/components/schemas/TrainingPlanItem"
+                          }
                         }
                       }
                     }
@@ -984,55 +2284,117 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Njpyfakc/queryList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query undergraduate training plan course list",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "sf_request_type", "in": "query", "schema": { "type": "string", "const": "ajax" } }
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "ajax"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Undergraduate training plan courses" }
-        }
+          "200": {
+            "description": "Undergraduate training plan courses"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Zdxpyfakz/queryKzTree": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query postgraduate training plan course group tree",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "sf_request_type", "in": "query", "schema": { "type": "string", "const": "ajax" } }
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "ajax"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Hierarchical course groups" }
-        }
+          "200": {
+            "description": "Hierarchical course groups"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Zdxpyfakz/queryFaKzkc": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query postgraduate training plan courses by group",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "sf_request_type", "in": "query", "schema": { "type": "string", "const": "ajax" } }
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "ajax"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Postgraduate course list" }
-        }
+          "200": {
+            "description": "Postgraduate course list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/kck/kcxxwh/xsckViewByxk": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query course introduction and bilingual syllabus attachments",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "sf_request_type", "in": "query", "schema": { "type": "string", "const": "ajax" } }
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "ajax"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -1040,11 +2402,23 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["kcid", "rwh"],
+                "required": [
+                  "kcid",
+                  "rwh"
+                ],
                 "properties": {
-                  "kcid": { "type": "string", "example": "KC-2026-001" },
-                  "kcsqid": { "type": "string", "default": "" },
-                  "rwh": { "type": "string", "example": "2025-2026-2-COMP2001-01" }
+                  "kcid": {
+                    "type": "string",
+                    "example": "KC-2026-001"
+                  },
+                  "kcsqid": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "rwh": {
+                    "type": "string",
+                    "example": "2025-2026-2-COMP2001-01"
+                  }
                 }
               }
             }
@@ -1064,17 +2438,29 @@
                         "kcxxbgbEntity": {
                           "type": "object",
                           "properties": {
-                            "kcjjfname": { "type": "string" },
-                            "kcjjsname": { "type": "string" }
+                            "kcjjfname": {
+                              "type": "string"
+                            },
+                            "kcjjsname": {
+                              "type": "string"
+                            }
                           }
                         },
                         "kcdgbentity": {
                           "type": "object",
                           "properties": {
-                            "kczwdgwjm": { "type": "string" },
-                            "kczwdgurl": { "type": "string" },
-                            "kcywdgwjm": { "type": "string" },
-                            "kcywdgurl": { "type": "string" }
+                            "kczwdgwjm": {
+                              "type": "string"
+                            },
+                            "kczwdgurl": {
+                              "type": "string"
+                            },
+                            "kcywdgwjm": {
+                              "type": "string"
+                            },
+                            "kcywdgurl": {
+                              "type": "string"
+                            }
                           }
                         }
                       }
@@ -1084,41 +2470,68 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/bysh/creditProgressSummary": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "deprecated": true,
         "summary": "Legacy reference schema for Shenzhen credit progress summary payload",
         "description": "Deprecated placeholder route kept for backward compatibility. Use the live-verified endpoints /cjgl/cjzhtjcx/cjcx/queryBxkqk, /cjgl/cjzhtjcx/cjcx/queryXflbyq1, /cjgl/cjzhtjcx/cjcx/queryMkyq, and /cjgl/cjzhtjcx/cjcx/queryFaKzkc.",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Credit progress summary envelope",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CreditProgressSummary" }
+                "schema": {
+                  "$ref": "#/components/schemas/CreditProgressSummary"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "deprecated-reference"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/getXs": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch student academic-plan context for credit progress page",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryfah": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query current student training plan identifier (FAH / BGID / PYFADM)",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Plan identifier object",
@@ -1127,63 +2540,121 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "BGID": { "type": "string", "example": "0" },
-                    "FAH": { "type": "string", "example": "PLAN-2026-CS-01" },
-                    "PYFADM": { "type": "string", "example": "PLAN-2026-CS-01" }
+                    "BGID": {
+                      "type": "string",
+                      "example": "0"
+                    },
+                    "FAH": {
+                      "type": "string",
+                      "example": "PLAN-2026-CS-01"
+                    },
+                    "PYFADM": {
+                      "type": "string",
+                      "example": "PLAN-2026-CS-01"
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryBxkqk": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query required-course credit and course count progress summary",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Required-course credit progress",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/WebRequiredCreditProgress" }
+                "schema": {
+                  "$ref": "#/components/schemas/WebRequiredCreditProgress"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryXflbyq1": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query credit category requirements (xflbyq) and preloaded course completion list",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Category credit requirements and course rows" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category credit requirements and course rows"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryMkyq": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query hierarchical training-plan module requirement tree (mkyq)",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryFaKzkc": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query per-module course completion and score list under a training plan group",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated course completion records for a module group" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated course completion records for a module group"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/grcjcx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query personal course scores on Web EAS (supports term/category filters and pagination)",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated Web EAS score list",
@@ -1192,12 +2663,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "content": {
                       "type": "object",
                       "properties": {
-                        "total": { "type": "integer", "example": 2 },
-                        "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebScoreRecord" } }
+                        "total": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "list": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/WebScoreRecord"
+                          }
+                        }
                       }
                     }
                   }
@@ -1205,112 +2687,228 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/getgpa": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch Web EAS cumulative GPA, weighted average (PJXFJ), and cohort rankings",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "GPA and ranking metrics",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/WebGpaSummary" }
+                "schema": {
+                  "$ref": "#/components/schemas/WebGpaSummary"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/qzcjcx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query midterm course scores on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated midterm scores" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated midterm scores"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/dyxwList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query major degree course scores list",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated major degree scores" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated major degree scores"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/yxwbhgList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query failed / not-yet-passed major courses list",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated failed courses list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated failed courses list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/bxkhgcjList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query passed required courses list",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated passed required courses" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated passed required courses"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/grcjcx/bkcxbjList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List retake / make-up exam status dictionary options",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Status dictionary options",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CodeLabelOption" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeLabelOption"
+                  }
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryqzcjlist": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List midterm scores summary table on credit progress page",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Midterm score summary array" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Midterm score summary array"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xiaoli/queryMonthList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query academic school calendar (months, teaching weeks, and holiday markers)",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Academic calendar payload with xnxqList and monthly week grids" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic calendar payload with xnxqList and monthly week grids"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/dq_xnxq": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch current active academic year and semester",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Current term envelope ({code, content: {XN, XNMC, XQ, XQMC}})" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current term envelope ({code, content: {XN, XNMC, XQ, XQMC}})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/kbfbsz/querydqxnxq": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch current published timetable academic term",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Published timetable term ({XN, XNXQ, XQ})" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published timetable term ({XN, XNXQ, XQ})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryKbjg": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query timetable structure and period start/end clock times",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Timetable period rules",
@@ -1319,45 +2917,93 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
-                    "content": { "type": "array", "items": { "$ref": "#/components/schemas/TimetablePeriodRule" } }
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TimetablePeriodRule"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryrclbdata": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List personal schedule category color codes for EAS floating calendar",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Schedule category list ([{COLOR, DM, MC, MC_EN}])" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedule category list ([{COLOR, DM, MC, MC_EN}])"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/querygrrclist": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List calendar date markers for personal EAS schedule",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Calendar day markers ([{Y, M, D, LB, LBMC, COLOR}])" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar day markers ([{Y, M, D, LB, LBMC, COLOR}])"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryrcxxlist": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query personal EAS schedule detail items",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Schedule detail items ([{ID, BT, NR, KCMC, KSJC, SJ, LB, COLOR}])" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedule detail items ([{ID, BT, NR, KCMC, KSJC, SJ, LB, COLOR}])"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/kscxtj/queryXsksByxhList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query structured personal exam schedule on Web EAS (includes seat number ZWH)",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated Web EAS exam schedule",
@@ -1366,29 +3012,55 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "total": { "type": "integer", "example": 2 },
-                    "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebExamRecord" } }
+                    "total": {
+                      "type": "integer",
+                      "example": 2
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebExamRecord"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryKssjdByPylx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List exam time-period filter options for Web exam inquiry",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Exam period options envelope" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exam period options envelope"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/cdkb/querycdzyleftzhou": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query weekly empty classrooms and room occupancy on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated classroom list",
@@ -1397,158 +3069,365 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "total": { "type": "integer", "example": 12 },
-                    "list": { "type": "array", "items": { "$ref": "#/components/schemas/WebClassroomPageItem" } }
+                    "total": {
+                      "type": "integer",
+                      "example": 12
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebClassroomPageItem"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/pksd/queryxiaoquList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List campus dictionary options for Web classroom lookup",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Campus code list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campus code list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/pksd/queryjxlList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List teaching building dictionary options on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Building code list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Building code list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/pksd/querycdlbList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List room category dictionary options on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Room category list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Room category list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/kck/kcxxwh/queryKcxxwhList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Search university-wide course catalog on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated course catalog results" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated course catalog results"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxktz/queryRwxxcxList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query university-wide course timetable tasks (undergraduate / postgraduate)",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated teaching task list (rwList)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated teaching task list (rwList)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxktz/queryXlcxList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query week and period filter metadata for school-wide timetable",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Period list (jclist) and week list (zclist)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Period list (jclist) and week list (zclist)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxkcq/queryCqjgcxList": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query course selection lottery results (xkxxList)",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxk/queryXkdqXnxq": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch active course selection term parameters on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxk/queryYxkc": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List enrolled courses and course-selection cart on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Enrolled courses and cart list (xkgwcList, kbjclist)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enrolled courses and cart list (xkgwcList, kbjclist)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/Xsxk/queryKxrw": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Search selectable course tasks on Web EAS",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated selectable course tasks with XsxkPage model" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated selectable course tasks with XsxkPage model"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/user/mk": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "List top-level EAS navigation menu modules for current user role",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Top-level menu module array" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top-level menu module array"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/user/getMknodeMore": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch nested EAS navigation menu items grouped by parent module code",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Map of parent qxdm to child menu items" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Map of parent qxdm to child menu items"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryTongZhiGongGao": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch EAS homepage announcements and notices",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Notice array ([{id, bt, nr, fj, fssj, sfzd}])" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notice array ([{id, bt, nr, fj, fssj, sfzd}])"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/component/queryShouCang": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch pinned shortcut links on EAS student homepage",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Favorite menu items array" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Favorite menu items array"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/UserManager/queryxszcxx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query semester registration status on EAS student homepage",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Registration status array (returns ['暂未开放'] outside registration window)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registration status array (returns ['暂未开放'] outside registration window)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/UserManager/querypdpj": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Check pending teaching evaluation tasks on EAS student homepage",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Pending evaluation tasks (empty outside evaluation window)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending evaluation tasks (empty outside evaluation window)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/xjgl/xjxxxg/queryBkxgxsxx": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Fetch detailed student academic status profile (sensitive personal data; read-only)",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Detailed student status record (must be anonymized in any example or log)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed student status record (must be anonymized in any example or log)"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/bysjcomponent/queryBynfxs": {
       "post": {
-        "tags": ["WebAcademic"],
+        "tags": [
+          "WebAcademic"
+        ],
         "summary": "Query graduation thesis / design stage open time windows",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Graduation project schedule windows for major/minor tracks" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Graduation project schedule windows for major/minor tracks"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     }
   }

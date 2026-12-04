@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HIT Teacher Directory & HOA/HITCS Course Resource API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Unofficial OpenAPI 3.1 spec for homepage.hit.edu.cn teacher directory and HOA/HITCS community course guide backend.",
     "license": {
       "name": "MIT",
@@ -20,8 +20,14 @@
     }
   ],
   "tags": [
-    { "name": "TeacherHomepage", "description": "homepage.hit.edu.cn search and profile endpoints" },
-    { "name": "HoaResources", "description": "HOA / HITCS course search, readme reading, validation, and PR contribution" }
+    {
+      "name": "TeacherHomepage",
+      "description": "homepage.hit.edu.cn search and profile endpoints"
+    },
+    {
+      "name": "HoaResources",
+      "description": "HOA / HITCS course search, readme reading, validation, and PR contribution"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -35,49 +41,121 @@
     "schemas": {
       "TeacherSearchItem": {
         "type": "object",
-        "required": ["id", "userName", "url"],
+        "required": [
+          "id",
+          "userName",
+          "url"
+        ],
         "properties": {
-          "id": { "type": "string", "example": "example-teacher-001" },
-          "userName": { "type": "string", "example": "王示例" },
-          "url": { "type": "string", "example": "wangshili" },
-          "department": { "type": "string", "example": "计算机科学与技术学院（深圳）" }
+          "id": {
+            "type": "string",
+            "example": "example-teacher-001"
+          },
+          "userName": {
+            "type": "string",
+            "example": "王示例"
+          },
+          "url": {
+            "type": "string",
+            "example": "wangshili"
+          },
+          "department": {
+            "type": "string",
+            "example": "计算机科学与技术学院（深圳）"
+          }
         }
       },
       "TeacherSearchResponse": {
         "type": "object",
-        "required": ["rows"],
+        "required": [
+          "rows"
+        ],
         "properties": {
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/TeacherSearchItem" }
+            "items": {
+              "$ref": "#/components/schemas/TeacherSearchItem"
+            }
           }
         }
       },
       "HoaCourseItem": {
         "type": "object",
-        "required": ["org", "repo", "code", "name"],
+        "required": [
+          "org",
+          "repo",
+          "code",
+          "name"
+        ],
         "properties": {
-          "org": { "type": "string", "example": "shenzhen" },
-          "repo": { "type": "string", "example": "COMP1001" },
-          "code": { "type": "string", "example": "COMP1001" },
-          "name": { "type": "string", "example": "数据结构与算法" },
-          "repo_type": { "type": "string", "enum": ["normal", "multi-project"], "example": "normal" },
-          "teachers": { "type": "array", "items": { "type": "string" }, "example": ["王示例", "李示例"] },
-          "aliases": { "type": "array", "items": { "type": "string" }, "example": ["DS", "数据结构"] }
+          "org": {
+            "type": "string",
+            "example": "shenzhen"
+          },
+          "repo": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "code": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "name": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "repo_type": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "multi-project"
+            ],
+            "example": "normal"
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "王示例",
+              "李示例"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "DS",
+              "数据结构"
+            ]
+          }
         }
       },
       "HoaSearchResponse": {
         "type": "object",
-        "required": ["ok", "data"],
+        "required": [
+          "ok",
+          "data"
+        ],
         "properties": {
-          "ok": { "type": "boolean", "example": true },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
           "data": {
             "type": "object",
-            "required": ["results"],
+            "required": [
+              "results"
+            ],
             "properties": {
               "results": {
                 "type": "array",
-                "items": { "$ref": "#/components/schemas/HoaCourseItem" }
+                "items": {
+                  "$ref": "#/components/schemas/HoaCourseItem"
+                }
               }
             }
           }
@@ -85,30 +163,57 @@
       },
       "HoaCourseReadResponse": {
         "type": "object",
-        "required": ["ok", "data"],
+        "required": [
+          "ok",
+          "data"
+        ],
         "properties": {
-          "ok": { "type": "boolean", "example": true },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
           "data": {
             "type": "object",
-            "required": ["result"],
+            "required": [
+              "result"
+            ],
             "properties": {
               "result": {
                 "type": "object",
                 "properties": {
-                  "readme_toml": { "type": "string" },
-                  "readme_md": { "type": "string" },
+                  "readme_toml": {
+                    "type": "string"
+                  },
+                  "readme_md": {
+                    "type": "string"
+                  },
                   "summary": {
                     "type": "object",
                     "properties": {
                       "meta": {
                         "type": "object",
                         "properties": {
-                          "repo_type": { "type": "string", "example": "normal" }
+                          "repo_type": {
+                            "type": "string",
+                            "example": "normal"
+                          }
                         }
                       },
-                      "teachers": { "type": "array", "items": { "type": "string" } },
-                      "sections": { "type": "object" },
-                      "courses": { "type": "array", "items": { "type": "object" } }
+                      "teachers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "sections": {
+                        "type": "object"
+                      },
+                      "courses": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
                     }
                   }
                 }
@@ -119,29 +224,81 @@
       },
       "HoaValidateResponse": {
         "type": "object",
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "properties": {
-          "ok": { "type": "boolean", "example": true },
-          "toml": { "type": "string" },
-          "normalized_readme_md": { "type": "string" }
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "toml": {
+            "type": "string"
+          },
+          "normalized_readme_md": {
+            "type": "string"
+          }
         }
       },
       "HoaSubmitResponse": {
         "type": "object",
-        "required": ["ok", "data"],
+        "required": [
+          "ok",
+          "data"
+        ],
         "properties": {
-          "ok": { "type": "boolean", "example": true },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
           "data": {
             "type": "object",
             "properties": {
               "pr": {
                 "type": "object",
                 "properties": {
-                  "url": { "type": "string", "format": "uri", "example": "https://github.com/HITSZ-OpenAuto/COMP1001/pull/1" },
-                  "number": { "type": "integer", "example": 1 }
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://github.com/HITSZ-OpenAuto/COMP1001/pull/1"
+                  },
+                  "number": {
+                    "type": "integer",
+                    "example": 1
+                  }
                 }
               }
             }
+          }
+        }
+      },
+      "HoaPreviewResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "object"
+              },
+              "base": {
+                "type": "object"
+              }
+            }
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         }
       }
@@ -150,46 +307,82 @@
   "paths": {
     "/hompage/findTeachersByName.do": {
       "get": {
-        "tags": ["TeacherHomepage"],
+        "tags": [
+          "TeacherHomepage"
+        ],
         "summary": "Search HIT faculty by name (note upstream path spelling 'hompage')",
         "parameters": [
-          { "name": "userName", "in": "query", "required": true, "schema": { "type": "string", "example": "王示例" } }
+          {
+            "name": "userName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "王示例"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Matching faculty list",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TeacherSearchResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherSearchResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/{teacherUrl}": {
       "get": {
-        "tags": ["TeacherHomepage"],
+        "tags": [
+          "TeacherHomepage"
+        ],
         "summary": "Fetch teacher homepage HTML for bio and contact extraction",
         "parameters": [
-          { "name": "teacherUrl", "in": "path", "required": true, "schema": { "type": "string", "example": "wangshili" } },
-          { "name": "id", "in": "query", "required": true, "schema": { "type": "string", "example": "example-teacher-001" } }
+          {
+            "name": "teacherUrl",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "wangshili"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "example-teacher-001"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Faculty profile HTML document",
             "content": {
               "text/html": {
-                "schema": { "type": "string" }
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/TeacherHome/teacherBody.do": {
       "post": {
-        "tags": ["TeacherHomepage"],
+        "tags": [
+          "TeacherHomepage"
+        ],
         "summary": "Fetch tabbed HTML sections for a faculty member",
         "requestBody": {
           "required": true,
@@ -197,9 +390,14 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["id"],
+                "required": [
+                  "id"
+                ],
                 "properties": {
-                  "id": { "type": "string", "example": "example-teacher-001" }
+                  "id": {
+                    "type": "string",
+                    "example": "example-teacher-001"
+                  }
                 }
               }
             }
@@ -210,28 +408,83 @@
             "description": "HTML tab body fragment",
             "content": {
               "text/html": {
-                "schema": { "type": "string" }
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/search-teacher-by-phoneticize": {
+      "get": {
+        "tags": [
+          "TeacherHomepage"
+        ],
+        "summary": "Open HIT teacher phoneticize / keyword search HTML fallback page",
+        "parameters": [
+          {
+            "name": "condition",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "王示例"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML teacher search results page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/v1/courses:search": {
       "post": {
-        "tags": ["HoaResources"],
+        "tags": [
+          "HoaResources"
+        ],
         "summary": "Search HOA / HITCS course resource repositories",
-        "security": [{ "HoaOptionalHeader": [] }],
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["keyword"],
+                "required": [
+                  "keyword"
+                ],
                 "properties": {
-                  "keyword": { "type": "string", "example": "数据结构" },
-                  "campus": { "type": "string", "enum": ["", "shenzhen", "harbin", "weihai"], "default": "" }
+                  "keyword": {
+                    "type": "string",
+                    "example": "数据结构"
+                  },
+                  "campus": {
+                    "type": "string",
+                    "enum": [
+                      "",
+                      "shenzhen",
+                      "harbin",
+                      "weihai"
+                    ],
+                    "default": ""
+                  }
                 }
               }
             }
@@ -242,35 +495,62 @@
             "description": "Search results envelope",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HoaSearchResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HoaSearchResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/v1/course:read": {
       "post": {
-        "tags": ["HoaResources"],
+        "tags": [
+          "HoaResources"
+        ],
         "summary": "Read course README markdown, TOML source, and section structure",
-        "security": [{ "HoaOptionalHeader": [] }],
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["target"],
+                "required": [
+                  "target"
+                ],
                 "properties": {
                   "target": {
                     "type": "object",
-                    "required": ["campus", "course_code"],
+                    "required": [
+                      "campus",
+                      "course_code"
+                    ],
                     "properties": {
-                      "campus": { "type": "string", "enum": ["shenzhen", "harbin", "weihai"] },
-                      "course_code": { "type": "string", "example": "COMP1001" }
+                      "campus": {
+                        "type": "string",
+                        "enum": [
+                          "shenzhen",
+                          "harbin",
+                          "weihai"
+                        ]
+                      },
+                      "course_code": {
+                        "type": "string",
+                        "example": "COMP1001"
+                      }
                     }
                   },
-                  "include_toml": { "type": "boolean", "default": true }
+                  "include_toml": {
+                    "type": "boolean",
+                    "default": true
+                  }
                 }
               }
             }
@@ -281,31 +561,60 @@
             "description": "Course README and structure summary",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HoaCourseReadResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HoaCourseReadResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/v1/courses/readme/validate": {
       "post": {
-        "tags": ["HoaResources"],
+        "tags": [
+          "HoaResources"
+        ],
         "summary": "Validate course README markdown and convert to normalized TOML",
-        "security": [{ "HoaOptionalHeader": [] }],
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["repo_name", "course_code", "course_name", "repo_type", "readme_md"],
+                "required": [
+                  "repo_name",
+                  "course_code",
+                  "course_name",
+                  "repo_type",
+                  "readme_md"
+                ],
                 "properties": {
-                  "repo_name": { "type": "string", "example": "shenzhen/COMP1001" },
-                  "course_code": { "type": "string", "example": "COMP1001" },
-                  "course_name": { "type": "string", "example": "数据结构与算法" },
-                  "repo_type": { "type": "string", "example": "normal" },
-                  "readme_md": { "type": "string" }
+                  "repo_name": {
+                    "type": "string",
+                    "example": "shenzhen/COMP1001"
+                  },
+                  "course_code": {
+                    "type": "string",
+                    "example": "COMP1001"
+                  },
+                  "course_name": {
+                    "type": "string",
+                    "example": "数据结构与算法"
+                  },
+                  "repo_type": {
+                    "type": "string",
+                    "example": "normal"
+                  },
+                  "readme_md": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -316,37 +625,135 @@
             "description": "Validation result",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HoaValidateResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HoaValidateResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
-    "/v1/course:submit": {
+    "/v1/course:preview": {
       "post": {
-        "tags": ["HoaResources"],
-        "summary": "Submit structured course guide edits and open a community PR",
-        "security": [{ "HoaOptionalHeader": [] }],
+        "tags": [
+          "HoaResources"
+        ],
+        "summary": "Preview structured course guide edits without creating a GitHub PR",
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["target", "ops", "idempotency_key"],
+                "required": [
+                  "target",
+                  "ops"
+                ],
                 "properties": {
                   "target": {
                     "type": "object",
-                    "required": ["campus", "course_code"],
+                    "required": [
+                      "campus",
+                      "course_code"
+                    ],
                     "properties": {
-                      "campus": { "type": "string", "example": "shenzhen" },
-                      "course_code": { "type": "string", "example": "COMP1001" },
-                      "course_name": { "type": "string", "example": "数据结构与算法" }
+                      "campus": {
+                        "type": "string",
+                        "example": "shenzhen"
+                      },
+                      "course_code": {
+                        "type": "string",
+                        "example": "COMP1001"
+                      }
                     }
                   },
-                  "ops": { "type": "array", "items": { "type": "object" } },
-                  "idempotency_key": { "type": "string", "format": "uuid" }
+                  "ops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dry-run preview result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoaPreviewResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/v1/course:submit": {
+      "post": {
+        "tags": [
+          "HoaResources"
+        ],
+        "summary": "Submit structured course guide edits and open a community PR",
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "target",
+                  "ops",
+                  "idempotency_key"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "required": [
+                      "campus",
+                      "course_code"
+                    ],
+                    "properties": {
+                      "campus": {
+                        "type": "string",
+                        "example": "shenzhen"
+                      },
+                      "course_code": {
+                        "type": "string",
+                        "example": "COMP1001"
+                      },
+                      "course_name": {
+                        "type": "string",
+                        "example": "数据结构与算法"
+                      }
+                    }
+                  },
+                  "ops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
                 }
               }
             }
@@ -357,22 +764,56 @@
             "description": "Created pull request metadata",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/HoaSubmitResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/HoaSubmitResponse"
+                }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/v1/pr:lookup": {
       "get": {
-        "tags": ["HoaResources"],
+        "tags": [
+          "HoaResources"
+        ],
         "summary": "Lookup status of a previously submitted HOA pull request",
-        "security": [{ "HoaOptionalHeader": [] }],
+        "security": [
+          {
+            "HoaOptionalHeader": []
+          }
+        ],
         "parameters": [
-          { "name": "org", "in": "query", "required": true, "schema": { "type": "string", "example": "HITSZ-OpenAuto" } },
-          { "name": "repo", "in": "query", "required": true, "schema": { "type": "string", "example": "COMP1001" } },
-          { "name": "number", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1, "example": 1 } }
+          {
+            "name": "org",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "HITSZ-OpenAuto"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "COMP1001"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 1
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -381,16 +822,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["ok", "data"],
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
                   "properties": {
-                    "ok": { "type": "boolean", "example": true },
-                    "data": { "type": "object" }
+                    "ok": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object"
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     }
   }

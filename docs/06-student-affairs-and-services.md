@@ -46,9 +46,13 @@
 - **CAS 入口**：访问 `https://info.hitsz.edu.cn/` -> `/system/resource/code/auth/caslogin.jsp?owner=<owner_id>` -> 落至 `http://info.hitsz.edu.cn/index.jsp`（VSB 博达网站群，纯服务端渲染 JSP）。
 - **日常通知优先建议**：若只需要「工作通知 / 会议活动 / 公告公示 / 校区要闻 / 综合信息」的 JSON 数据，建议优先使用综合门户 [`dxcdp.hitsz.edu.cn/portal-api/info/*`](03-campus-portal.md)；需要完整 24 栏目或正文/高级检索时再访问 `info.hitsz.edu.cn`。
 - **核心路由**：
-  - 栏目列表：`GET /list.jsp?urltype=tree.TreeTempUrl&wbtreeid=<id>`
+  - 栏目列表：`GET /list.jsp?urltype=tree.TreeTempUrl&wbtreeid=<id>&PAGENUM=<page>`（第 1 页可省略 `PAGENUM`，第 2 页起传入 `PAGENUM=2` 等）
   - 正文详情：`GET /content.jsp?urltype=news.NewsContentUrl&wbtreeid=<id>&wbnewsid=<news_id>`
   - 高级检索：`POST /gjjslby.jsp?wbtreeid=1021`（表单键：`INTEXT`, `condition`, `fromtime`, `totime`, `wbnewsfield`, `Find`, `entrymode`, `INTEXT2`, `news_search_code`, `wbtreeids`）
+
+### 3.1 校区官网公开学术讲座 (`http://www.hitsz.edu.cn`)
+
+- **免登录公开接口（HTML 列表）**：`GET http://www.hitsz.edu.cn/article/id-78.html?maxPageItems=<size>&keywords=&pager.offset=<offset>`（建议带 `X-Requested-With: XMLHttpRequest`），解析 `ul[class^=lecture_n] li` 可提取讲座标题、相对详情链接 `/{articlePath}`、主讲人、讲座时间、地点与发布日期。
 - **完整 24 栏目 `wbtreeid` 映射**：
   - 主分类：信息汇总 `1053`、工作通知 `1023`、会议活动 `1024`、公告公示 `1025`、综合信息 `1026`
   - 部门专栏：党务工作 `1027`、内审工作 `1083`、教务教学 `1028`、科学研究 `1029`、学生工作 `1030`、群团工作 `1031`、招生就业 `1032`、发展规划 `1033`、人力资源 `1034`、国际合作 `1035`、财务信息 `1036`、资产管理 `1037`、实验教学 `1038`、网络安全 `1039`、档案信息 `1040`、继续教育 `1041`、校友工作 `1042`、综合事务 `1043`、生活服务 `1044`

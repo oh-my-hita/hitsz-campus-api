@@ -39,6 +39,9 @@ Cookie: route=example-route-placeholder; JSESSIONID=example-session-placeholder
 | 功能 | 方法与路径 | 请求格式与关键字段 | 响应要点 |
 | --- | --- | --- | --- |
 | 登录态校验 / 学期列表 | `POST /app/commapp/queryxnxqlist` | 空表单 | `code == 200`；`content[].{XN, XQ, XNXQMC, SFDQXQ}`（`SFDQXQ == "1"` 为当前学期） |
+| 学期周次列表 | `POST /app/commapp/queryzclistbyxnxq` | JSON `{"xn":"2025-2026","xq":"2"}` | `content[].{ZCMC, ZC}`（按周课表前置接口，通常返回 1~18 周，并可能刷新 `JSESSIONID`） |
+| 按天课表 | `POST /app/kbrcbyapp/querykbrcbyday` | Form `nyr=2026-03-09` | `content[].{DJ, KSJC, JSJC, XJ, JTSJ, kbrc[{CDMC, XB, KCMC, KCMC_EN}]}` |
+| 日期范围课表总览 | `POST /app/kbrcbyapp/querykbrczong` | Form `nyr=2026-03-09` | `content[].{XN, XQ, XQJ, RQ, kbrc[{XB, KCMC, KCMC_EN, RQ}]}` |
 | 按周课表矩阵 & 开学日期 | `POST /app/Kbcx/query` | JSON `{"xn":"2025-2026","xq":"2","zc":"1","type":"json"}` | `content[]` 含 `rqList[].RQ`（第 1 周首项即学期开始周一）、`jcList[].{KSJC,JSJC,SJ}`、`kcxxList[]` |
 | 已选课程 | `POST /app/Xsxk/queryYxkc?_lang=zh_CN` | JSON `{RoleCode, p_pylx, p_xn, p_xq, p_xnxq, p_gjz, p_kc_gjz, p_xkfsdm}` | 返回数组可能位于 `yxkcList`、`content`、`data` 或 `content.<动态键>`，字段含 `kcdm, kcmc, kkyxmc, xf, kcxzmc, DGJSMC/SKJS` |
 | 课程成绩 | `POST /app/cjgl/xscjList?_lang=zh_CN` | JSON `{"xn","xq","qzqmFlag":"qm"\|"qz","type":"json"}` | `qm`=期末/总评，`qz`=期中/补考；`content[].{kcdm, kcmc, xf, zf, kcxz, kclb, xnxq, khfs}` |

@@ -1,25 +1,25 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **6 份 OpenAPI 3.1 规范**、**154 条唯一路径**、**156 个 HTTP 操作**。
+> 当前共收录 **6 份 OpenAPI 3.1 规范**、**161 条唯一路径**、**163 个 HTTP 操作**。
 
 ## 快速导航
 
 | 规范文件 | 覆盖系统 | 路径数 | 操作数 | 详细协议文档 |
 | --- | --- | ---: | ---: | --- |
-| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 64 | 64 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 67 | 67 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 20 | 20 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 24 | 24 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 26 | 26 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 10 | 10 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
-| [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 8 | 8 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
+| [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 10 | 10 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
 ---
 
 <a id="eas"></a>
 ## 教务系统 EAS（移动端 & Web 端核心）
 
-- **OpenAPI 规范**：[`openapi/eas.openapi.json`](../openapi/eas.openapi.json)（v1.1.0）
+- **OpenAPI 规范**：[`openapi/eas.openapi.json`](../openapi/eas.openapi.json)（v1.2.0）
 - **协议与避坑文档**：[`docs/02-eas-academic.md`](02-eas-academic.md)
 - **典型基址**：`https://mjw.hitsz.edu.cn/incoSpringBoot` / `https://jw.hitsz.edu.cn` / `https://jw-hitsz-edu-cn.hitsz.edu.cn`
 
@@ -36,6 +36,9 @@
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
 | `POST` | `/app/commapp/queryxnxqlist` | `EasBearer` | 已确认 | 查询学期列表并校验移动端登录态 |
+| `POST` | `/app/commapp/queryzclistbyxnxq` | `EasBearer` | 已确认 | 查询指定学期的教学周次列表（1~18 周，按周课表前置） |
+| `POST` | `/app/kbrcbyapp/querykbrcbyday` | `EasBearer` | 已确认 | 按指定日期查询单日课表节次（同时刷新 JSESSIONID） |
+| `POST` | `/app/kbrcbyapp/querykbrczong` | `EasBearer` | 已确认 | 按日期查询多日课表总览列表（移动端） |
 | `POST` | `/app/Kbcx/query` | `EasBearer` | 已确认 | 查询按周课表矩阵、开学日期与节次时间 |
 | `POST` | `/app/Xsxk/queryYxkc` | `EasBearer` | 已确认 | 查询某学期已选课程列表（移动端） |
 | `POST` | `/app/cjgl/xscjList` | `EasBearer` | 已确认 | 查询个人期末/期中课程成绩（移动端） |
@@ -220,9 +223,9 @@
 <a id="campus-services"></a>
 ## 学工系统、一站式服务大厅、信息网、教学云、公寓与学费
 
-- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.0.0）
+- **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.1.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn`
 
 ### 学工系统 (`xuegong.hitsz.edu.cn`)
 
@@ -254,6 +257,13 @@
 | `GET` | `/list.jsp` | `CasServiceCookie` | 已确认 | 获取办公信息网指定栏目（wbtreeid）HTML 通知列表 |
 | `GET` | `/content.jsp` | `CasServiceCookie` | 已确认 | 获取办公信息网指定文章（wbnewsid）HTML 正文 |
 | `POST` | `/gjjslby.jsp` | `CasServiceCookie` | 已确认 | 执行办公信息网关键字与时间范围高级检索 |
+
+### 校区官网公开学术讲座与新闻 (`www.hitsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/article/id-78.html` | 公开 / 见文档 | 已确认 | 抓取校区官网公开学术讲座列表 HTML（免登录） |
+| `GET` | `/article/{articlePath}` | 公开 / 见文档 | 已确认 | 抓取校区官网公开讲座或新闻正文 HTML（免登录） |
 
 ### 一体化教学云平台 (`jxypt.hitsz.edu.cn`)
 
@@ -312,7 +322,7 @@
 <a id="teacher-resources"></a>
 ## 教师主页目录 & HOA/HITCS 课程攻略
 
-- **OpenAPI 规范**：[`openapi/teacher-resources.openapi.json`](../openapi/teacher-resources.openapi.json)（v1.0.0）
+- **OpenAPI 规范**：[`openapi/teacher-resources.openapi.json`](../openapi/teacher-resources.openapi.json)（v1.1.0）
 - **协议与避坑文档**：[`docs/05-teacher-and-resources.md`](05-teacher-and-resources.md)
 - **典型基址**：`https://homepage.hit.edu.cn` / `https://hoa-api.example.edu.cn`
 
@@ -323,6 +333,7 @@
 | `GET` | `/hompage/findTeachersByName.do` | 公开 / 见文档 | 已确认 | 按姓名检索哈工大教师列表（注意上游拼写 hompage） |
 | `GET` | `/{teacherUrl}` | 公开 / 见文档 | 已确认 | 抓取教师个人主页 HTML 提取简介与联系方式 |
 | `POST` | `/TeacherHome/teacherBody.do` | 公开 / 见文档 | 已确认 | 按栏目拉取教师主页分栏 HTML 内容 |
+| `GET` | `/search-teacher-by-phoneticize` | 公开 / 见文档 | 已确认 | 打开哈工大教师拼音/关键字检索公开回退页 HTML |
 
 ### HOA / HITCS 课程攻略与 PR 共建
 
@@ -331,5 +342,6 @@
 | `POST` | `/v1/courses:search` | `HoaOptionalHeader` | 已确认 | 搜索 HOA / HITCS 开源课程攻略仓库 |
 | `POST` | `/v1/course:read` | `HoaOptionalHeader` | 已确认 | 读取课程攻略 README Markdown、TOML 与章节结构 |
 | `POST` | `/v1/courses/readme/validate` | `HoaOptionalHeader` | 已确认 | 校验课程攻略 Markdown 并转换为标准 TOML |
+| `POST` | `/v1/course:preview` | `HoaOptionalHeader` | 已确认 | 预览结构化课程攻略修订差异（Dry-Run，不创建 PR） |
 | `POST` | `/v1/course:submit` | `HoaOptionalHeader` | 已确认 | 提交结构化课程攻略修订并自动发起社区 PR |
 | `GET` | `/v1/pr:lookup` | `HoaOptionalHeader` | 已确认 | 查询已提交 HOA 攻略 PR 的审核与合并状态 |

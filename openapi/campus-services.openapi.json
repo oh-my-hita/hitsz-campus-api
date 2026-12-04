@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HITSZ Student Affairs, Service Hall & Campus Subsystems API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Unofficial OpenAPI 3.1 spec covering Student Affairs (xuegong.hitsz.edu.cn), One-Stop Service Hall (i.hitsz.edu.cn), Office Info Portal (info.hitsz.edu.cn), Cloud Teaching Platform (jxypt.hitsz.edu.cn), Dormitory Portal (gongyu.hitsz.edu.cn), and Tuition Inquiry (xuefei.hitsz.edu.cn:8333).",
     "license": {
       "name": "MIT",
@@ -33,15 +33,41 @@
     {
       "url": "https://xuefei.hitsz.edu.cn:8333",
       "description": "Tuition Fee Inquiry Portal (Read-only SSR HTML, CAS SSO)"
+    },
+    {
+      "url": "http://www.hitsz.edu.cn",
+      "description": "HITSZ Public Website (Unauthenticated Academic Lectures & News HTML)"
     }
   ],
   "tags": [
-    { "name": "Xuegong", "description": "Student affairs profile, workflow timelines, scholarships, honors, and leave records" },
-    { "name": "ServiceHall", "description": "One-stop campus service catalog and personal todo/done workflow tasks" },
-    { "name": "CampusInfo", "description": "info.hitsz.edu.cn 24-channel notice lists, details, and search" },
-    { "name": "TeachingCloud", "description": "jxypt.hitsz.edu.cn course hub, videos, slides, homework, and evaluation checks" },
-    { "name": "Dormitory", "description": "gongyu.hitsz.edu.cn CAS callback, announcements, user messages, and safety checks" },
-    { "name": "Tuition", "description": "xuefei.hitsz.edu.cn:8333 read-only student fee records" }
+    {
+      "name": "Xuegong",
+      "description": "Student affairs profile, workflow timelines, scholarships, honors, and leave records"
+    },
+    {
+      "name": "ServiceHall",
+      "description": "One-stop campus service catalog and personal todo/done workflow tasks"
+    },
+    {
+      "name": "CampusInfo",
+      "description": "info.hitsz.edu.cn 24-channel notice lists, details, and search"
+    },
+    {
+      "name": "PublicCampus",
+      "description": "www.hitsz.edu.cn unauthenticated academic lectures and campus news pages"
+    },
+    {
+      "name": "TeachingCloud",
+      "description": "jxypt.hitsz.edu.cn course hub, videos, slides, homework, and evaluation checks"
+    },
+    {
+      "name": "Dormitory",
+      "description": "gongyu.hitsz.edu.cn CAS callback, announcements, user messages, and safety checks"
+    },
+    {
+      "name": "Tuition",
+      "description": "xuefei.hitsz.edu.cn:8333 read-only student fee records"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -60,47 +86,114 @@
     "schemas": {
       "XuegongEnvelope": {
         "type": "object",
-        "required": ["isSuccess"],
+        "required": [
+          "isSuccess"
+        ],
         "properties": {
-          "isSuccess": { "type": "boolean", "example": true },
-          "msg": { "type": "string", "example": "" },
+          "isSuccess": {
+            "type": "boolean",
+            "example": true
+          },
+          "msg": {
+            "type": "string",
+            "example": ""
+          },
           "module": {}
         }
       },
       "XuegongApplicationProgress": {
         "type": "object",
         "properties": {
-          "slid": { "type": "string", "example": "sl-2026-0001" },
-          "sqlx": { "type": "string", "example": "jxj" },
-          "sqmc": { "type": "string", "example": "2025-2026学年学业奖学金申请" },
-          "dqhj": { "type": "integer", "example": 2 },
-          "url": { "type": "string", "example": "/xs/jxjsqls?jg=u" }
+          "slid": {
+            "type": "string",
+            "example": "sl-2026-0001"
+          },
+          "sqlx": {
+            "type": "string",
+            "example": "jxj"
+          },
+          "sqmc": {
+            "type": "string",
+            "example": "2025-2026学年学业奖学金申请"
+          },
+          "dqhj": {
+            "type": "integer",
+            "example": 2
+          },
+          "url": {
+            "type": "string",
+            "example": "/xs/jxjsqls?jg=u"
+          }
         }
       },
       "ServiceHallCatalogItem": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "example": "srv-001" },
-          "name": { "type": "string", "example": "在读证明自助打印" },
-          "appName": { "type": "string", "example": "教务部" },
-          "way": { "type": "string", "example": "xsbl" },
-          "role": { "type": "string", "example": "学生" },
-          "evaluateScore": { "type": ["number", "string"], "example": 5.0 }
+          "id": {
+            "type": "string",
+            "example": "srv-001"
+          },
+          "name": {
+            "type": "string",
+            "example": "在读证明自助打印"
+          },
+          "appName": {
+            "type": "string",
+            "example": "教务部"
+          },
+          "way": {
+            "type": "string",
+            "example": "xsbl"
+          },
+          "role": {
+            "type": "string",
+            "example": "学生"
+          },
+          "evaluateScore": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "example": 5.0
+          }
         }
       },
       "ServiceHallTaskPage": {
         "type": "object",
-        "required": ["code", "content"],
+        "required": [
+          "code",
+          "content"
+        ],
         "properties": {
-          "code": { "type": "string", "example": "0" },
-          "msg": { "type": "string", "example": "success" },
+          "code": {
+            "type": "string",
+            "example": "0"
+          },
+          "msg": {
+            "type": "string",
+            "example": "success"
+          },
           "content": {
             "type": "object",
             "properties": {
-              "count": { "type": "integer", "example": 1 },
-              "pageNo": { "type": "integer", "example": 1 },
-              "pageSize": { "type": "integer", "example": 10 },
-              "list": { "type": "array", "items": { "type": "object" } }
+              "count": {
+                "type": "integer",
+                "example": 1
+              },
+              "pageNo": {
+                "type": "integer",
+                "example": 1
+              },
+              "pageSize": {
+                "type": "integer",
+                "example": 10
+              },
+              "list": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
             }
           }
         }
@@ -110,48 +203,93 @@
   "paths": {
     "/center/getjbxx": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "Fetch student basic profile and counselor metadata on Xuegong",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Profile envelope ({isSuccess, module: {YHID, XM, XYMC, NJ, XSLB, FDYXM, SFZYZ}})",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/XuegongEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XuegongEnvelope"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/center/getXsdb": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "List pending student affairs todo items",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Pending todos envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/XuegongEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XuegongEnvelope"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/center/gettsxx": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "Fetch unread notification count (module.XXSL)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Unread count envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/XuegongEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XuegongEnvelope"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/center/getwdsq": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "Fetch live approval workflow timelines for student affairs applications",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Application timeline array inside module",
@@ -160,53 +298,233 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "isSuccess": { "type": "boolean" },
-                    "module": { "type": "array", "items": { "$ref": "#/components/schemas/XuegongApplicationProgress" } }
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/XuegongApplicationProgress"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/xs/jxjsqls/getjxjls": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "List historical scholarship application records",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "Scholarship history inside module.data" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scholarship history inside module.data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/xs/rychsqls/getrychls": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "List historical honor title application records",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "Honor history inside module.data" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Honor history inside module.data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "List student leave and return-to-campus approval records",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "Leave records inside module.data" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leave records inside module.data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/xtgl/nddmbgl/getndlist": {
       "post": {
-        "tags": ["Xuegong"],
+        "tags": [
+          "Xuegong"
+        ],
         "summary": "List academic year dictionary options for Xuegong filters",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "Academic year dictionary array ([{id, nddm, ndmc, kssj, jssj}])" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic year dictionary array ([{id, nddm, ndmc, kssj, jssj}])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nddm": {
+                        "type": "string",
+                        "example": "2025-2026"
+                      },
+                      "ndmc": {
+                        "type": "string",
+                        "example": "2025-2026学年"
+                      },
+                      "kssj": {
+                        "type": "string"
+                      },
+                      "jssj": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/service/a/service/center/list": {
       "post": {
-        "tags": ["ServiceHall"],
+        "tags": [
+          "ServiceHall"
+        ],
         "summary": "Search paginated one-stop campus service catalog (12 departments, 150 services)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated service catalog",
@@ -215,12 +533,24 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": ["string", "integer"] },
+                    "code": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
                     "content": {
                       "type": "object",
                       "properties": {
-                        "count": { "type": "integer" },
-                        "list": { "type": "array", "items": { "$ref": "#/components/schemas/ServiceHallCatalogItem" } }
+                        "count": {
+                          "type": "integer"
+                        },
+                        "list": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ServiceHallCatalogItem"
+                          }
+                        }
                       }
                     }
                   }
@@ -228,97 +558,343 @@
               }
             }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/service/a/person/task/need": {
       "get": {
-        "tags": ["ServiceHall"],
+        "tags": [
+          "ServiceHall"
+        ],
         "summary": "List pending todo tasks in One-Stop Service Hall",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNo", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "pageNo",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Pending tasks page",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ServiceHallTaskPage" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHallTaskPage"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/service/a/person/task/done": {
       "get": {
-        "tags": ["ServiceHall"],
+        "tags": [
+          "ServiceHall"
+        ],
         "summary": "List completed tasks in One-Stop Service Hall",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNo", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "pageNo",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Completed tasks page",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ServiceHallTaskPage" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHallTaskPage"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/service/a/person/mytask": {
       "get": {
-        "tags": ["ServiceHall"],
+        "tags": [
+          "ServiceHall"
+        ],
         "summary": "List tasks initiated by the current user in One-Stop Service Hall",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "pageNo", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "pageNo",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Initiated tasks page",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ServiceHallTaskPage" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHallTaskPage"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/service/a/person/recommend": {
       "post": {
-        "tags": ["ServiceHall"],
+        "tags": [
+          "ServiceHall"
+        ],
         "summary": "Fetch recommended campus services for current user",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "Recommended services envelope" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommended services envelope"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/list.jsp": {
       "get": {
-        "tags": ["CampusInfo"],
-        "summary": "Fetch server-rendered HTML notice list for a channel wbtreeid on info.hitsz.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
-        "parameters": [
-          { "name": "urltype", "in": "query", "required": true, "schema": { "type": "string", "const": "tree.TreeTempUrl" } },
-          { "name": "wbtreeid", "in": "query", "required": true, "description": "Channel ID (e.g. 1053=信息汇总, 1023=工作通知, 1028=教务教学)", "schema": { "type": "integer", "example": 1023 } }
+        "tags": [
+          "CampusInfo"
         ],
-        "responses": { "200": { "description": "Server-rendered JSP HTML page" } }
+        "summary": "Fetch server-rendered HTML notice list for a channel wbtreeid on info.hitsz.edu.cn",
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "urltype",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "tree.TreeTempUrl"
+            }
+          },
+          {
+            "name": "wbtreeid",
+            "in": "query",
+            "required": true,
+            "description": "Channel ID (e.g. 1053=信息汇总, 1023=工作通知, 1028=教务教学)",
+            "schema": {
+              "type": "integer",
+              "example": 1023
+            }
+          },
+          {
+            "name": "PAGENUM",
+            "in": "query",
+            "required": false,
+            "description": "Optional 1-based page number (omit for page 1; pass PAGENUM=2, 3, ... for subsequent pages).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-rendered JSP HTML page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/article/id-78.html": {
+      "get": {
+        "tags": [
+          "PublicCampus"
+        ],
+        "summary": "Fetch public HITSZ academic lectures list HTML from www.hitsz.edu.cn (no login required)",
+        "parameters": [
+          {
+            "name": "maxPageItems",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "keywords",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "pager.offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page containing ul[class^=lecture_n] li lecture items",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
+      }
+    },
+    "/article/{articlePath}": {
+      "get": {
+        "tags": [
+          "PublicCampus"
+        ],
+        "summary": "Fetch public HITSZ campus lecture or news detail HTML from www.hitsz.edu.cn",
+        "parameters": [
+          {
+            "name": "articlePath",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "view/id-10001.html"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public campus article HTML document",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/content.jsp": {
       "get": {
-        "tags": ["CampusInfo"],
-        "summary": "Fetch server-rendered HTML notice detail page on info.hitsz.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
-        "parameters": [
-          { "name": "urltype", "in": "query", "required": true, "schema": { "type": "string", "const": "news.NewsContentUrl" } },
-          { "name": "wbtreeid", "in": "query", "required": true, "schema": { "type": "integer", "example": 1023 } },
-          { "name": "wbnewsid", "in": "query", "required": true, "schema": { "type": "integer", "example": 10001 } }
+        "tags": [
+          "CampusInfo"
         ],
-        "responses": { "200": { "description": "Article HTML content" } }
+        "summary": "Fetch server-rendered HTML notice detail page on info.hitsz.edu.cn",
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "urltype",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "news.NewsContentUrl"
+            }
+          },
+          {
+            "name": "wbtreeid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1023
+            }
+          },
+          {
+            "name": "wbnewsid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 10001
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article HTML content"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/gjjslby.jsp": {
       "post": {
-        "tags": ["CampusInfo"],
+        "tags": [
+          "CampusInfo"
+        ],
         "summary": "Run advanced keyword/date search on info.hitsz.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "wbtreeid", "in": "query", "required": true, "schema": { "type": "integer", "default": 1021 } }
+          {
+            "name": "wbtreeid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "default": 1021
+            }
+          }
         ],
         "requestBody": {
           "content": {
@@ -326,23 +902,46 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "INTEXT": { "type": "string", "example": "选课" },
-                  "fromtime": { "type": "string", "example": "2026-01-01" },
-                  "totime": { "type": "string", "example": "2026-12-31" },
-                  "wbtreeids": { "type": "string", "example": "1023" }
+                  "INTEXT": {
+                    "type": "string",
+                    "example": "选课"
+                  },
+                  "fromtime": {
+                    "type": "string",
+                    "example": "2026-01-01"
+                  },
+                  "totime": {
+                    "type": "string",
+                    "example": "2026-12-31"
+                  },
+                  "wbtreeids": {
+                    "type": "string",
+                    "example": "1023"
+                  }
                 }
               }
             }
           }
         },
-        "responses": { "200": { "description": "Search results HTML page" } }
+        "responses": {
+          "200": {
+            "description": "Search results HTML page"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/ve/back/rp/common/rpIndex.shtml": {
       "get": {
-        "tags": ["TeachingCloud"],
+        "tags": [
+          "TeachingCloud"
+        ],
         "summary": "Access jxypt course hub and per-course modules routed by method parameter",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "method",
@@ -361,79 +960,210 @@
               ]
             }
           },
-          { "name": "sessionId", "in": "query", "schema": { "type": "string" } },
-          { "name": "courseId", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "sessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Server-rendered course module HTML page" } }
+        "responses": {
+          "200": {
+            "description": "Server-rendered course module HTML page"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/ve/back/evalManage.shtml": {
       "post": {
-        "tags": ["TeachingCloud"],
+        "tags": [
+          "TeachingCloud"
+        ],
         "summary": "Fetch in-progress and finished course evaluations on jxypt",
-        "security": [{ "CasServiceCookie": [] }],
-        "responses": { "200": { "description": "JSON payload ({flag, myConductEvalList, myFinishEvalList})" } }
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON payload ({flag, myConductEvalList, myFinishEvalList})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/prod-api/cas/auth/callback": {
       "post": {
-        "tags": ["Dormitory"],
+        "tags": [
+          "Dormitory"
+        ],
         "summary": "Exchange CAS service ticket for Dormitory portal Bearer session",
-        "responses": { "200": { "description": "Auth session envelope" } }
+        "responses": {
+          "200": {
+            "description": "Auth session envelope"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/prod-api/system/notice/getNewestOne": {
       "get": {
-        "tags": ["Dormitory"],
-        "summary": "Fetch latest dormitory announcement banner on gongyu.hitsz.edu.cn",
-        "security": [{ "GongyuBearer": [] }],
-        "parameters": [
-          { "name": "noticeScope", "in": "query", "schema": { "type": "string" } }
+        "tags": [
+          "Dormitory"
         ],
-        "responses": { "200": { "description": "Latest notice object" } }
+        "summary": "Fetch latest dormitory announcement banner on gongyu.hitsz.edu.cn",
+        "security": [
+          {
+            "GongyuBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "noticeScope",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest notice object"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/prod-api/system/userMessage/listCurrent": {
       "get": {
-        "tags": ["Dormitory"],
-        "summary": "List current user messages on gongyu.hitsz.edu.cn",
-        "security": [{ "GongyuBearer": [] }],
-        "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        "tags": [
+          "Dormitory"
         ],
-        "responses": { "200": { "description": "Paginated message list" } }
+        "summary": "List current user messages on gongyu.hitsz.edu.cn",
+        "security": [
+          {
+            "GongyuBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated message list"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/prod-api/workflow/task/pageByTaskWait": {
       "get": {
-        "tags": ["Dormitory"],
-        "summary": "List pending dormitory workflow tasks for current user",
-        "security": [{ "GongyuBearer": [] }],
-        "parameters": [
-          { "name": "pageNum", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        "tags": [
+          "Dormitory"
         ],
-        "responses": { "200": { "description": "Paginated pending task rows" } }
+        "summary": "List pending dormitory workflow tasks for current user",
+        "security": [
+          {
+            "GongyuBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated pending task rows"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/prod-api/safetycheck/issue/myIssueCount": {
       "get": {
-        "tags": ["Dormitory"],
+        "tags": [
+          "Dormitory"
+        ],
         "summary": "Fetch dormitory safety-check issue count for current user",
-        "security": [{ "GongyuBearer": [] }],
-        "responses": { "200": { "description": "Safety issue count ({code, data, msg})" } }
+        "security": [
+          {
+            "GongyuBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Safety issue count ({code, data, msg})"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     },
     "/hgdrcm/a/casStu/payList": {
       "post": {
-        "tags": ["Tuition"],
-        "summary": "Fetch read-only student tuition payment history HTML on xuefei.hitsz.edu.cn:8333",
-        "security": [{ "CasServiceCookie": [] }],
-        "parameters": [
-          { "name": "stuId", "in": "query", "required": true, "schema": { "type": "string" } }
+        "tags": [
+          "Tuition"
         ],
-        "responses": { "200": { "description": "Server-rendered HTML table of historical fee records" } }
+        "summary": "Fetch read-only student tuition payment history HTML on xuefei.hitsz.edu.cn:8333",
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stuId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-rendered HTML table of historical fee records"
+          }
+        },
+        "x-verification-status": "live-verified"
       }
     }
   }

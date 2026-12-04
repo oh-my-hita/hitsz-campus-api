@@ -23,6 +23,20 @@ export class HitszEasWebClient {
   fetchExams(yearCode?: string, termCode?: string): Promise<Array<Record<string, unknown>>>;
 }
 
+export class HitszEasMobileClient {
+  constructor(baseUrl: string, bearerValue?: string, cookieHeader?: string, roleCode?: string);
+  queryRsaSetting(preloginBasicAuth: string): Promise<Record<string, unknown>>;
+  fetchRsaKey(preloginBasicAuth: string): Promise<Record<string, unknown>>;
+  loginLdap(username: string, password: string, preloginBasicAuth: string): Promise<Record<string, unknown>>;
+  fetchTerms(): Promise<Array<Record<string, unknown>>>;
+  fetchWeeks(yearCode: string, termCode: string): Promise<Array<Record<string, unknown>>>;
+  fetchDaySchedule(dateStr: string): Promise<Array<Record<string, unknown>>>;
+  fetchScheduleOverview(dateStr: string): Promise<Array<Record<string, unknown>>>;
+  fetchScores(yearCode: string, termCode: string, flag?: string): Promise<Array<Record<string, unknown>>>;
+  fetchGpaSummary(pylx?: string): Promise<Record<string, unknown>>;
+  fetchClassroomOccupancy(dateStr: string, buildingCode: string): Promise<Array<Record<string, unknown>>>;
+}
+
 export class CampusCardClient {
   constructor(baseUrl: string, portalHeaderValue: string);
   fetchBalanceCents(): Promise<number>;
@@ -79,6 +93,7 @@ export class TeacherHoaClient {
   constructor(teacherBaseUrl: string, hoaBaseUrl: string);
   searchTeachers(name: string): Promise<Array<Record<string, unknown>>>;
   searchHoaCourses(keyword: string, campus?: string): Promise<Array<Record<string, unknown>>>;
+  previewHoaCourse(courseCode: string, ops: Array<Record<string, unknown>>, campus?: string): Promise<Record<string, unknown>>;
 }
 
 export class XuegongClient {

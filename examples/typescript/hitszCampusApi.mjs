@@ -157,6 +157,125 @@ export class HitszEasWebClient {
   }
 }
 
+export class HitszEasMobileClient {
+  constructor(baseUrl, bearerValue = "", cookieHeader = "", roleCode = "06") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.bearerValue = String(bearerValue).trim();
+    this.cookieHeader = cookieHeader.trim() ? sanitizeCookieHeader(cookieHeader) : "";
+    this.roleCode = roleCode;
+  }
+
+  _baseHeaders(authHeader, roleCode = this.roleCode) {
+    const headers = {
+      Accept: "*/*",
+      _lang: "cn",
+      rolecode: roleCode,
+      authorization: authHeader,
+    };
+    if (this.cookieHeader) headers.Cookie = this.cookieHeader;
+    return headers;
+  }
+
+  async _postForm(path, form, authHeader, roleCode = this.roleCode) {
+    const headers = {
+      ...this._baseHeaders(authHeader, roleCode),
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    };
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers,
+      body: new URLSearchParams(form).toString(),
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`Mobile EAS session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`Mobile EAS request failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async _postJson(path, body, roleCode = this.roleCode) {
+    const headers = {
+      ...this._baseHeaders(`bearer ${this.bearerValue}`, roleCode),
+      "Content-Type": "application/json; charset=UTF-8",
+    };
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers,
+      body: JSON.stringify(body),
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`Mobile EAS session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`Mobile EAS request failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async queryRsaSetting(preloginBasicAuth) {
+    return this._postForm("/component/queryApplicationSetting/rsa", {}, preloginBasicAuth, "01");
+  }
+
+  async fetchRsaKey(preloginBasicAuth) {
+    return this._postForm("/c_raskey", {}, preloginBasicAuth, "06");
+  }
+
+  async loginLdap(username, password, preloginBasicAuth) {
+    const resp = await this._postForm("/authentication/ldap", { username, password }, preloginBasicAuth, "06");
+    if (resp && resp.access_token) this.bearerValue = String(resp.access_token).trim();
+    return resp;
+  }
+
+  async fetchTerms() {
+    const payload = await this._postForm("/app/commapp/queryxnxqlist", {}, `bearer ${this.bearerValue}`);
+    return payload.content ?? [];
+  }
+
+  async fetchWeeks(yearCode, termCode) {
+    const payload = await this._postJson("/app/commapp/queryzclistbyxnxq", { xn: yearCode, xq: termCode });
+    return payload.content ?? [];
+  }
+
+  async fetchDaySchedule(dateStr) {
+    const payload = await this._postForm("/app/kbrcbyapp/querykbrcbyday", { nyr: dateStr }, `bearer ${this.bearerValue}`);
+    return payload.content ?? [];
+  }
+
+  async fetchScheduleOverview(dateStr) {
+    const payload = await this._postForm("/app/kbrcbyapp/querykbrczong", { nyr: dateStr }, `bearer ${this.bearerValue}`);
+    return payload.content ?? [];
+  }
+
+  async fetchScores(yearCode, termCode, flag = "qm") {
+    const payload = await this._postJson("/app/cjgl/xscjList?_lang=zh_CN", {
+      xn: yearCode,
+      xq: termCode,
+      qzqmFlag: flag,
+      type: "json",
+    });
+    return payload.content ?? [];
+  }
+
+  async fetchGpaSummary(pylx = "1") {
+    const payload = await this._postJson("/app/cjgl/xfj", {
+      type: "json",
+      ksxnxq: "-1-1",
+      jsxnxq: "-1-1",
+      pylx,
+    });
+    return payload.content ?? payload;
+  }
+
+  async fetchClassroomOccupancy(dateStr, buildingCode) {
+    const payload = await this._postForm(
+      "/app/kbrcbyapp/querycdzyxx",
+      { nyr: dateStr, jxl: buildingCode },
+      `bearer ${this.bearerValue}`,
+    );
+    return payload.content ?? [];
+  }
+}
+
 export class CampusCardClient {
   constructor(baseUrl, portalHeaderValue) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
@@ -402,6 +521,18 @@ export class TeacherHoaClient {
     const parsed = await resp.json();
     if (!parsed.ok) throw new CampusApiError(parsed.error?.message ?? "HOA error");
     return parsed.data.results;
+  }
+
+  async previewHoaCourse(courseCode, ops, campus = "shenzhen") {
+    const resp = await fetch(`${this.hoaBaseUrl}/v1/course:preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ target: { campus, course_code: courseCode }, ops }),
+    });
+    if (!resp.ok) throw new CampusApiError(`HOA preview failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (!parsed.ok) throw new CampusApiError(parsed.error?.message ?? "HOA preview error");
+    return parsed.data;
   }
 }
 
