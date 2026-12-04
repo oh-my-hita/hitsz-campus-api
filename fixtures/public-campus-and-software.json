@@ -1,0 +1,55 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic anonymized sample matching live-verified zb.hit.edu.cn and www.hitsz.edu.cn/news/jzlt/list.htm structures.",
+  "licensedSoftwareCatalog": {
+    "sourceUrl": "https://zb.hit.edu.cn/soft",
+    "items": [
+      {
+        "softwareId": "1",
+        "detailPath": "/soft/detail/1",
+        "title": "示例操作系统专业版",
+        "category": "操作系统"
+      },
+      {
+        "softwareId": "18",
+        "detailPath": "/soft/detail/18",
+        "title": "示例科学计算套件",
+        "category": "科学计算"
+      }
+    ]
+  },
+  "licensedSoftwareDetail": {
+    "sourceUrl": "https://zb.hit.edu.cn/soft/detail/1",
+    "title": "示例操作系统专业版",
+    "embeddedVersions": [
+      {
+        "versionid": "1001",
+        "versionName": "示例版本 64-bit",
+        "md5": "00000000000000000000000000000001",
+        "sort": 1
+      },
+      {
+        "versionid": "1002",
+        "versionName": "示例版本 ARM64",
+        "md5": "00000000000000000000000000000002",
+        "sort": 2
+      }
+    ]
+  },
+  "publicAcademicLectures": {
+    "sourceUrl": "https://www.hitsz.edu.cn/news/jzlt/list.htm",
+    "legacyDeprecatedUrl": "https://www.hitsz.edu.cn/article/id-78.html",
+    "items": [
+      {
+        "path": "/news/2026/1204/c15a00001/page.htm",
+        "title": "示例学术前沿讲座：分布式系统与可信计算",
+        "publishDate": "2026-12-04"
+      },
+      {
+        "path": "/news/2026/1202/c15a00002/page.htm",
+        "title": "示例跨学科论坛：人工智能与工程实践",
+        "publishDate": "2026-12-02"
+      }
+    ]
+  }
+}

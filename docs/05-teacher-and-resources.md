@@ -18,6 +18,7 @@ X-Requested-With: XMLHttpRequest
 > **注意拼写坑点**：真实路径为 **`/hompage/findTeachersByName.do`**（少一个字母 `e`，不是 `/homepage/`），请勿自行“纠正”拼写！
 
 - 客户端在发起搜索前通常剔除称谓后缀（`老师`、`教师`、`teacher`、`先生`、`女士`），并支持按中英文逗号拆分多个关键词依次查询（最多保留 30 条）。
+- **实测空结果坑点**：当查询姓名无匹配教师时，服务端仍返回 `HTTP 200` 且 `rows` 为空数组 `[]`，但分页元数据 `totalCount` 可能为非零默认值（如 `13`）。因此客户端判断“查无此人”时**必须以 `len(rows) == 0` 为准，切勿依赖 `totalCount`**。
 - 响应 JSON：
   ```json
   {
