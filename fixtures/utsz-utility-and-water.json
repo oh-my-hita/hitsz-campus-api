@@ -105,6 +105,21 @@
     "Message": "获取商户信息成功",
     "Code": 0
   },
+  "cardDelayDictData": {
+    "msg": "操作成功",
+    "code": 200,
+    "data": {
+      "area": [
+        { "code": "000", "name": "深圳大学城" },
+        { "code": "001", "name": "深圳大学城" }
+      ],
+      "pidClassFutureTime": [
+        { "code": "01", "classCode": null, "name": "学生", "futureTime": "1460", "delayTime": "365" },
+        { "code": "02", "classCode": null, "name": "教师", "futureTime": "13218", "delayTime": "13218" },
+        { "code": "03", "classCode": null, "name": "员工", "futureTime": "365", "delayTime": "365" }
+      ]
+    }
+  },
   "cardDelayQuery": {
     "msg": "操作成功",
     "code": 200

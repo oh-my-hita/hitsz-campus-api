@@ -160,6 +160,12 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/m/api/sport/slice/list":
             self._send_json(200, self.fixtures["utsz_sports"]["sliceList"])
             return
+        if path == "/m/api/admission/ticket/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["admissionTicketList"])
+            return
+        if path == "/m/api/coupon/record/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["couponRecordList"])
+            return
         if path == "/smart-walls/peoples":
             self._send_json(200, self.fixtures["smartwall"]["peoples"])
             return
@@ -303,6 +309,9 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/m/api/vip/member/list":
             self._send_json(200, self.fixtures["utsz_sports"]["vipMemberList"])
+            return
+        if path == "/m/api/sport/order/list":
+            self._send_json(200, self.fixtures["utsz_sports"]["sportOrderList"])
             return
 
         self._send_json(404, {"error": "not found"})
@@ -525,12 +534,17 @@ class HitszCampusApiTest(unittest.TestCase):
 
         sports = UtszSportsCenterClient(self.base_url, "session=example-wtt-placeholder")
         projects = sports.list_projects()
-        self.assertEqual(projects[0]["name"], "羽毛球馆")
+        self.assertEqual(projects[0]["name"], "羽毛球(主馆)")
+        self.assertEqual(projects[0]["openstatus"], 200)
         cal = sports.fetch_calendar(projects[0]["id"])
-        self.assertEqual(cal[0]["slicedate"], "2026-12-05")
+        self.assertEqual(cal[0]["issale"], 200)
         slices = sports.fetch_slices(projects[0]["id"], "2026-12-05")
         self.assertEqual(len(slices["placelist"]), 2)
-        self.assertEqual(slices["slicelist"][0]["stocknum"], 1)
+        self.assertEqual(slices["slicelist"][0]["status"], 200)
+        self.assertEqual(slices["slicelist"][1]["status"], 300)
+        self.assertEqual(sports.list_admission_tickets(projects[0]["id"])["count"], 0)
+        self.assertEqual(sports.list_sport_orders()["count"], 0)
+        self.assertEqual(sports.list_coupons(), [])
         vips = sports.list_vip_members()
         self.assertEqual(vips[0]["balancepricey"], 50)
 

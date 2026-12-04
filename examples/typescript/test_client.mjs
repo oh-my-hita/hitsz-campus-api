@@ -123,6 +123,7 @@ const server = http.createServer((req, res) => {
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
       if (p === "/charge/feeitem/getThirdData") return sendJson(res, 200, fixtures.utszUtility.utilityBalanceIec);
       if (p === "/m/api/vip/member/list") return sendJson(res, 200, fixtures.utszSports.vipMemberList);
+      if (p === "/m/api/sport/order/list") return sendJson(res, 200, fixtures.utszSports.sportOrderList);
       return sendJson(res, 404, { error: "not found" });
     });
     return;
@@ -199,6 +200,8 @@ const server = http.createServer((req, res) => {
   if (p === "/m/api/sport/project/list") return sendJson(res, 200, fixtures.utszSports.projectList);
   if (p === "/m/api/sport/calendar/list") return sendJson(res, 200, fixtures.utszSports.calendarList);
   if (p === "/m/api/sport/slice/list") return sendJson(res, 200, fixtures.utszSports.sliceList);
+  if (p === "/m/api/admission/ticket/list") return sendJson(res, 200, fixtures.utszSports.admissionTicketList);
+  if (p === "/m/api/coupon/record/list") return sendJson(res, 200, fixtures.utszSports.couponRecordList);
   if (p === "/smart-walls/peoples") return sendJson(res, 200, fixtures.smartwall.peoples);
   if (p === "/smart-walls/room-nums") return sendJson(res, 200, fixtures.smartwall.roomNums);
   if (p === "/news/jzlt/list.htm") {
@@ -356,12 +359,17 @@ try {
 
   const sports = new UtszSportsCenterClient(baseUrl, "session=example-wtt-placeholder");
   const projects = await sports.listProjects();
-  assert.equal(projects[0].name, "羽毛球馆");
+  assert.equal(projects[0].name, "羽毛球(主馆)");
+  assert.equal(projects[0].openstatus, 200);
   const cal = await sports.fetchCalendar(projects[0].id);
-  assert.equal(cal[0].slicedate, "2026-12-05");
+  assert.equal(cal[0].issale, 200);
   const slices = await sports.fetchSlices(projects[0].id, "2026-12-05");
   assert.equal(slices.placelist.length, 2);
-  assert.equal(slices.slicelist[0].stocknum, 1);
+  assert.equal(slices.slicelist[0].status, 200);
+  assert.equal(slices.slicelist[1].status, 300);
+  assert.equal((await sports.listAdmissionTickets(projects[0].id)).count, 0);
+  assert.equal((await sports.listSportOrders()).count, 0);
+  assert.deepEqual(await sports.listCoupons(), []);
   assert.equal((await sports.listVipMembers())[0].balancepricey, 50);
 
   // 9. Public Clients & Timetable Golden Test Suite

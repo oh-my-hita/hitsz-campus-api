@@ -83,15 +83,35 @@
 
 经 `yktdt.utsz.edu.cn/berserker-base/redirect` → `yktwtt.utsz.edu.cn/oauth/authorize` 完成 OAuth2 登录并获取会话 Cookie 后，请求需附带 `Console-Apptype: WEB_H5`、`Console-Host: yktwtt.utsz.edu.cn` 与 `Console-Appid`：
 
-1. **项目与场馆信息**：`GET /m/api/sport/project/list`（`projecttype=1` 场地类 / `2` 门票类）、`GET /m/api/sport/project/info?id=...`、`GET /m/api/mch/venue/info?id=...`
-2. **可预约日历与开售时间**：`GET /m/api/sport/calendar/list?projectid=...`（返回每日 `slicedate`、`opennum`、`slicenum`、`saletime`）
-3. **实时空场次矩阵**：`GET /m/api/sport/slice/list?projectid=...&slicedate=YYYY-MM-DD&paytype=...&scene=...`
-   - 返回 `data.placelist[]`（全部场地编号与名称）和 `data.slicelist[]`（每片场地每小时段 `starttime`~`endtime`、`status`、`stocknum` 与单价 `finalunitpricey`（单位：分））。
-4. **个人资产与订单**：`POST /m/api/sport/order/list`、`POST /m/api/admission/order/list`、`POST /m/api/vip/member/list`、`POST /m/api/card/owner/list`、`GET /m/api/coupon/record/list`。
+### 4.1 已实测运动项目与状态枚举（重要坑点：`200` 为开放/可约，`300` 为已占！）
+- **`GET /m/api/sport/project/list`**：
+  - `projecttype=1`（场地预约，`openstatus=200` 表示正常开放）：羽毛球(主馆) `badminton`（参考价 40 元）、羽毛球(副馆) `badminton`（110 元）、乒乓球 `tabletennis`（25 元）、网球 `tennis`（60 元）；
+  - `projecttype=2`（散客门票）：游泳 `swimming`（55 元）、健身 `keepfit`（30 元）。
+- **`GET /m/api/sport/calendar/list?projectid=...`**：返回每日 `slicedate`、`status=200`、`openstatus=200`、`issale=200`（可售）、`slicenum`（总片数）、`opennum`（开放片数）、`locknum`、`saletime`。
+- **`GET /m/api/sport/slice/list?projectid=...&slicedate=YYYY-MM-DD&paytype=2&scene=11`**：
+  - 返回 `data.placelist[]`（全部场地编号与名称，如羽毛球主馆 25 片）和 `data.slicelist[]`（每片每时段 `starttime`~`endtime`、`finalunitpricey`（分）与库存 `stocknum`）；
+  - **实测状态枚举**：`status=200` 且 `stocknum=1` 表示**可预约**；`status=300` 且 `stocknum=0` 表示**已被占用/不可约**；`freetype=0` 表示非免费时段。
+- **`GET /m/api/admission/ticket/list?projectid=...&page=1&pagesize=100`**：查询游泳/健身等门票（未开售/无票时返回 `{count: 0, list: []}`）。
+
+### 4.2 个人订单、资产与历史体育账单
+- **订场与门票订单**：`POST /m/api/sport/order/list`、`POST /m/api/admission/order/list`（`{"page": 1, "pagesize": 10}`）
+- **交易订单与电子收据**：`POST /m/api/trade/order/list`（`{"page": 1, "pagesize": 10, "status": 0}`）、`POST /m/api/trade/receipt/list`（`{"page": 1, "pagesize": 100, "status": 100}` → 返回 `{isopen, closememo, list, memo}`）
+- **次卡/会员卡/优惠券**：`POST /m/api/card/owner/list`（`{"page": 1, "pagesize": 10, "addtype": 20}`）、`POST /m/api/vip/member/list`（`{"ispay": 1}`）、`GET /m/api/coupon/record/list?status=100&coupontypes=120,130,150&page=1&pagesize=100`
+- **旧版历史账单 (`yktsport.utsz.edu.cn`)**：经 `/DXC/AppDZ/SynjonesOAuth/{OpenLoading,OAuth,OpenUser}` 建立 ABP 会话后，`POST /DXC/api/services/app/Bill/GetMyBillListAsync`（`pageIndex`, `pageNum`, `webApiUniqueID`）返回 `{result: [...], success: true, __abp: true}`。
 
 ---
 
-## 5. 安全与隐私使用须知
+## 5. 校园卡延期服务 (`yktline.utsz.edu.cn`)
+
+- **`POST /apc/dictData`**（请求体 `{"insCode": "001"}`）：返回 `area`（2 项：`000`/`001` 深圳大学城）、`idtype`（24 项）、`nation`（239 项）、`zzmm`（13 项）、`pid`（43 项）、`department`（4229 项）、`people`（57 项）与 `pidClassFutureTime`（29 项延期年限规则）：
+  - `01` 学生：`futureTime=1460` 天（4 年），`delayTime=365` 天（每次延期 1 年）；
+  - `02` 教师：`futureTime=13218` 天，`delayTime=13218` 天；
+  - `03` 员工 / `04` 访问 / `05` 临时：`futureTime=365` 天，`delayTime=365` 天。
+- **`POST /apc/selectDelayReq`**：只读查询当前学生的校园卡延期申请记录（无申请记录时返回 `{"code": 200, "msg": "操作成功"}`）。
+
+---
+
+## 6. 安全与隐私使用须知
 
 - **严格只读个人授权数据**：所有接口均应仅在本人合法登录会话下调用；严禁高频轮询体育中心空场次或编写抢场/刷票脚本。
 - **敏感字段脱敏**：`/berserker-base/user`、`/berserker-app/ykt/tsm/queryCard`、`/m/api/user/playerstore/list` 等接口可能返回身份证号、银行卡号、手机号或短时付款条形码，第三方客户端在日志、缓存与报错上报中**必须彻底脱敏或丢弃**。

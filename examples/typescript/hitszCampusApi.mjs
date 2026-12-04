@@ -923,11 +923,40 @@ export class UtszSportsCenterClient {
     return (await resp.json()).data?.list ?? [];
   }
 
-  async fetchSlices(projectid, slicedate, paytype = "1", scene = "1") {
+  async fetchSlices(projectid, slicedate, paytype = "2", scene = "11") {
     const qs = new URLSearchParams({ projectid, slicedate, paytype, scene }).toString();
     const resp = await fetch(`${this.baseUrl}/m/api/sport/slice/list?${qs}`, { headers: this._headers() });
     if (!resp.ok) throw new CampusApiError(`Sports slice list failed (HTTP ${resp.status})`);
     return (await resp.json()).data ?? {};
+  }
+
+  async listAdmissionTickets(projectid, page = 1, pagesize = 100) {
+    const qs = new URLSearchParams({ projectid, page: String(page), pagesize: String(pagesize) }).toString();
+    const resp = await fetch(`${this.baseUrl}/m/api/admission/ticket/list?${qs}`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`Sports ticket list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data ?? {};
+  }
+
+  async listSportOrders(page = 1, pagesize = 10) {
+    const resp = await fetch(`${this.baseUrl}/m/api/sport/order/list`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify({ page, pagesize }),
+    });
+    if (!resp.ok) throw new CampusApiError(`Sports order list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data ?? {};
+  }
+
+  async listCoupons(statusCode = 100, coupontypes = "120,130,150", page = 1, pagesize = 100) {
+    const qs = new URLSearchParams({
+      status: String(statusCode),
+      coupontypes,
+      page: String(page),
+      pagesize: String(pagesize),
+    }).toString();
+    const resp = await fetch(`${this.baseUrl}/m/api/coupon/record/list?${qs}`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`Sports coupons list failed (HTTP ${resp.status})`);
+    return (await resp.json()).data ?? [];
   }
 
   async listVipMembers(ispay = 1) {

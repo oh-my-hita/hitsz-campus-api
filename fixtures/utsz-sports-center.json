@@ -1,6 +1,6 @@
 {
   "_synthetic": true,
-  "_note": "100% synthetic anonymized sample for UTSZ Sports Center (yktwtt.utsz.edu.cn & yktsport.utsz.edu.cn).",
+  "_note": "100% synthetic anonymized sample for UTSZ Sports Center (yktwtt.utsz.edu.cn & yktsport.utsz.edu.cn). Status 200=open/available, 300=booked/unavailable.",
   "venueInfo": {
     "code": 0,
     "msg": "成功",
@@ -8,7 +8,7 @@
       "id": "10000000000000000001",
       "domaintype": 1,
       "name": "深圳大学城体育中心",
-      "biznames": "羽毛球/乒乓球/游泳/网球",
+      "biznames": "羽毛球/乒乓球/游泳/网球/健身",
       "location": {
         "province": "广东省",
         "city": "深圳市",
@@ -17,38 +17,63 @@
         "position": { "lng": 113.97, "lat": 22.59 }
       },
       "address": "示例大学城体育中心路1号",
-      "openstatus": 1
+      "openstatus": 200
     }
   },
   "projectList": {
     "code": 0,
     "msg": "成功",
     "data": {
-      "count": 2,
+      "count": 4,
       "list": [
         {
           "id": "20000000000000000001",
           "sortnum": 1,
-          "name": "羽毛球馆",
+          "name": "羽毛球(主馆)",
           "venueid": "10000000000000000001",
-          "paytypes": "1",
+          "paytypes": "2",
           "projecttype": 1,
-          "openstatus": 1,
+          "openstatus": 200,
           "slicetype": 1,
-          "saleprice": "20",
+          "saleprice": "40",
           "sporttype": "badminton"
         },
         {
           "id": "20000000000000000002",
           "sortnum": 2,
-          "name": "室内游泳馆",
+          "name": "乒乓球",
           "venueid": "10000000000000000001",
-          "paytypes": "1",
+          "paytypes": "2",
+          "projecttype": 1,
+          "openstatus": 200,
+          "slicetype": 1,
+          "saleprice": "25",
+          "sporttype": "tabletennis"
+        }
+      ]
+    }
+  },
+  "ticketProjectList": {
+    "code": 0,
+    "msg": "成功",
+    "data": {
+      "count": 2,
+      "list": [
+        {
+          "id": "20000000000000000010",
+          "name": "游泳",
           "projecttype": 2,
-          "openstatus": 1,
-          "slicetype": 0,
-          "saleprice": "15",
+          "openstatus": 200,
+          "saleprice": "55",
           "sporttype": "swimming"
+        },
+        {
+          "id": "20000000000000000011",
+          "name": "健身",
+          "projecttype": 2,
+          "openstatus": 200,
+          "saleprice": "30",
+          "sporttype": "keepfit"
         }
       ]
     }
@@ -63,24 +88,24 @@
           "id": "30000000000000000001",
           "slicedate": "2026-12-05",
           "projectid": "20000000000000000001",
-          "status": 1,
-          "openstatus": 1,
-          "slicenum": 250,
-          "locknum": 40,
-          "opennum": 120,
-          "issale": 1,
+          "status": 200,
+          "openstatus": 200,
+          "slicenum": 378,
+          "locknum": 0,
+          "opennum": 378,
+          "issale": 200,
           "saletime": "2026-12-04 08:00:00"
         },
         {
           "id": "30000000000000000002",
           "slicedate": "2026-12-06",
           "projectid": "20000000000000000001",
-          "status": 1,
-          "openstatus": 1,
-          "slicenum": 250,
-          "locknum": 10,
-          "opennum": 210,
-          "issale": 1,
+          "status": 200,
+          "openstatus": 200,
+          "slicenum": 378,
+          "locknum": 0,
+          "opennum": 378,
+          "issale": 200,
           "saletime": "2026-12-05 08:00:00"
         }
       ]
@@ -114,12 +139,12 @@
           "placeid": "40000000000000000001",
           "starttime": "19:00",
           "endtime": "20:00",
-          "status": 1,
-          "finalunitpricey": 2000,
-          "promotionalpricey": 2000,
+          "status": 200,
+          "finalunitpricey": 4000,
+          "promotionalpricey": 4000,
           "closememo": "",
           "stocknum": 1,
-          "paytypes": "1",
+          "paytypes": "2",
           "freetype": 0
         },
         {
@@ -127,18 +152,23 @@
           "placeid": "40000000000000000002",
           "starttime": "19:00",
           "endtime": "20:00",
-          "status": 0,
-          "finalunitpricey": 2000,
-          "promotionalpricey": 2000,
+          "status": 300,
+          "finalunitpricey": 4000,
+          "promotionalpricey": 4000,
           "closememo": "",
           "stocknum": 0,
-          "paytypes": "1",
+          "paytypes": "2",
           "freetype": 0
         }
       ],
       "grouplist": [],
       "coupontemplates": []
     }
+  },
+  "admissionTicketList": {
+    "code": 0,
+    "msg": "成功",
+    "data": { "count": 0, "list": [] }
   },
   "vipMemberList": {
     "code": 0,
@@ -166,6 +196,21 @@
     "code": 0,
     "msg": "成功",
     "data": { "count": 0, "list": [] }
+  },
+  "tradeOrderList": {
+    "code": 0,
+    "msg": "成功",
+    "data": { "count": 0, "list": [] }
+  },
+  "tradeReceiptList": {
+    "code": 0,
+    "msg": "成功",
+    "data": { "isopen": 1, "closememo": "", "list": [], "memo": "可开具电子收据" }
+  },
+  "couponRecordList": {
+    "code": 0,
+    "msg": "成功",
+    "data": []
   },
   "legacyBillList": {
     "result": [],
