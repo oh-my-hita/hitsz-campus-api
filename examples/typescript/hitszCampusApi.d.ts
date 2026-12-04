@@ -140,8 +140,17 @@ export class ZsbAdmissionsClient {
 export class UtszMiniAppClient {
   constructor(baseUrl?: string, synjonesAuth?: string, accessSource?: string);
   queryCard(): Promise<Array<Record<string, unknown>>>;
-  fetchTurnover(current?: number, size?: number): Promise<Record<string, unknown>>;
+  fetchTurnover(
+    current?: number,
+    size?: number,
+    filters?: { timeFrom?: string; timeTo?: string; type?: string; sortFields?: string; sortType?: string },
+  ): Promise<Record<string, unknown>>;
+  fetchTurnoverTypes(): Promise<Array<Record<string, unknown>>>;
+  fetchTurnoverCount(timeFrom: string, timeTo: string): Promise<Record<string, number>>;
   fetchDailySpending(dateStr: string, dateType?: string, statType?: string): Promise<Record<string, number>>;
+  fetchNotices(current?: number, size?: number, sendType?: string): Promise<Record<string, unknown>>;
+  fetchUnreadMessageCount(): Promise<number>;
+  fetchSubscriptions(): Promise<Array<Record<string, unknown>>>;
   queryUtilityBalance(feeitemid: number, building: string, floor: string, room: string): Promise<Record<string, unknown>>;
 }
 

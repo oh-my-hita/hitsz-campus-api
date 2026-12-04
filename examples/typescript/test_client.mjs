@@ -178,8 +178,23 @@ const server = http.createServer((req, res) => {
   if (p === "/berserker-search/search/personal/turnover") {
     return sendJson(res, 200, fixtures.utszCard.turnover);
   }
+  if (p === "/berserker-search/search/turnoverType") {
+    return sendJson(res, 200, fixtures.utszCard.turnoverType);
+  }
+  if (p === "/berserker-search/statistics/turnover/count") {
+    return sendJson(res, 200, fixtures.utszCard.turnoverCount);
+  }
   if (p === "/berserker-search/statistics/turnover/sum/user") {
     return sendJson(res, 200, fixtures.utszCard.turnoverDailySum);
+  }
+  if (p === "/berserker-app/notice/page") {
+    return sendJson(res, 200, fixtures.utszCard.noticePage);
+  }
+  if (p === "/berserker-app/message/getMessageUnReadAmount") {
+    return sendJson(res, 200, fixtures.utszCard.unreadAmount);
+  }
+  if (p === "/berserker-message/subscribe/user") {
+    return sendJson(res, 200, fixtures.utszCard.subscribeUser);
   }
   if (p === "/m/api/sport/project/list") return sendJson(res, 200, fixtures.utszSports.projectList);
   if (p === "/m/api/sport/calendar/list") return sendJson(res, 200, fixtures.utszSports.calendarList);
@@ -327,8 +342,13 @@ try {
   // 8. UTSZ WeChat Mini Program & Sports Center
   const utsz = new UtszMiniAppClient(baseUrl, "example-synjones-placeholder");
   assert.equal((await utsz.queryCard())[0].db_balance, 12560);
-  assert.equal((await utsz.fetchTurnover(1, 10)).total, 1);
+  assert.equal((await utsz.fetchTurnover(1, 10, { type: "2", sortFields: "tranamt", sortType: "desc" })).total, 1);
+  assert.equal((await utsz.fetchTurnoverTypes()).length, 5);
+  assert.equal((await utsz.fetchTurnoverCount("2026-12-01", "2026-12-31")).expenses, 142.5);
   assert.equal((await utsz.fetchDailySpending("2026-12"))["2026-12-01"], 28.5);
+  assert.equal((await utsz.fetchNotices()).total, 1);
+  assert.equal(await utsz.fetchUnreadMessageCount(), 0);
+  assert.equal((await utsz.fetchSubscriptions())[0].templateCode, "user_ykt");
   assert.equal((await utsz.queryUtilityBalance(205, "example-bldg-06", "01", "0001")).surplusCharge, "68.50");
 
   const expiredUtsz = new UtszMiniAppClient(baseUrl, "expired-placeholder");

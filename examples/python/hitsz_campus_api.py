@@ -879,8 +879,39 @@ class UtszMiniAppClient:
         payload = self._get_json("/berserker-app/ykt/tsm/queryCard")
         return (payload.get("data") or {}).get("card", [])
 
-    def fetch_turnover(self, current: int = 1, size: int = 10) -> Dict[str, Any]:
-        payload = self._get_json("/berserker-search/search/personal/turnover", {"current": current, "size": size})
+    def fetch_turnover(
+        self,
+        current: int = 1,
+        size: int = 10,
+        time_from: str = "",
+        time_to: str = "",
+        turnover_type: str = "",
+        sort_fields: str = "",
+        sort_type: str = "",
+    ) -> Dict[str, Any]:
+        payload = self._get_json(
+            "/berserker-search/search/personal/turnover",
+            {
+                "current": current,
+                "size": size,
+                "timeFrom": time_from,
+                "timeTo": time_to,
+                "type": turnover_type,
+                "sortFields": sort_fields,
+                "sortType": sort_type,
+            },
+        )
+        return payload.get("data") or {}
+
+    def fetch_turnover_types(self) -> List[Dict[str, Any]]:
+        payload = self._get_json("/berserker-search/search/turnoverType")
+        return payload.get("data") or []
+
+    def fetch_turnover_count(self, time_from: str, time_to: str) -> Dict[str, Any]:
+        payload = self._get_json(
+            "/berserker-search/statistics/turnover/count",
+            {"timeFrom": time_from, "timeTo": time_to},
+        )
         return payload.get("data") or {}
 
     def fetch_daily_spending(self, date_str: str, date_type: str = "month", stat_type: str = "2") -> Dict[str, Any]:
@@ -889,6 +920,21 @@ class UtszMiniAppClient:
             {"dateStr": date_str, "dateType": date_type, "statisticsDateStr": date_str, "type": stat_type},
         )
         return payload.get("data") or {}
+
+    def fetch_notices(self, current: int = 1, size: int = 10, send_type: str = "2") -> Dict[str, Any]:
+        payload = self._get_json(
+            "/berserker-app/notice/page",
+            {"current": current, "size": size, "isPublish": "1", "sendType": send_type},
+        )
+        return payload.get("data") or {}
+
+    def fetch_unread_message_count(self) -> int:
+        payload = self._get_json("/berserker-app/message/getMessageUnReadAmount")
+        return int(payload.get("data") or 0)
+
+    def fetch_subscriptions(self) -> List[Dict[str, Any]]:
+        payload = self._get_json("/berserker-message/subscribe/user")
+        return payload.get("data") or []
 
     def query_utility_balance(self, feeitemid: int, building: str, floor: str, room: str) -> Dict[str, Any]:
         form = {
