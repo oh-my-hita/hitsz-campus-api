@@ -30,6 +30,9 @@ jobs:
       - name: Validate OpenAPI 3.1 specs and anonymized fixtures
         run: python -B scripts/validate_specs.py
 
+      - name: Verify API-INDEX.md is up to date
+        run: python -B scripts/generate_api_index.py --check
+
       - name: Run Python reference client mock tests
         run: python -B examples/python/test_client.py
 

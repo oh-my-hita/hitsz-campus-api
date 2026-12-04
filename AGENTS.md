@@ -26,6 +26,7 @@
 
 ```bash
 python -B scripts/validate_specs.py
+python -B scripts/generate_api_index.py --check
 python -B examples/python/test_client.py
 node examples/typescript/test_client.mjs
 python -B scripts/verify_no_pii.py --all

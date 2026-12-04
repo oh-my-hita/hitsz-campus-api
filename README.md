@@ -35,6 +35,8 @@
 
 ## 📊 已收录校园系统矩阵
 
+> 🔍 **想一页查阅全部 154 条 API 的路径与中文用途？** 直接看自动生成的 **[API 一页速查目录 (`docs/API-INDEX.md`)](docs/API-INDEX.md)**。
+
 | 模块 | 典型主机（直连 / 校外代理） | 认证机制 | 核心能力 | 详细文档 | OpenAPI 3.1 |
 | --- | --- | --- | --- | --- | --- |
 | **统一身份认证 & 代理** | `ids.hit.edu.cn` / `ids-hit-edu-cn-s.hitsz.edu.cn` | CAS `CASTGC` + 业务域 Cookie | 登录态判定、WebVPN/aTrust 域名切换、安全边界 | [01-cas-sso.md](docs/01-cas-sso.md) | — |
@@ -51,6 +53,7 @@
 ```text
 hitsz-campus-api/
 ├── docs/                           # 中文协议指南（鉴权链、代理域、字段映射与解析坑点）
+│   ├── API-INDEX.md                # 自动生成的全部 154 条 API 一页速查表
 │   ├── 01-cas-sso.md
 │   ├── 02-eas-academic.md
 │   ├── 03-campus-portal.md
@@ -70,6 +73,7 @@ hitsz-campus-api/
 │   ├── typescript/                 # Node >= 18 ESM (fetch + node:http) + .d.ts
 │   └── kotlin/                     # JDK 17 stdlib (java.net.http.HttpClient)
 ├── scripts/
+│   ├── generate_api_index.py       # 从 OpenAPI 自动生成/校验 docs/API-INDEX.md
 │   ├── validate_specs.py           # OpenAPI 3.1 结构、$ref 与 fixture 完整性校验
 │   └── verify_no_pii.py            # 零 PII / 零凭据静态扫描器
 ├── AGENTS.md                       # AI Agent 协作与安全规范
