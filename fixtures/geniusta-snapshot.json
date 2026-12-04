@@ -1,0 +1,79 @@
+{
+  "me": {
+    "data": {
+      "public_id": "usr_example_001",
+      "role": "student",
+      "display_name": "示例同学"
+    }
+  },
+  "courses": {
+    "data": [
+      {
+        "public_id": "crs_os_2026",
+        "name": "计算机系统基础",
+        "current_user_role": "student",
+        "current_user_section_id": "sec_02"
+      },
+      {
+        "public_id": "crs_ta_ignored",
+        "name": "示例助教课程（应被过滤）",
+        "current_user_role": "ta",
+        "current_user_section_id": null
+      }
+    ]
+  },
+  "assignmentsByCourse": {
+    "crs_os_2026": {
+      "data": [
+        {
+          "public_id": "asg_lab1_001",
+          "title": "实验一：数据表示与位运算",
+          "description": "完成位运算实验并提交报告。",
+          "is_released": true,
+          "due_date": "2026-04-12T23:59:00+08:00",
+          "section_schedules": [
+            {
+              "section_id": "sec_02",
+              "due_date": "2026-04-15T23:59:00+08:00"
+            }
+          ],
+          "ungrouped_schedule": null,
+          "submission_state": {
+            "status": "not_submitted",
+            "submission_id": null,
+            "submitted_at": null
+          },
+          "attachments": []
+        },
+        {
+          "public_id": "asg_lab2_002",
+          "title": "实验二：开放探索题（分组取消截止时间）",
+          "description": "演示 section_schedules 显式 null 覆盖基础 due_date。",
+          "is_released": true,
+          "due_date": "2026-04-18T23:59:00+08:00",
+          "section_schedules": [
+            {
+              "section_id": "sec_02",
+              "due_date": null
+            }
+          ],
+          "ungrouped_schedule": null,
+          "submission_state": {
+            "status": "submitted",
+            "submission_id": "sub_example_770",
+            "submitted_at": "2026-04-11T10:00:00+08:00"
+          },
+          "attachments": []
+        }
+      ]
+    }
+  },
+  "submitReceipt": {
+    "data": {
+      "public_id": "sub_example_778",
+      "status": "submitted",
+      "submitted_at": "2026-04-14T20:10:00+08:00",
+      "message": "提交成功"
+    }
+  }
+}

@@ -1,0 +1,373 @@
+/**
+ * Lightweight zero-dependency Node >= 18 ESM reference clients for HITSZ / HIT campus APIs.
+ * Uses only built-in `fetch` and `node:crypto` with `redirect: "manual"` to detect CAS 302s.
+ */
+
+import crypto from "node:crypto";
+
+export class CampusApiError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "CampusApiError";
+  }
+}
+
+export class SessionExpiredError extends CampusApiError {
+  constructor(message) {
+    super(message);
+    this.name = "SessionExpiredError";
+  }
+}
+
+export function sanitizeCookieHeader(cookieHeader) {
+  if (typeof cookieHeader !== "string" || cookieHeader.trim().length === 0) {
+    throw new Error("Cookie header must be a non-empty string");
+  }
+  for (let i = 0; i < cookieHeader.length; i += 1) {
+    const code = cookieHeader.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) {
+      throw new Error("Cookie header contains illegal control characters");
+    }
+  }
+  return cookieHeader.trim();
+}
+
+export function parseEasWeeks(zcRaw) {
+  const zc = String(zcRaw ?? "").trim();
+  if (zc.length >= 2 && /^[01]+$/.test(zc)) {
+    const out = [];
+    for (let i = 1; i < zc.length; i += 1) {
+      if (zc[i] === "1") out.push(i);
+    }
+    return out;
+  }
+  const cleaned = zc.replace(/[第周]/g, "");
+  const weeks = new Set();
+  for (const rawPart of cleaned.split(/[,，、;]/)) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const oddOnly = part.includes("单");
+    const evenOnly = part.includes("双");
+    const rangeMatch = part.match(/(\d+)\s*[-~—–至]\s*(\d+)/);
+    if (rangeMatch) {
+      const start = Number(rangeMatch[1]);
+      const end = Number(rangeMatch[2]);
+      for (let w = start; w <= end; w += 1) {
+        if (oddOnly && w % 2 === 0) continue;
+        if (evenOnly && w % 2 !== 0) continue;
+        if (w >= 1 && w <= 30) weeks.add(w);
+      }
+      continue;
+    }
+    const singleMatch = part.match(/^(\d+)$/);
+    if (singleMatch) {
+      const w = Number(singleMatch[1]);
+      if (w >= 1 && w <= 30) weeks.add(w);
+    }
+  }
+  return Array.from(weeks).sort((a, b) => a - b);
+}
+
+export class HitszEasWebClient {
+  constructor(baseUrl, cookieHeader) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = sanitizeCookieHeader(cookieHeader);
+  }
+
+  async _postForm(path, form, refererPath = "/authentication/main") {
+    const body = new URLSearchParams(form).toString();
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Accept: "application/json, text/javascript, */*; q=0.01",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        Origin: this.baseUrl,
+        Referer: `${this.baseUrl}${refererPath}`,
+        RoleCode: "01",
+        "X-Requested-With": "XMLHttpRequest",
+        Cookie: this.cookieHeader,
+      },
+      body,
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`EAS web session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) {
+      throw new CampusApiError(`EAS request failed (HTTP ${resp.status})`);
+    }
+    const text = await resp.text();
+    if (/^\s*<(?:!doctype|html)/i.test(text)) {
+      throw new SessionExpiredError("EAS returned login HTML page");
+    }
+    return JSON.parse(text);
+  }
+
+  async fetchProfile() {
+    const payload = await this._postForm("/UserManager/queryxsxx", {});
+    return payload.content ?? payload;
+  }
+
+  async fetchTerms() {
+    const payload = await this._postForm("/component/queryxnxqlist", {});
+    return Array.isArray(payload) ? payload : payload.content ?? [];
+  }
+
+  async fetchTimetable(yearCode, termCode) {
+    const rows = await this._postForm(
+      "/xszykb/queryxszykbzong",
+      { xn: yearCode, xq: termCode, xnxq: `${yearCode}-${termCode}` },
+      "/xszykb/queryxszykb",
+    );
+    const items = Array.isArray(rows) ? rows : rows.content ?? [];
+    return items.map((row) => {
+      const key = String(row.KEY ?? row.key ?? "");
+      const dowMatch = key.match(/xq(\d+)_/i);
+      const dayOfWeek = dowMatch ? Number(dowMatch[1]) : Number(row.XQJ ?? 0);
+      const sksj = String(row.SKSJ ?? "").trim();
+      const firstLine = sksj ? sksj.split(/\r?\n/)[0] : "";
+      const name = firstLine ? firstLine.split("备注:")[0].split("[")[0].trim() : String(row.KCMC ?? "");
+      return {
+        code: String(row.KCDM ?? ""),
+        name,
+        dayOfWeek,
+        beginPeriod: Number(row.KSJC ?? 1),
+        endPeriod: Number(row.JSJC ?? 1),
+        weeks: parseEasWeeks(row.ZC ?? ""),
+      };
+    });
+  }
+}
+
+export class CampusCardClient {
+  constructor(baseUrl, portalHeaderValue) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.portalHeaderValue = String(portalHeaderValue).trim();
+  }
+
+  async _get(pathAndQuery) {
+    const resp = await fetch(`${this.baseUrl}${pathAndQuery}`, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        Referer: `${this.baseUrl}/portal/`,
+        token: this.portalHeaderValue,
+      },
+    });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new SessionExpiredError(`Portal session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) {
+      throw new CampusApiError(`Portal request failed (HTTP ${resp.status})`);
+    }
+    const payload = await resp.json();
+    if (payload.code === 401 || (payload.code === 500 && String(payload.msg ?? "").includes("参数缺失"))) {
+      throw new SessionExpiredError("Portal header credential rejected");
+    }
+    if (payload.code !== 0) {
+      throw new CampusApiError(`Portal error: ${payload.msg}`);
+    }
+    return payload;
+  }
+
+  async fetchBalanceCents() {
+    const payload = await this._get("/portal-api/index/getBillSummaryBySno");
+    return Number.parseInt(String(payload.data.cardbalance).trim(), 10);
+  }
+
+  async fetchTransactions(page = 1, pageSize = 20) {
+    const qs = new URLSearchParams({
+      status: "1",
+      pageNum: String(page),
+      pageSize: String(pageSize),
+    }).toString();
+    return this._get(`/portal-api/index/getBillDetailList?${qs}`);
+  }
+}
+
+export const LibrarySmartWallSigner = {
+  SIGN_SALT: "wm-receive-confirm",
+  LANG: "zh_CN",
+  md5Hex(value) {
+    return crypto.createHash("md5").update(value, "utf8").digest("hex");
+  },
+  signedUrl(baseUrl, path, seed) {
+    const nonce = this.md5Hex(seed);
+    const signature = this.md5Hex(`lang=${this.LANG}nonce=${nonce}${this.SIGN_SALT}`);
+    const cleanBase = baseUrl.replace(/\/+$/, "");
+    const cleanPath = path.replace(/^\/+/, "");
+    return `${cleanBase}/${cleanPath}?lang=${this.LANG}&nonce=${nonce}&signature=${signature}`;
+  },
+};
+
+export const SilentPodSigner = {
+  SIGN_SALT: "pima_space_reservation_fg",
+  LANG: "zh_CN",
+  signedUrl(baseUrl, path, queryPairs, nonce, trackingId, bodyFields = {}) {
+    const pairs = new Map();
+    for (const [k, v] of queryPairs) {
+      if (k && v && !pairs.has(k)) pairs.set(k, v);
+    }
+    for (const [k, v] of Object.entries(bodyFields)) {
+      if (k && !pairs.has(k)) pairs.set(k, String(v));
+    }
+    pairs.set("lang", this.LANG);
+    pairs.set("nonce", nonce);
+    pairs.set("trackingId", trackingId);
+
+    const canonical = Array.from(pairs.entries())
+      .sort(([a], [b]) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8")))
+      .map(([k, v]) => `${k}=${v}`)
+      .join("");
+    const signature = crypto
+      .createHash("md5")
+      .update(canonical + this.SIGN_SALT, "utf8")
+      .digest("hex");
+
+    const params = [
+      ...queryPairs.filter(([k, v]) => k && v),
+      ["lang", this.LANG],
+      ["nonce", nonce],
+      ["trackingId", trackingId],
+      ["signature", signature],
+    ];
+    const encoded = params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+    return `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}?${encoded}`;
+  },
+};
+
+export class GraderClient {
+  constructor(baseUrl, sessionIdValue) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookie = sanitizeCookieHeader(`sessionid=${String(sessionIdValue).trim()}`);
+  }
+
+  async _getJson(path) {
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "GET",
+      redirect: "manual",
+      headers: { Cookie: this.cookie, Accept: "application/json" },
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`Grader session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) {
+      throw new CampusApiError(`Grader request failed (HTTP ${resp.status})`);
+    }
+    return resp.json();
+  }
+
+  async fetchSnapshot() {
+    const user = await this._getJson("/api/auth/current_user/");
+    const courses = await this._getJson("/api/courses/?all=true");
+    const assignments = [];
+    for (const course of courses) {
+      const items = await this._getJson(`/api/assignments/?course=${Number(course.id)}`);
+      assignments.push(...items);
+    }
+    const submissions = await this._getJson("/api/submissions/");
+    const submittedIds = new Set(submissions.map((s) => Number(s.assignment)));
+    return {
+      user,
+      courses,
+      assignments: assignments.map((item) => ({
+        ...item,
+        submitted: submittedIds.has(Number(item.id)),
+      })),
+    };
+  }
+}
+
+export class GeniusTaClient {
+  static UNSUBMITTED = new Set([
+    "not_submitted",
+    "late_unsubmitted",
+    "makeup_unsubmitted",
+    "closed_unsubmitted",
+  ]);
+
+  constructor(baseUrl, sessionId, cookieValue) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.sessionId = String(sessionId).trim();
+    this.cookie = sanitizeCookieHeader(`gta_prod_session_${this.sessionId}=${String(cookieValue).trim()}`);
+  }
+
+  async _getData(path) {
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        "X-GeniusTA-Session": this.sessionId,
+        Cookie: this.cookie,
+        Accept: "application/json",
+      },
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`GeniusTA session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) {
+      throw new CampusApiError(`GeniusTA request failed (HTTP ${resp.status})`);
+    }
+    const payload = await resp.json();
+    return payload.data;
+  }
+
+  async fetchAssignments() {
+    const courses = (await this._getData("/api/v1/courses")).filter(
+      (c) => c.current_user_role === "student",
+    );
+    const out = [];
+    for (const course of courses) {
+      const raw = await this._getData(`/api/v1/courses/${course.public_id}/assignments`);
+      for (const item of raw) {
+        if (!item.is_released) continue;
+        const schedule =
+          course.current_user_section_id != null
+            ? (item.section_schedules ?? []).find((s) => s.section_id === course.current_user_section_id) ?? null
+            : item.ungrouped_schedule ?? null;
+        const effectiveDue = schedule !== null ? schedule.due_date : item.due_date;
+        const status = item.submission_state.status;
+        out.push({
+          id: item.public_id,
+          courseId: course.public_id,
+          title: item.title,
+          dueDate: effectiveDue,
+          status,
+          submitted: !GeniusTaClient.UNSUBMITTED.has(status),
+        });
+      }
+    }
+    return out;
+  }
+}
+
+export class TeacherHoaClient {
+  constructor(teacherBaseUrl, hoaBaseUrl) {
+    this.teacherBaseUrl = teacherBaseUrl.replace(/\/+$/, "");
+    this.hoaBaseUrl = hoaBaseUrl.replace(/\/+$/, "");
+  }
+
+  async searchTeachers(name) {
+    const qs = new URLSearchParams({ userName: name }).toString();
+    const resp = await fetch(`${this.teacherBaseUrl}/hompage/findTeachersByName.do?${qs}`, {
+      headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
+    });
+    if (!resp.ok) throw new CampusApiError(`Teacher search failed (HTTP ${resp.status})`);
+    const data = await resp.json();
+    return data.rows ?? [];
+  }
+
+  async searchHoaCourses(keyword, campus = "") {
+    const resp = await fetch(`${this.hoaBaseUrl}/v1/courses:search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ keyword, campus }),
+    });
+    if (!resp.ok) throw new CampusApiError(`HOA search failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (!parsed.ok) throw new CampusApiError(parsed.error?.message ?? "HOA error");
+    return parsed.data.results;
+  }
+}

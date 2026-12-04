@@ -1,0 +1,51 @@
+{
+  "code": 200,
+  "msg": "success",
+  "content": {
+    "yqmsxf": {
+      "YQXF": 160.0,
+      "YQMS": 58,
+      "XFJ": 92.11,
+      "PM": 12,
+      "ZYRS": 160
+    },
+    "ywcxf": 96.5,
+    "wwcxf": 63.5,
+    "ywcms": 34,
+    "wwcms": 24,
+    "xflbyq": {
+      "list": [
+        {
+          "kclbdm": "GGJC",
+          "kclbmc": "公共基础课",
+          "kcxzdm": "BX",
+          "kcxzmc": "必修",
+          "zyfxmc": "",
+          "skyydm": "ZH",
+          "skyymc": "中文",
+          "yqwcxf": 48.0,
+          "ywcxf": 48.0,
+          "wwcxf": 0.0,
+          "ywcxs": 768,
+          "moochdxf": 0.0,
+          "moocsjhdxf": 0.0
+        },
+        {
+          "kclbdm": "ZYHX",
+          "kclbmc": "专业核心课",
+          "kcxzdm": "BX",
+          "kcxzmc": "必修",
+          "zyfxmc": "计算机系统",
+          "skyydm": "ZH",
+          "skyymc": "中文",
+          "yqwcxf": 42.0,
+          "ywcxf": 28.0,
+          "wwcxf": 14.0,
+          "ywcxs": 448,
+          "moochdxf": 0.0,
+          "moocsjhdxf": 0.0
+        }
+      ]
+    }
+  }
+}

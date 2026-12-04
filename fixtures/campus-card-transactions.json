@@ -1,0 +1,19 @@
+{
+  "code": 0,
+  "msg": "success",
+  "total": 2,
+  "rows": [
+    {
+      "tranamt": -1450,
+      "effectdate": "2026-03-15 12:18:05",
+      "mercname": "荔园二食堂二楼窗口",
+      "tranname": "餐费支出"
+    },
+    {
+      "tranamt": "-600",
+      "effectdate": "2026/03/15 08:12:40",
+      "mercname": "荔园一食堂早餐档口",
+      "tranname": "餐费支出"
+    }
+  ]
+}

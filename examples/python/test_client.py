@@ -1,0 +1,223 @@
+"""Offline Mock-HTTP integration tests for hitsz_campus_api.py using fixtures/."""
+
+from __future__ import annotations
+
+import json
+import threading
+import unittest
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any, Dict
+
+from hitsz_campus_api import (
+    CampusCardClient,
+    GeniusTaClient,
+    GeniusTaSessionRef,
+    GraderClient,
+    HitszEasWebClient,
+    LibrarySmartWallSigner,
+    SessionExpiredError,
+    SilentPodSigner,
+    TeacherHoaClient,
+    parse_lims_schedule_rows,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FIXTURES_DIR = REPO_ROOT / "fixtures"
+
+
+def load_fixture(name: str) -> Any:
+    return json.loads((FIXTURES_DIR / name).read_text(encoding="utf-8"))
+
+
+class _MockCampusHandler(BaseHTTPRequestHandler):
+    fixtures: Dict[str, Any] = {}
+
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        return
+
+    def _send_json(self, code: int, data: Any) -> None:
+        raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self) -> None:  # noqa: N802
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        path = parsed.path
+
+        if path == "/portal-api/index/getBillSummaryBySno":
+            if self.headers.get("token") != "example-portal-session-placeholder":
+                self._send_json(200, {"code": 500, "msg": "参数缺失"})
+                return
+            self._send_json(200, self.fixtures["card_summary"]["balance"])
+            return
+        if path == "/portal-api/index/getBillDetailList":
+            self._send_json(200, self.fixtures["card_tx"])
+            return
+        if path == "/api/auth/current_user/":
+            if self.headers.get("Cookie") != "sessionid=example-grader-placeholder":
+                self.send_response(302)
+                self.send_header("Location", "https://ids.hit.edu.cn/authserver/login")
+                self.end_headers()
+                return
+            self._send_json(200, self.fixtures["grader"]["currentUser"])
+            return
+        if path == "/api/courses/":
+            self._send_json(200, self.fixtures["grader"]["courses"])
+            return
+        if path == "/api/assignments/":
+            cid = qs.get("course", [""])[0]
+            self._send_json(200, self.fixtures["grader"]["assignmentsByCourse"].get(cid, []))
+            return
+        if path == "/api/submissions/":
+            self._send_json(200, self.fixtures["grader"]["submissions"])
+            return
+        if path == "/api/v1/courses":
+            if self.headers.get("X-GeniusTA-Session") != "sess_example_001":
+                self._send_json(401, {"message": "unauthorized"})
+                return
+            self._send_json(200, self.fixtures["geniusta"]["courses"])
+            return
+        if path == "/api/v1/courses/crs_os_2026/assignments":
+            self._send_json(200, self.fixtures["geniusta"]["assignmentsByCourse"]["crs_os_2026"])
+            return
+        if path == "/hompage/findTeachersByName.do":
+            self._send_json(200, self.fixtures["teacher_hoa"]["teacherSearch"])
+            return
+
+        self._send_json(404, {"error": "not found"})
+
+    def do_POST(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0"))
+        _ = self.rfile.read(length) if length > 0 else b""
+        path = urllib.parse.urlparse(self.path).path
+
+        if path == "/UserManager/queryxsxx":
+            if "JSESSIONID=example-session-placeholder" not in self.headers.get("Cookie", ""):
+                self.send_response(302)
+                self.send_header("Location", "https://ids.hit.edu.cn/authserver/login")
+                self.end_headers()
+                return
+            self._send_json(200, self.fixtures["eas_profile"])
+            return
+        if path == "/component/queryxnxqlist":
+            self._send_json(200, self.fixtures["eas_terms"])
+            return
+        if path == "/xszykb/queryxszykbzong":
+            self._send_json(200, self.fixtures["eas_timetable"])
+            return
+        if path == "/v1/courses:search":
+            self._send_json(200, self.fixtures["teacher_hoa"]["hoaSearch"])
+            return
+
+        self._send_json(404, {"error": "not found"})
+
+
+class HitszCampusApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        _MockCampusHandler.fixtures = {
+            "eas_profile": load_fixture("eas-profile.json"),
+            "eas_terms": load_fixture("eas-terms.json"),
+            "eas_timetable": load_fixture("eas-timetable-web.json"),
+            "card_summary": load_fixture("campus-card-summary.json"),
+            "card_tx": load_fixture("campus-card-transactions.json"),
+            "lims": load_fixture("lab-lims-schedule.json"),
+            "grader": load_fixture("grader-snapshot.json"),
+            "geniusta": load_fixture("geniusta-snapshot.json"),
+            "teacher_hoa": load_fixture("teacher-hoa-search.json"),
+        }
+        cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def test_eas_web_profile_terms_and_timetable(self) -> None:
+        client = HitszEasWebClient(
+            self.base_url,
+            "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+        )
+        profile = client.fetch_profile()
+        self.assertEqual(profile["XM"], "示例同学")
+        terms = client.fetch_terms()
+        self.assertEqual(len(terms), 2)
+        self.assertEqual(terms[0]["SFDQXQ"], "1")
+        courses = client.fetch_timetable("2025-2026", "2")
+        self.assertEqual(len(courses), 2)
+        self.assertEqual(courses[0]["name"], "高等数学（上）")
+        self.assertEqual(courses[0]["weeks"], list(range(1, 17)))
+        self.assertEqual(courses[1]["weeks"], [1, 3, 5, 7, 9, 11, 13, 15])
+
+    def test_eas_detects_302_session_expiry(self) -> None:
+        client = HitszEasWebClient(self.base_url, "JSESSIONID=expired-placeholder")
+        with self.assertRaises(SessionExpiredError):
+            client.fetch_profile()
+
+    def test_campus_card_balance_and_transactions(self) -> None:
+        client = CampusCardClient(self.base_url, "example-portal-session-placeholder")
+        self.assertEqual(client.fetch_balance_cents(), 12580)
+        tx = client.fetch_transactions(page=1, page_size=20)
+        self.assertEqual(tx["total"], 2)
+        self.assertEqual(len(tx["rows"]), 2)
+
+    def test_library_signers_and_lims_parser(self) -> None:
+        url = LibrarySmartWallSigner.signed_url("https://www.utszlib.edu.cn/smart-wall_api", "smart-walls/peoples", "seed-1")
+        self.assertIn("lang=zh_CN&nonce=", url)
+        self.assertIn("&signature=", url)
+
+        pod_url = SilentPodSigner.signed_url(
+            "https://www.utszlib.edu.cn/space-reservation-fg/x-space-reservation-api",
+            "web/spaces",
+            [("selectedDate", "2026-03-16"), ("page", "1")],
+            nonce="0123456789abcdef0123456789abcdef",
+            tracking_id="fedcba9876543210fedcba9876543210",
+        )
+        self.assertIn("selectedDate=2026-03-16", pod_url)
+        self.assertIn("trackingId=fedcba9876543210fedcba9876543210", pod_url)
+
+        sessions = parse_lims_schedule_rows(load_fixture("lab-lims-schedule.json"))
+        # Must exclude -paikao exam and [理] theory course, expanding weeks 3,5,7,8,9 -> 5 items
+        self.assertEqual(len(sessions), 5)
+        self.assertTrue(all(s["course_name"] == "数字逻辑设计实验" for s in sessions))
+
+    def test_grader_and_geniusta_clients(self) -> None:
+        grader = GraderClient(self.base_url, "example-grader-placeholder")
+        snap = grader.fetch_snapshot()
+        self.assertEqual(snap["user"]["real_name"], "示例同学")
+        submitted_map = {a["id"]: a["submitted"] for a in snap["assignments"]}
+        self.assertTrue(submitted_map[3001])
+        self.assertFalse(submitted_map[3002])
+
+        gta = GeniusTaClient(
+            self.base_url,
+            GeniusTaSessionRef(session_id="sess_example_001", cookie_value="example-gta-placeholder"),
+        )
+        items = gta.fetch_assignments()
+        self.assertEqual(len(items), 2)
+        by_id = {item["id"]: item for item in items}
+        # sec_02 overrides lab1 due_date and explicitly clears lab2 due_date to None
+        self.assertEqual(by_id["asg_lab1_001"]["due_date"], "2026-04-15T23:59:00+08:00")
+        self.assertFalse(by_id["asg_lab1_001"]["submitted"])
+        self.assertIsNone(by_id["asg_lab2_002"]["due_date"])
+        self.assertTrue(by_id["asg_lab2_002"]["submitted"])
+
+    def test_teacher_and_hoa_search(self) -> None:
+        client = TeacherHoaClient(self.base_url, self.base_url)
+        teachers = client.search_teachers("王示例")
+        self.assertEqual(teachers[0]["userName"], "王示例")
+        courses = client.search_hoa_courses("数据结构")
+        self.assertEqual(courses[0]["code"], "COMP1001")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,60 @@
+{
+  "currentUser": {
+    "id": 10001,
+    "username": "2026000001",
+    "real_name": "示例同学"
+  },
+  "courses": [
+    {
+      "id": 501,
+      "title": "操作系统实验（2026春）"
+    }
+  ],
+  "assignmentsByCourse": {
+    "501": [
+      {
+        "id": 3001,
+        "course": 501,
+        "title": "Lab 1: 进程调度实验报告",
+        "description": "请提交 PDF 实验报告。",
+        "due_time": "2026-04-10T23:59:00+08:00",
+        "published": true,
+        "submit_count": null,
+        "attachments": [
+          {
+            "id": 901,
+            "name": "lab1-guide.pdf",
+            "download_url": "/api/attachments/901/download",
+            "size": 245760,
+            "content_type": "application/pdf"
+          }
+        ]
+      },
+      {
+        "id": 3002,
+        "course": 501,
+        "title": "Lab 2: 内存分配实验报告",
+        "description": "请提交实验报告与测试截图。",
+        "due_time": "2026-04-24T23:59:00+08:00",
+        "published": true,
+        "submit_count": null,
+        "attachments": []
+      }
+    ]
+  },
+  "submissions": [
+    {
+      "id": 8801,
+      "assignment": 3001,
+      "created_at": "2026-04-08T15:20:00+08:00",
+      "status": "submitted"
+    }
+  ],
+  "submitReceipt": {
+    "id": 8802,
+    "assignment": 3002,
+    "created_at": "2026-04-20T18:30:00+08:00",
+    "status": "submitted",
+    "message": "已接收实验报告"
+  }
+}

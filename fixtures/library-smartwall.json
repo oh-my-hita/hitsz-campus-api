@@ -1,0 +1,20 @@
+{
+  "peoples": {
+    "success": true,
+    "errorCode": null,
+    "errorMsg": null,
+    "model": {
+      "curInNum": "642",
+      "todayInNum": 2180
+    }
+  },
+  "roomNums": {
+    "success": true,
+    "errorCode": null,
+    "errorMsg": null,
+    "model": {
+      "haveUse": 14,
+      "useAble": "26"
+    }
+  }
+}

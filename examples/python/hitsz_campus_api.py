@@ -1,0 +1,439 @@
+"""Lightweight zero-dependency Python 3 reference clients for HITSZ / HIT campus APIs.
+
+Uses only the Python standard library (`urllib.request`, `hashlib`, `json`, `re`).
+Disables automatic HTTP redirects so 302 redirects to CAS login are reliably detected.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+
+class CampusApiError(RuntimeError):
+    """Base error for campus API protocol failures."""
+
+
+class SessionExpiredError(CampusApiError):
+    """Raised when the upstream service returns 3xx/401/403 or a login HTML page."""
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        return None
+
+
+def _build_opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(_NoRedirectHandler())
+
+
+def _sanitize_cookie_header(cookie_header: str) -> str:
+    if not cookie_header or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in cookie_header):
+        raise ValueError("Cookie header must be non-empty and free of control characters")
+    return cookie_header.strip()
+
+
+def _http_request(
+    method: str,
+    url: str,
+    headers: Optional[Dict[str, str]] = None,
+    body: Optional[bytes] = None,
+    timeout: float = 15.0,
+) -> Tuple[int, Dict[str, str], str]:
+    req = urllib.request.Request(url=url, data=body, headers=headers or {}, method=method)
+    opener = _build_opener()
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, dict(resp.headers.items()), raw
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace") if exc.fp else ""
+        return exc.code, dict(exc.headers.items()), raw
+
+
+def parse_eas_weeks(zc_raw: str) -> List[int]:
+    """Parse EAS ZC field: either 1-based bitmask ('0111...') or Chinese week ranges."""
+    zc = zc_raw.strip()
+    if len(zc) >= 2 and set(zc).issubset({"0", "1"}):
+        return [idx for idx in range(1, len(zc)) if zc[idx] == "1"]
+    cleaned = re.sub(r"[第周]", "", zc)
+    weeks = set()
+    for seg in re.split(r"[,，、;]", cleaned):
+        part = seg.strip()
+        if not part:
+            continue
+        odd_only = "单" in part
+        even_only = "双" in part
+        m_range = re.search(r"(\d+)\s*[-~—–至]\s*(\d+)", part)
+        if m_range:
+            start, end = int(m_range.group(1)), int(m_range.group(2))
+            for w in range(start, end + 1):
+                if odd_only and w % 2 == 0:
+                    continue
+                if even_only and w % 2 != 0:
+                    continue
+                if 1 <= w <= 30:
+                    weeks.add(w)
+            continue
+        m_single = re.match(r"^(\d+)$", part)
+        if m_single:
+            w = int(m_single.group(1))
+            if 1 <= w <= 30:
+                weeks.add(w)
+    return sorted(weeks)
+
+
+class HitszEasWebClient:
+    """Reference client for HITSZ Web EAS (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn)."""
+
+    def __init__(self, base_url: str, cookie_header: str, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header)
+        self.timeout = timeout
+
+    def _post_form(self, path: str, form: Dict[str, str], referer_path: str = "/authentication/main") -> Any:
+        encoded = urllib.parse.urlencode(form).encode("utf-8")
+        status, _, body = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers={
+                "Accept": "application/json, text/javascript, */*; q=0.01",
+                "Accept-Language": "zh-CN,zh;q=0.9",
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "Origin": self.base_url,
+                "Referer": f"{self.base_url}{referer_path}",
+                "RoleCode": "01",
+                "X-Requested-With": "XMLHttpRequest",
+                "Cookie": self.cookie_header,
+            },
+            body=encoded,
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"EAS web session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"EAS request failed (HTTP {status})")
+        if body.lstrip().lower().startswith(("<!doctype", "<html")):
+            raise SessionExpiredError("EAS returned login HTML page")
+        return json.loads(body)
+
+    def fetch_profile(self) -> Dict[str, Any]:
+        payload = self._post_form("/UserManager/queryxsxx", {})
+        return payload.get("content", payload)
+
+    def fetch_terms(self) -> List[Dict[str, Any]]:
+        payload = self._post_form("/component/queryxnxqlist", {})
+        return payload if isinstance(payload, list) else payload.get("content", [])
+
+    def fetch_timetable(self, year_code: str, term_code: str) -> List[Dict[str, Any]]:
+        rows = self._post_form(
+            "/xszykb/queryxszykbzong",
+            {"xn": year_code, "xq": term_code, "xnxq": f"{year_code}-{term_code}"},
+            referer_path="/xszykb/queryxszykb",
+        )
+        items = rows if isinstance(rows, list) else rows.get("content", [])
+        parsed: List[Dict[str, Any]] = []
+        for row in items:
+            key = str(row.get("KEY") or row.get("key") or "")
+            dow_match = re.search(r"xq(\d+)_", key, re.IGNORECASE)
+            dow = int(dow_match.group(1)) if dow_match else int(row.get("XQJ") or 0)
+            sksj = str(row.get("SKSJ") or "").strip()
+            name = sksj.splitlines()[0].split("备注:")[0].split("[")[0].strip() if sksj else str(row.get("KCMC") or "")
+            parsed.append(
+                {
+                    "code": row.get("KCDM", ""),
+                    "name": name,
+                    "day_of_week": dow,
+                    "begin_period": int(row.get("KSJC") or 1),
+                    "end_period": int(row.get("JSJC") or 1),
+                    "weeks": parse_eas_weeks(str(row.get("ZC") or "")),
+                }
+            )
+        return parsed
+
+
+class CampusCardClient:
+    """Reference client for HITSZ Info Portal Campus Card (dxcdp.hitsz.edu.cn/portal-api)."""
+
+    def __init__(self, base_url: str, portal_header_value: str, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.portal_header_value = portal_header_value.strip()
+        self.timeout = timeout
+
+    def _get(self, path_and_query: str) -> Dict[str, Any]:
+        status, _, body = _http_request(
+            "GET",
+            f"{self.base_url}{path_and_query}",
+            headers={
+                "Accept": "application/json, text/plain, */*",
+                "Referer": f"{self.base_url}/portal/",
+                "token": self.portal_header_value,
+            },
+            timeout=self.timeout,
+        )
+        if status in (401, 403):
+            raise SessionExpiredError(f"Portal session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Portal returned HTTP {status}")
+        payload = json.loads(body)
+        code = payload.get("code")
+        if code == 401 or (code == 500 and "参数缺失" in str(payload.get("msg", ""))):
+            raise SessionExpiredError("Portal header credential rejected")
+        if code != 0:
+            raise CampusApiError(f"Portal business error: {payload.get('msg')}")
+        return payload
+
+    def fetch_balance_cents(self) -> int:
+        payload = self._get("/portal-api/index/getBillSummaryBySno")
+        return int(str(payload["data"]["cardbalance"]).strip())
+
+    def fetch_transactions(self, page: int = 1, page_size: int = 20) -> Dict[str, Any]:
+        query = urllib.parse.urlencode({"status": "1", "pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/index/getBillDetailList?{query}")
+
+
+class LibrarySmartWallSigner:
+    """MD5 request signer for utszlib.edu.cn/smart-wall_api."""
+
+    SIGN_SALT = "wm-receive-confirm"
+    LANG = "zh_CN"
+
+    @staticmethod
+    def md5_hex(text: str) -> str:
+        return hashlib.md5(text.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def signed_url(cls, base_url: str, path: str, seed: str) -> str:
+        nonce = cls.md5_hex(seed)
+        signature = cls.md5_hex(f"lang={cls.LANG}nonce={nonce}{cls.SIGN_SALT}")
+        endpoint = f"{base_url.rstrip('/')}/{path.lstrip('/')}"
+        return f"{endpoint}?lang={cls.LANG}&nonce={nonce}&signature={signature}"
+
+
+class SilentPodSigner:
+    """MD5 request signer for utszlib.edu.cn/space-reservation-fg/x-space-reservation-api."""
+
+    SIGN_SALT = "pima_space_reservation_fg"
+    LANG = "zh_CN"
+
+    @classmethod
+    def canonical_string(
+        cls,
+        query: Sequence[Tuple[str, str]],
+        nonce: str,
+        tracking_id: str,
+        body_fields: Optional[Dict[str, str]] = None,
+    ) -> str:
+        pairs: Dict[str, str] = {}
+        for k, v in query:
+            if k and v and k not in pairs:
+                pairs[k] = v
+        for k, v in (body_fields or {}).items():
+            if k and k not in pairs:
+                pairs[k] = v
+        pairs["lang"] = cls.LANG
+        pairs["nonce"] = nonce
+        pairs["trackingId"] = tracking_id
+        ordered = sorted(pairs.items(), key=lambda kv: kv[0].encode("utf-8"))
+        return "".join(f"{k}={v}" for k, v in ordered)
+
+    @classmethod
+    def signed_url(
+        cls,
+        base_url: str,
+        path: str,
+        query: Sequence[Tuple[str, str]],
+        nonce: str,
+        tracking_id: str,
+        body_fields: Optional[Dict[str, str]] = None,
+    ) -> str:
+        canonical = cls.canonical_string(query, nonce, tracking_id, body_fields)
+        signature = hashlib.md5((canonical + cls.SIGN_SALT).encode("utf-8")).hexdigest()
+        items: List[Tuple[str, str]] = [(k, v) for k, v in query if k and v]
+        items.extend([("lang", cls.LANG), ("nonce", nonce), ("trackingId", tracking_id), ("signature", signature)])
+        encoded = "&".join(
+            f"{urllib.parse.quote(k, safe='')}={urllib.parse.quote(v, safe='')}" for k, v in items
+        )
+        return f"{base_url.rstrip('/')}/{path.lstrip('/')}?{encoded}"
+
+
+def parse_lims_schedule_rows(rows: Sequence[Sequence[Any]]) -> List[Dict[str, Any]]:
+    """Parse LIMS 2D JSON rows, excluding exam (-paikao), theory ([理]), and column 14 (student IDs)."""
+    seen = set()
+    sessions: List[Dict[str, Any]] = []
+    for row in rows:
+        if len(row) <= 7:
+            continue
+        code = str(row[0] or "").strip()
+        course_name = str(row[1] or "").strip()
+        if not code or not course_name:
+            continue
+        if code.lower().endswith("-paikao") or course_name.startswith("[理]"):
+            continue
+        weekday = int(row[4])
+        start_sec = int(row[5])
+        end_sec = max(start_sec, int(row[6]))
+        room = str(row[11]).strip() if len(row) > 11 and row[11] is not None else None
+        for week in parse_eas_weeks(str(row[7] or "")):
+            dedup = f"{code}|{week}|{weekday}|{start_sec}"
+            if dedup in seen:
+                continue
+            seen.add(dedup)
+            sessions.append(
+                {
+                    "id": dedup,
+                    "course_name": course_name,
+                    "week": week,
+                    "weekday": weekday,
+                    "start_section": start_sec,
+                    "end_section": end_sec,
+                    "room": room,
+                }
+            )
+    return sorted(sessions, key=lambda x: (x["week"], x["weekday"], x["start_section"]))
+
+
+class GraderClient:
+    """Reference client for HITSZ Grader (grader.hitsz.edu.cn)."""
+
+    def __init__(self, base_url: str, session_id_value: str, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie = _sanitize_cookie_header(f"sessionid={session_id_value.strip()}")
+        self.timeout = timeout
+
+    def _get_json(self, path: str) -> Any:
+        status, _, body = _http_request(
+            "GET",
+            f"{self.base_url}{path}",
+            headers={"Cookie": self.cookie, "Accept": "application/json"},
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"Grader session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Grader request failed (HTTP {status})")
+        return json.loads(body)
+
+    def fetch_snapshot(self) -> Dict[str, Any]:
+        user = self._get_json("/api/auth/current_user/")
+        courses = self._get_json("/api/courses/?all=true")
+        assignments: List[Dict[str, Any]] = []
+        for course in courses:
+            cid = int(course["id"])
+            assignments.extend(self._get_json(f"/api/assignments/?course={cid}"))
+        submissions = self._get_json("/api/submissions/")
+        submitted_ids = {int(s["assignment"]) for s in submissions}
+        for item in assignments:
+            item["submitted"] = int(item["id"]) in submitted_ids
+        return {"user": user, "courses": courses, "assignments": assignments}
+
+
+@dataclass
+class GeniusTaSessionRef:
+    session_id: str
+    cookie_value: str
+
+    @property
+    def cookie_header(self) -> str:
+        return f"gta_prod_session_{self.session_id}={self.cookie_value}"
+
+
+class GeniusTaClient:
+    """Reference client for HITSZ GeniusTA (geniusta.hitsz.edu.cn:10086)."""
+
+    UNSUBMITTED = {"not_submitted", "late_unsubmitted", "makeup_unsubmitted", "closed_unsubmitted"}
+
+    def __init__(self, base_url: str, session: GeniusTaSessionRef, timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.session = session
+        self.timeout = timeout
+
+    def _get_data(self, path: str) -> Any:
+        status, _, body = _http_request(
+            "GET",
+            f"{self.base_url}{path}",
+            headers={
+                "X-GeniusTA-Session": self.session.session_id,
+                "Cookie": _sanitize_cookie_header(self.session.cookie_header),
+                "Accept": "application/json",
+            },
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"GeniusTA session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"GeniusTA request failed (HTTP {status})")
+        return json.loads(body)["data"]
+
+    def fetch_assignments(self) -> List[Dict[str, Any]]:
+        courses = [c for c in self._get_data("/api/v1/courses") if c.get("current_user_role") == "student"]
+        results: List[Dict[str, Any]] = []
+        for course in courses:
+            section_id = course.get("current_user_section_id")
+            raw_items = self._get_data(f"/api/v1/courses/{course['public_id']}/assignments")
+            for item in raw_items:
+                if not item.get("is_released"):
+                    continue
+                schedule = None
+                if section_id is not None:
+                    matches = [s for s in item.get("section_schedules", []) if s.get("section_id") == section_id]
+                    schedule = matches[0] if matches else None
+                else:
+                    schedule = item.get("ungrouped_schedule")
+                # Explicit null inside matching schedule intentionally clears base due_date
+                effective_due = schedule["due_date"] if schedule is not None else item["due_date"]
+                status_text = item["submission_state"]["status"]
+                results.append(
+                    {
+                        "id": item["public_id"],
+                        "course_id": course["public_id"],
+                        "title": item["title"],
+                        "due_date": effective_due,
+                        "status": status_text,
+                        "submitted": status_text not in self.UNSUBMITTED,
+                    }
+                )
+        return results
+
+
+class TeacherHoaClient:
+    """Reference client for homepage.hit.edu.cn teacher search and HOA course resources."""
+
+    def __init__(self, teacher_base_url: str, hoa_base_url: str, timeout: float = 15.0) -> None:
+        self.teacher_base_url = teacher_base_url.rstrip("/")
+        self.hoa_base_url = hoa_base_url.rstrip("/")
+        self.timeout = timeout
+
+    def search_teachers(self, name: str) -> List[Dict[str, Any]]:
+        query = urllib.parse.urlencode({"userName": name})
+        status, _, body = _http_request(
+            "GET",
+            f"{self.teacher_base_url}/hompage/findTeachersByName.do?{query}",
+            headers={"X-Requested-With": "XMLHttpRequest", "Accept": "application/json"},
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Teacher search failed (HTTP {status})")
+        return json.loads(body).get("rows", [])
+
+    def search_hoa_courses(self, keyword: str, campus: str = "") -> List[Dict[str, Any]]:
+        payload = json.dumps({"keyword": keyword, "campus": campus}).encode("utf-8")
+        status, _, body = _http_request(
+            "POST",
+            f"{self.hoa_base_url}/v1/courses:search",
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            body=payload,
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HOA search failed (HTTP {status})")
+        parsed = json.loads(body)
+        if not parsed.get("ok"):
+            raise CampusApiError(parsed.get("error", {}).get("message", "HOA error"))
+        return parsed["data"]["results"]

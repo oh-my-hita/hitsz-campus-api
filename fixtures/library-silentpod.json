@@ -1,0 +1,60 @@
+{
+  "spaces": {
+    "errorList": [],
+    "warnList": [],
+    "total": 2,
+    "data": [
+      {
+        "id": 401,
+        "name": "S01",
+        "areaFullName": "三楼南区静音仓",
+        "spaceTypeId": 41,
+        "spaceTypeName": "单人静音仓",
+        "capacity": 1,
+        "teamCapacity": 1,
+        "reservationType": "PERSONAL",
+        "isAccessControl": false,
+        "allowUseDurationList": ["09:00-22:00"],
+        "disabledDurationList": ["10:00-12:00"],
+        "gtDurationMinutes": 30,
+        "ltDurationMinutes": 240
+      },
+      {
+        "id": 420,
+        "name": "F01",
+        "areaFullName": "四楼西区多人静音仓",
+        "spaceTypeId": 40,
+        "spaceTypeName": "四人静音仓（带门禁）",
+        "capacity": 4,
+        "teamCapacity": 2,
+        "reservationType": "TEAM",
+        "isAccessControl": true,
+        "allowUseDurationList": ["09:00-22:00"],
+        "disabledDurationList": ["14:00-16:00"],
+        "gtDurationMinutes": 60,
+        "ltDurationMinutes": 240
+      }
+    ]
+  },
+  "reservations": {
+    "total": 1,
+    "data": [
+      {
+        "id": 9001,
+        "spaceName": "S01",
+        "areaName": "三楼南区静音仓",
+        "spaceTypeName": "单人静音仓",
+        "reservationDate": "2026-03-16",
+        "startTime": "14:00:00",
+        "endTime": "16:00:00",
+        "reservationTypeStr": "个人预约",
+        "status": "PENDING",
+        "statusStr": "未开始",
+        "cancelReason": null,
+        "isMain": true,
+        "isNeedSign": true,
+        "isAllowCancel": true
+      }
+    ]
+  }
+}

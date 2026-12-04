@@ -1,0 +1,25 @@
+{
+  "ssologin": {
+    "code": 0,
+    "msg": "success",
+    "data": "example-portal-session-placeholder"
+  },
+  "balance": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "cardbalance": "12580",
+      "flagname": "正常",
+      "procdatetime": "2026-03-15 12:30:00"
+    }
+  },
+  "spending": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "yesterdayAmount": "24.50",
+      "weekAmount": "138.00",
+      "monthAmount": "412.60"
+    }
+  }
+}

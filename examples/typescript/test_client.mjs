@@ -1,0 +1,165 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  CampusCardClient,
+  GeniusTaClient,
+  GraderClient,
+  HitszEasWebClient,
+  LibrarySmartWallSigner,
+  SessionExpiredError,
+  SilentPodSigner,
+  TeacherHoaClient,
+} from "./hitszCampusApi.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const fixturesDir = path.resolve(__dirname, "../../fixtures");
+
+function loadFixture(name) {
+  return JSON.parse(fs.readFileSync(path.join(fixturesDir, name), "utf8"));
+}
+
+const fixtures = {
+  easProfile: loadFixture("eas-profile.json"),
+  easTerms: loadFixture("eas-terms.json"),
+  easTimetable: loadFixture("eas-timetable-web.json"),
+  cardSummary: loadFixture("campus-card-summary.json"),
+  cardTx: loadFixture("campus-card-transactions.json"),
+  grader: loadFixture("grader-snapshot.json"),
+  geniusta: loadFixture("geniusta-snapshot.json"),
+  teacherHoa: loadFixture("teacher-hoa-search.json"),
+};
+
+function sendJson(res, status, data) {
+  const raw = JSON.stringify(data);
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(raw);
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, "http://127.0.0.1");
+  const p = url.pathname;
+
+  if (req.method === "POST") {
+    req.resume();
+    req.on("end", () => {
+      if (p === "/UserManager/queryxsxx") {
+        if (!String(req.headers.cookie ?? "").includes("JSESSIONID=example-session-placeholder")) {
+          res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
+          res.end();
+          return;
+        }
+        return sendJson(res, 200, fixtures.easProfile);
+      }
+      if (p === "/component/queryxnxqlist") return sendJson(res, 200, fixtures.easTerms);
+      if (p === "/xszykb/queryxszykbzong") return sendJson(res, 200, fixtures.easTimetable);
+      if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
+      return sendJson(res, 404, { error: "not found" });
+    });
+    return;
+  }
+
+  if (p === "/portal-api/index/getBillSummaryBySno") {
+    if (req.headers.token !== "example-portal-session-placeholder") {
+      return sendJson(res, 200, { code: 500, msg: "参数缺失" });
+    }
+    return sendJson(res, 200, fixtures.cardSummary.balance);
+  }
+  if (p === "/portal-api/index/getBillDetailList") return sendJson(res, 200, fixtures.cardTx);
+  if (p === "/api/auth/current_user/") {
+    if (req.headers.cookie !== "sessionid=example-grader-placeholder") {
+      res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
+      res.end();
+      return;
+    }
+    return sendJson(res, 200, fixtures.grader.currentUser);
+  }
+  if (p === "/api/courses/") return sendJson(res, 200, fixtures.grader.courses);
+  if (p === "/api/assignments/") {
+    const cid = url.searchParams.get("course") ?? "";
+    return sendJson(res, 200, fixtures.grader.assignmentsByCourse[cid] ?? []);
+  }
+  if (p === "/api/submissions/") return sendJson(res, 200, fixtures.grader.submissions);
+  if (p === "/api/v1/courses") {
+    if (req.headers["x-geniusta-session"] !== "sess_example_001") {
+      return sendJson(res, 401, { message: "unauthorized" });
+    }
+    return sendJson(res, 200, fixtures.geniusta.courses);
+  }
+  if (p === "/api/v1/courses/crs_os_2026/assignments") {
+    return sendJson(res, 200, fixtures.geniusta.assignmentsByCourse.crs_os_2026);
+  }
+  if (p === "/hompage/findTeachersByName.do") {
+    return sendJson(res, 200, fixtures.teacherHoa.teacherSearch);
+  }
+  return sendJson(res, 404, { error: "not found" });
+});
+
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const { port } = server.address();
+const baseUrl = `http://127.0.0.1:${port}`;
+
+try {
+  // 1. EAS Web
+  const eas = new HitszEasWebClient(
+    baseUrl,
+    "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+  );
+  const profile = await eas.fetchProfile();
+  assert.equal(profile.XM, "示例同学");
+  const terms = await eas.fetchTerms();
+  assert.equal(terms.length, 2);
+  const courses = await eas.fetchTimetable("2025-2026", "2");
+  assert.equal(courses.length, 2);
+  assert.equal(courses[0].name, "高等数学（上）");
+  assert.equal(courses[0].weeks.length, 16);
+  assert.deepEqual(courses[1].weeks, [1, 3, 5, 7, 9, 11, 13, 15]);
+
+  const expiredEas = new HitszEasWebClient(baseUrl, "JSESSIONID=expired-placeholder");
+  await assert.rejects(() => expiredEas.fetchProfile(), SessionExpiredError);
+
+  // 2. Campus Card & Library Signers
+  const card = new CampusCardClient(baseUrl, "example-portal-session-placeholder");
+  assert.equal(await card.fetchBalanceCents(), 12580);
+  const tx = await card.fetchTransactions(1, 20);
+  assert.equal(tx.total, 2);
+
+  const swUrl = LibrarySmartWallSigner.signedUrl("https://www.utszlib.edu.cn/smart-wall_api", "smart-walls/peoples", "seed-1");
+  assert.match(swUrl, /lang=zh_CN&nonce=[0-9a-f]{32}&signature=[0-9a-f]{32}$/);
+
+  const podUrl = SilentPodSigner.signedUrl(
+    "https://www.utszlib.edu.cn/space-reservation-fg/x-space-reservation-api",
+    "web/spaces",
+    [["selectedDate", "2026-03-16"]],
+    "0123456789abcdef0123456789abcdef",
+    "fedcba9876543210fedcba9876543210",
+  );
+  assert.match(podUrl, /signature=[0-9a-f]{32}$/);
+
+  // 3. Grader & GeniusTA
+  const grader = new GraderClient(baseUrl, "example-grader-placeholder");
+  const graderSnap = await grader.fetchSnapshot();
+  assert.equal(graderSnap.user.real_name, "示例同学");
+  assert.equal(graderSnap.assignments.find((a) => a.id === 3001).submitted, true);
+  assert.equal(graderSnap.assignments.find((a) => a.id === 3002).submitted, false);
+
+  const gta = new GeniusTaClient(baseUrl, "sess_example_001", "example-gta-placeholder");
+  const gtaItems = await gta.fetchAssignments();
+  assert.equal(gtaItems.length, 2);
+  assert.equal(gtaItems.find((i) => i.id === "asg_lab1_001").dueDate, "2026-04-15T23:59:00+08:00");
+  assert.equal(gtaItems.find((i) => i.id === "asg_lab2_002").dueDate, null);
+
+  // 4. Teacher & HOA
+  const teacherHoa = new TeacherHoaClient(baseUrl, baseUrl);
+  const teachers = await teacherHoa.searchTeachers("王示例");
+  assert.equal(teachers[0].userName, "王示例");
+  const hoa = await teacherHoa.searchHoaCourses("数据结构");
+  assert.equal(hoa[0].code, "COMP1001");
+
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 4 domains verified)");
+} finally {
+  server.close();
+}

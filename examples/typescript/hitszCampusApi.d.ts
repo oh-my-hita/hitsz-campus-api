@@ -1,0 +1,76 @@
+export class CampusApiError extends Error {}
+export class SessionExpiredError extends CampusApiError {}
+
+export function sanitizeCookieHeader(cookieHeader: string): string;
+export function parseEasWeeks(zcRaw: string): number[];
+
+export interface ParsedEasCourse {
+  code: string;
+  name: string;
+  dayOfWeek: number;
+  beginPeriod: number;
+  endPeriod: number;
+  weeks: number[];
+}
+
+export class HitszEasWebClient {
+  constructor(baseUrl: string, cookieHeader: string);
+  fetchProfile(): Promise<Record<string, unknown>>;
+  fetchTerms(): Promise<Array<Record<string, unknown>>>;
+  fetchTimetable(yearCode: string, termCode: string): Promise<ParsedEasCourse[]>;
+}
+
+export class CampusCardClient {
+  constructor(baseUrl: string, portalHeaderValue: string);
+  fetchBalanceCents(): Promise<number>;
+  fetchTransactions(page?: number, pageSize?: number): Promise<{ total: number; rows: Array<Record<string, unknown>> }>;
+}
+
+export const LibrarySmartWallSigner: {
+  SIGN_SALT: string;
+  LANG: string;
+  md5Hex(value: string): string;
+  signedUrl(baseUrl: string, path: string, seed: string): string;
+};
+
+export const SilentPodSigner: {
+  SIGN_SALT: string;
+  LANG: string;
+  signedUrl(
+    baseUrl: string,
+    path: string,
+    queryPairs: Array<[string, string]>,
+    nonce: string,
+    trackingId: string,
+    bodyFields?: Record<string, string>,
+  ): string;
+};
+
+export class GraderClient {
+  constructor(baseUrl: string, sessionIdValue: string);
+  fetchSnapshot(): Promise<{
+    user: Record<string, unknown>;
+    courses: Array<Record<string, unknown>>;
+    assignments: Array<Record<string, unknown> & { submitted: boolean }>;
+  }>;
+}
+
+export interface GeniusTaAssignmentItem {
+  id: string;
+  courseId: string;
+  title: string;
+  dueDate: string | null;
+  status: string;
+  submitted: boolean;
+}
+
+export class GeniusTaClient {
+  constructor(baseUrl: string, sessionId: string, cookieValue: string);
+  fetchAssignments(): Promise<GeniusTaAssignmentItem[]>;
+}
+
+export class TeacherHoaClient {
+  constructor(teacherBaseUrl: string, hoaBaseUrl: string);
+  searchTeachers(name: string): Promise<Array<Record<string, unknown>>>;
+  searchHoaCourses(keyword: string, campus?: string): Promise<Array<Record<string, unknown>>>;
+}

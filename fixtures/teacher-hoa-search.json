@@ -1,0 +1,56 @@
+{
+  "teacherSearch": {
+    "rows": [
+      {
+        "id": "example-teacher-001",
+        "userName": "王示例",
+        "url": "wangshili",
+        "department": "计算机科学与技术学院（深圳）"
+      },
+      {
+        "id": "example-teacher-002",
+        "userName": "李示例",
+        "url": "lishili",
+        "department": "数学学院（深圳）"
+      }
+    ]
+  },
+  "hoaSearch": {
+    "ok": true,
+    "data": {
+      "results": [
+        {
+          "org": "shenzhen",
+          "repo": "COMP1001",
+          "code": "COMP1001",
+          "name": "数据结构与算法",
+          "repo_type": "normal",
+          "teachers": ["王示例", "李示例"],
+          "aliases": ["DS", "数据结构"]
+        }
+      ]
+    }
+  },
+  "hoaRead": {
+    "ok": true,
+    "data": {
+      "result": {
+        "readme_toml": "course_name = \"数据结构与算法\"\nrepo_type = \"normal\"\n",
+        "readme_md": "# 数据结构与算法\n\n示例课程攻略内容。",
+        "summary": {
+          "meta": { "repo_type": "normal" },
+          "teachers": ["王示例", "李示例"],
+          "sections": {
+            "sections": {
+              "items": [
+                { "label": "exam", "preview": "期末闭卷考试" },
+                { "label": "lab", "preview": "四次上机实验" }
+              ]
+            }
+          },
+          "courses": []
+        }
+      }
+    }
+  }
+}

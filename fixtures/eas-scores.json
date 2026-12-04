@@ -1,0 +1,39 @@
+{
+  "scores": {
+    "code": 200,
+    "msg": "success",
+    "content": [
+      {
+        "kcdm": "MATH1001",
+        "kcmc": "高等数学（上）",
+        "xf": "5",
+        "zf": "93",
+        "kcxz": "必修",
+        "kclb": "公共基础",
+        "xnxq": "2025-2026-1",
+        "khfs": "考试"
+      },
+      {
+        "kcdm": "COMP1001",
+        "kcmc": "数据结构与算法",
+        "xf": "4",
+        "zf": "91",
+        "kcxz": "必修",
+        "kclb": "专业核心",
+        "xnxq": "2025-2026-1",
+        "khfs": "考试"
+      }
+    ]
+  },
+  "summary": {
+    "code": 200,
+    "msg": "success",
+    "content": {
+      "xfj": {
+        "XFJ": "92.11",
+        "RANK": "12",
+        "ZYZRS": "160"
+      }
+    }
+  }
+}

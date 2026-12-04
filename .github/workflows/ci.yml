@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate OpenAPI 3.1 specs and anonymized fixtures
+        run: python -B scripts/validate_specs.py
+
+      - name: Run Python reference client mock tests
+        run: python -B examples/python/test_client.py
+
+      - name: Run TypeScript/ESM reference client mock tests
+        run: node examples/typescript/test_client.mjs
+
+      - name: Verify zero PII and zero secrets
+        run: python -B scripts/verify_no_pii.py --all
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

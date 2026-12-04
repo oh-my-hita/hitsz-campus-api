@@ -1,0 +1,469 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HITSZ Homework Platforms API (Grader & GeniusTA)",
+    "version": "1.0.0",
+    "summary": "Unofficial OpenAPI 3.1 specification for Grader and GeniusTA homework synchronization and report submission.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://grader.hitsz.edu.cn",
+      "description": "HITSZ Grader Platform"
+    },
+    {
+      "url": "https://geniusta.hitsz.edu.cn:10086",
+      "description": "HITSZ GeniusTA Platform (HTTPS on port 10086)"
+    }
+  ],
+  "tags": [
+    { "name": "Grader", "description": "Grader session, courses, assignments, submissions, and multipart upload" },
+    { "name": "GeniusTA", "description": "GeniusTA auth, student courses, section-aware assignments, and multipart upload" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "GraderSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid",
+        "description": "Isolated single cookie sessionid=<value>; never forward unrelated cookies."
+      },
+      "GeniusTaSessionHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-GeniusTA-Session",
+        "description": "Paired with Cookie: gta_prod_session_<sessionId>=<value>."
+      }
+    },
+    "schemas": {
+      "GraderUser": {
+        "type": "object",
+        "required": ["id", "username"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "example": 10001 },
+          "username": { "type": "string", "example": "2026000001" },
+          "real_name": { "type": ["string", "null"], "example": "示例同学" }
+        }
+      },
+      "GraderCourse": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "example": 501 },
+          "title": { "type": "string", "example": "操作系统实验（2026春）" }
+        }
+      },
+      "HomeworkAttachment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["string", "integer"] },
+          "name": { "type": "string", "example": "lab1-guide.pdf" },
+          "download_url": { "type": "string", "example": "/api/attachments/901/download" },
+          "size": { "type": ["integer", "null"], "example": 245760 },
+          "content_type": { "type": ["string", "null"], "example": "application/pdf" }
+        }
+      },
+      "GraderAssignment": {
+        "type": "object",
+        "required": ["id", "course", "title", "published"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "example": 3001 },
+          "course": { "type": "integer", "minimum": 1, "example": 501 },
+          "title": { "type": "string", "example": "Lab 1: 进程调度实验报告" },
+          "description": { "type": ["string", "null"], "example": "请上传 PDF 报告与源码压缩包。" },
+          "due_time": { "type": ["string", "null"], "format": "date-time", "example": "2026-04-10T23:59:00+08:00" },
+          "published": { "type": "boolean", "example": true },
+          "submit_count": { "type": ["integer", "null"], "description": "Always null on Grader; use /api/submissions/ instead.", "example": null },
+          "attachments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HomeworkAttachment" }
+          }
+        }
+      },
+      "GraderSubmission": {
+        "type": "object",
+        "required": ["id", "assignment"],
+        "properties": {
+          "id": { "type": ["integer", "string"], "example": 8801 },
+          "assignment": { "type": "integer", "minimum": 1, "example": 3001 },
+          "created_at": { "type": "string", "format": "date-time", "example": "2026-04-08T15:20:00+08:00" },
+          "status": { "type": "string", "example": "submitted" },
+          "message": { "type": ["string", "null"], "example": "已接收提交" }
+        }
+      },
+      "GeniusTaLoginResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["user", "session"],
+            "properties": {
+              "user": { "$ref": "#/components/schemas/GeniusTaUser" },
+              "session": {
+                "type": "object",
+                "required": ["id", "expires_at"],
+                "properties": {
+                  "id": { "type": "string", "example": "sess_example_001" },
+                  "expires_at": { "type": "string", "format": "date-time", "example": "2026-09-30T23:59:59+08:00" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GeniusTaUser": {
+        "type": "object",
+        "required": ["public_id", "role"],
+        "properties": {
+          "public_id": { "type": "string", "example": "usr_example_001" },
+          "role": { "type": "string", "enum": ["student", "ta", "teacher"], "example": "student" },
+          "display_name": { "type": "string", "example": "示例同学" }
+        }
+      },
+      "GeniusTaCourse": {
+        "type": "object",
+        "required": ["public_id", "name", "current_user_role", "current_user_section_id"],
+        "properties": {
+          "public_id": { "type": "string", "example": "crs_os_2026" },
+          "name": { "type": "string", "example": "计算机系统基础" },
+          "current_user_role": { "type": "string", "example": "student" },
+          "current_user_section_id": { "type": ["string", "null"], "example": "sec_02" }
+        }
+      },
+      "GeniusTaScheduleOverride": {
+        "type": "object",
+        "required": ["due_date"],
+        "properties": {
+          "section_id": { "type": "string", "example": "sec_02" },
+          "due_date": { "type": ["string", "null"], "format": "date-time", "description": "Explicit null overrides and clears base due_date." }
+        }
+      },
+      "GeniusTaAssignment": {
+        "type": "object",
+        "required": ["public_id", "title", "is_released", "due_date", "submission_state"],
+        "properties": {
+          "public_id": { "type": "string", "example": "asg_lab2_001" },
+          "title": { "type": "string", "example": "实验二：虚拟内存管理" },
+          "description": { "type": ["string", "null"] },
+          "is_released": { "type": "boolean", "example": true },
+          "due_date": { "type": ["string", "null"], "format": "date-time", "example": "2026-04-20T23:59:00+08:00" },
+          "section_schedules": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GeniusTaScheduleOverride" }
+          },
+          "ungrouped_schedule": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/GeniusTaScheduleOverride" },
+              { "type": "null" }
+            ]
+          },
+          "submission_state": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["not_submitted", "late_unsubmitted", "makeup_unsubmitted", "closed_unsubmitted", "submitted", "graded"]
+              },
+              "submission_id": { "type": ["string", "null"] },
+              "submitted_at": { "type": ["string", "null"], "format": "date-time" }
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HomeworkAttachment" }
+          }
+        }
+      },
+      "GeniusTaSubmissionReceipt": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["public_id", "status"],
+            "properties": {
+              "public_id": { "type": "string", "example": "sub_example_778" },
+              "status": { "type": "string", "example": "submitted" },
+              "submitted_at": { "type": "string", "format": "date-time", "example": "2026-04-18T20:10:00+08:00" },
+              "message": { "type": ["string", "null"], "example": "提交成功" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/current_user/": {
+      "get": {
+        "tags": ["Grader"],
+        "summary": "Verify Grader session cookie and return current user",
+        "security": [{ "GraderSessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Authenticated Grader user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GraderUser" }
+              }
+            }
+          },
+          "401": { "description": "Session expired or invalid" }
+        }
+      }
+    },
+    "/api/courses/": {
+      "get": {
+        "tags": ["Grader"],
+        "summary": "List Grader courses",
+        "security": [{ "GraderSessionCookie": [] }],
+        "parameters": [
+          { "name": "all", "in": "query", "schema": { "type": "string", "enum": ["true", "false"], "default": "true" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/GraderCourse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assignments/": {
+      "get": {
+        "tags": ["Grader"],
+        "summary": "List Grader assignments for a course",
+        "security": [{ "GraderSessionCookie": [] }],
+        "parameters": [
+          { "name": "course", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/GraderAssignment" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/submissions/": {
+      "get": {
+        "tags": ["Grader"],
+        "summary": "List user submissions (sole source of truth for Grader completion status)",
+        "security": [{ "GraderSessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Submission records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/GraderSubmission" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assignments/{assignmentId}/submissions/": {
+      "post": {
+        "tags": ["Grader"],
+        "summary": "Submit a report file to a Grader assignment",
+        "security": [{ "GraderSessionCookie": [] }],
+        "parameters": [
+          { "name": "assignmentId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["assignment", "file"],
+                "properties": {
+                  "assignment": { "type": "string", "example": "3001" },
+                  "file": { "type": "string", "format": "binary" },
+                  "comment": { "type": "string", "example": "实验报告终稿" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Submission receipt",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GraderSubmission" }
+              }
+            }
+          },
+          "413": { "description": "Upload file too large" }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["GeniusTA"],
+        "summary": "Authenticate with GeniusTA credentials and receive HttpOnly session cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string", "example": "2026000001" },
+                  "password": { "type": "string", "example": "example-password-placeholder" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login payload with Set-Cookie: gta_prod_session_<sessionId>",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GeniusTaLoginResponse" }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": ["GeniusTA"],
+        "summary": "Verify GeniusTA session and return current student account",
+        "security": [{ "GeniusTaSessionHeader": [] }],
+        "responses": {
+          "200": {
+            "description": "Current GeniusTA user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/GeniusTaUser" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "tags": ["GeniusTA"],
+        "summary": "List GeniusTA courses",
+        "security": [{ "GeniusTaSessionHeader": [] }],
+        "responses": {
+          "200": {
+            "description": "Course list envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/GeniusTaCourse" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses/{courseId}/assignments": {
+      "get": {
+        "tags": ["GeniusTA"],
+        "summary": "List assignments for a GeniusTA course with section schedule overrides",
+        "security": [{ "GeniusTaSessionHeader": [] }],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,256}$" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignments envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/GeniusTaAssignment" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses/{courseId}/assignments/{assignmentId}/submissions": {
+      "post": {
+        "tags": ["GeniusTA"],
+        "summary": "Upload a report submission to GeniusTA",
+        "security": [{ "GeniusTaSessionHeader": [] }],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assignmentId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "comment": { "type": "string", "example": "实验二报告" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Submission receipt",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GeniusTaSubmissionReceipt" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
