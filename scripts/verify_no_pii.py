@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # Explicitly synthetic placeholders allowed in docs, specs, fixtures, and tests.
 ALLOWED_PHONE_PLACEHOLDERS = {"13800000000", "13900000000"}
 ALLOWED_STUDENT_PREFIXES = ("20260000", "20250000")
+ALLOWED_ID_CARD_PLACEHOLDERS = {"440300200001010000", "110101200001010000"}
 
 # Patterns designed to catch accidental leaks of real credentials, cookies, or PII.
 SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
@@ -42,8 +43,16 @@ SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         re.compile(r"\bJSESSIONID=[A-Fa-f0-9]{24,}\b"),
     ),
     (
+        "Potential real synjones-auth bearer token",
+        re.compile(r"(?i)synjones-auth\s*[:=]\s*['\"]?bearer\s+(?!example-|placeholder)[A-Za-z0-9._-]{24,}"),
+    ),
+    (
         "Potential real mainland China mobile number",
         re.compile(r"(?<!\d)(1[3-9]\d{9})(?!\d)"),
+    ),
+    (
+        "Potential real mainland China resident ID number",
+        re.compile(r"(?<!\d)([1-8]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?!\d)"),
     ),
     (
         "Potential real HITSZ student ID (non-synthetic)",
@@ -99,6 +108,8 @@ def scan_file(path: Path) -> List[str]:
             for match in pattern.finditer(line):
                 matched = match.group(1) if match.lastindex else match.group(0)
                 if label.endswith("mobile number") and matched in ALLOWED_PHONE_PLACEHOLDERS:
+                    continue
+                if label.endswith("resident ID number") and matched in ALLOWED_ID_CARD_PLACEHOLDERS:
                     continue
                 if label.endswith("(non-synthetic)") and matched.startswith(ALLOWED_STUDENT_PREFIXES):
                     continue
