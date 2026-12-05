@@ -47,6 +47,10 @@
     {
       "name": "LabLims",
       "description": "lab.hitsz.edu.cn/hitszlims lab course schedule"
+    },
+    {
+      "name": "CampusBadminton",
+      "description": "HITSZ on-campus badminton court booking APIs (https://dxcdp.hitsz.edu.cn/api, frontend /biz/, token header auth; interactive human slider CAPTCHA required for booking confirmation)."
     }
   ],
   "components": {
@@ -747,6 +751,131 @@
             "description": "Silent pod object or list payload"
           }
         }
+      },
+      "DxcdpBadmintonCourt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique badminton court resource ID (bdmId)."
+          },
+          "bdmName": {
+            "type": "string",
+            "description": "Court display name (e.g. '1号羽毛球场')."
+          },
+          "location": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bdmName"
+        ]
+      },
+      "DxcdpBadmintonDayAvailability": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "YYYY-MM-DD date string."
+          },
+          "isAvail": {
+            "type": "boolean",
+            "description": "Whether this date is open for booking."
+          },
+          "data": {
+            "type": "array",
+            "description": "Already-booked one-hour slots on this date.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "occupationTime": {
+                  "type": "string",
+                  "description": "Occupied slot start time (HH:00:00, e.g. '09:00:00')."
+                }
+              }
+            }
+          },
+          "timeBlocks": {
+            "type": "array",
+            "description": "Blocked maintenance/event intervals (HH:MM) that make overlapping whole-hour slots unavailable.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startTime": {
+                  "type": "string",
+                  "description": "Block start time (HH:MM)."
+                },
+                "endTime": {
+                  "type": "string",
+                  "description": "Block end time (HH:MM)."
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "date",
+          "isAvail"
+        ]
+      },
+      "DxcdpBadmintonBookingPayload": {
+        "type": "object",
+        "properties": {
+          "applyName": {
+            "type": "string",
+            "description": "Applicant name (from /api/system/getUserInfo data.xm)."
+          },
+          "personId": {
+            "type": "string",
+            "description": "Student/staff ID (from /api/system/getUserInfo data.zgh)."
+          },
+          "applyUnitName": {
+            "type": "string",
+            "description": "Department/school name (from /api/system/getUserInfo data.bmmc)."
+          },
+          "contact": {
+            "type": "string",
+            "description": "Applicant contact phone number."
+          },
+          "bdmId": {
+            "type": "string",
+            "description": "Target badminton court ID."
+          },
+          "bdmName": {
+            "type": "string",
+            "description": "Target badminton court display name."
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Booking date (YYYY-MM-DD)."
+          },
+          "bookingTime": {
+            "type": "string",
+            "description": "Whole-hour slot start time (HH:00:00, between 08:00:00 and 21:00:00)."
+          },
+          "bookingCategory": {
+            "type": "string",
+            "default": "1",
+            "description": "Booking category ('1' = personal booking)."
+          }
+        },
+        "required": [
+          "applyName",
+          "personId",
+          "applyUnitName",
+          "contact",
+          "bdmId",
+          "bdmName",
+          "bookingDate",
+          "bookingTime",
+          "bookingCategory"
+        ]
       }
     },
     "responses": {
@@ -2563,6 +2692,484 @@
         },
         "x-verification-status": "live-verified",
         "description": "Requires explicit empty query param week= plus X-Requested-With: XMLHttpRequest and Referer .../myScheduleInfo."
+      }
+    },
+    "/api/dspBdmResource/list": {
+      "get": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpListBadmintonCourts",
+        "summary": "List HITSZ on-campus badminton courts (dxcdp /api)",
+        "x-summary-zh": "查询哈工大（深圳）校内羽毛球场地列表（dxcdp /api）",
+        "x-verification-status": "live-verified",
+        "description": "Requires dxcdp token header (Origin: https://dxcdp.hitsz.edu.cn, Referer: https://dxcdp.hitsz.edu.cn/biz/). Missing/expired token returns HTTP 200 {\"code\": 500, \"msg\": \"参数缺失\"}.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Badminton court list response (code == 0 on success).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DxcdpBadmintonCourt"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/system/getUserInfo": {
+      "get": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpBizGetUserInfo",
+        "summary": "Fetch current applicant profile on dxcdp /api (xm, zgh, bmmc)",
+        "x-summary-zh": "查询 dxcdp /api 业务侧当前登录用户基础信息（姓名 xm、学工号 zgh、院系 bmmc）",
+        "x-verification-status": "live-verified",
+        "description": "Shares the same dxcdp token header as /portal-api/*, but returns business-service user fields (xm, zgh, bmmc, contact/phone/mobile) used to populate venue booking forms.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user profile response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "xm": {
+                          "type": "string"
+                        },
+                        "zgh": {
+                          "type": "string"
+                        },
+                        "bmmc": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "phone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "mobile": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/dspApproveApplyBdm/getOptionalTime": {
+      "get": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpGetBadmintonOptionalTimes",
+        "summary": "Query multi-day hourly slot availability and blocked intervals for a badminton court",
+        "x-summary-zh": "查询指定羽毛球场未来多日可预约时段、已占用时段与屏蔽区间（08:00–21:00）",
+        "x-verification-status": "live-verified",
+        "description": "Returns per-day availability records. A whole-hour slot hh:00-(hh+1):00 (hh in 8..21) is free iff isAvail is true, hh:00:00 is not in data[].occupationTime, and [hh:00, (hh+1):00) does not overlap any timeBlocks[].{startTime,endTime}.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bdmId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Badminton court ID from /api/dspBdmResource/list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per-day court slot availability list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DxcdpBadmintonDayAvailability"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/dspApproveApplyBdm/captcha": {
+      "get": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpGetBadmintonCaptcha",
+        "summary": "Fetch interactive slider CAPTCHA challenge required before booking confirmation",
+        "x-summary-zh": "获取羽毛球预约提交前的交互式滑块验证码挑战（仅协议记录，禁止自动识别或绕过）",
+        "x-verification-status": "live-read-only",
+        "description": "Compliance boundary: documented for protocol completeness only. Slider verification MUST be completed interactively by the human user; never automate or bypass CAPTCHA verification.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slider CAPTCHA challenge payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "bg": {
+                          "type": "string",
+                          "description": "Background image data URI."
+                        },
+                        "slider": {
+                          "type": "string",
+                          "description": "Slider puzzle piece data URI."
+                        },
+                        "width": {
+                          "type": "integer",
+                          "default": 320
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "blockSize": {
+                          "type": "integer",
+                          "default": 52
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/dspApproveApplyBdm/captchaVerify": {
+      "post": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpVerifyBadmintonCaptcha",
+        "summary": "Verify human-completed slider CAPTCHA offset before confirming a booking",
+        "x-summary-zh": "校验人工完成的滑块验证码偏移量（token 与 x 必须来自同一挑战）",
+        "x-verification-status": "live-read-only",
+        "description": "Compliance boundary: token and x must come from an interactive human-solved challenge. Do not automate or bypass.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "Challenge token from /api/dspApproveApplyBdm/captcha."
+                  },
+                  "x": {
+                    "type": "integer",
+                    "description": "Human-aligned horizontal offset in pixels."
+                  }
+                },
+                "required": [
+                  "token",
+                  "x"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result (code == 0 on success).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/dspApproveApplyBdm/saveBdmInfo": {
+      "post": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpSaveBadmintonDraft",
+        "summary": "Save a badminton court booking draft (write endpoint)",
+        "x-summary-zh": "暂存羽毛球场地预约草稿（写接口，请遵守校方预约规则）",
+        "x-verification-status": "live-read-only",
+        "description": "Saves a draft booking record without final confirmation.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DxcdpBadmintonBookingPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft save result (code == 0 on success).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/api/dspApproveApplyBdm/confirmBdmInfo": {
+      "post": {
+        "tags": [
+          "CampusBadminton"
+        ],
+        "operationId": "dxcdpConfirmBadmintonBooking",
+        "summary": "Submit final badminton court booking with verified human CAPTCHA token/x (write endpoint)",
+        "x-summary-zh": "提交羽毛球场地最终预约申请（需附带已通过人工校验的 captchaToken 与 captchaX）",
+        "x-verification-status": "live-read-only",
+        "description": "Submits a personal badminton court booking (bookingCategory='1'). Next day's slots open at 08:00 per school rules. Requires prior human-completed slider CAPTCHA verification; do not poll aggressively or automate CAPTCHA solving.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DxcdpBadmintonBookingPayload"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "captchaToken": {
+                        "type": "string",
+                        "description": "Verified CAPTCHA token from /api/dspApproveApplyBdm/captcha."
+                      },
+                      "captchaX": {
+                        "type": "integer",
+                        "description": "Verified human-solved horizontal offset."
+                      }
+                    },
+                    "required": [
+                      "captchaToken",
+                      "captchaX"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booking confirmation result (code == 0 on success).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
       }
     }
   }

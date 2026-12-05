@@ -618,6 +618,39 @@ class HitszCampusClient(
         return resp.body
     }
 
+    private fun dxcdpBizHeaders(baseUrl: String, token: String): Map<String, String> = mapOf(
+        "Accept" to "application/json",
+        "Origin" to baseUrl.trimEnd('/'),
+        "Referer" to "${baseUrl.trimEnd('/')}/biz/",
+        "token" to token.trim(),
+    )
+
+    fun listBadmintonCourts(
+        dxcdpBaseUrl: String = "https://dxcdp.hitsz.edu.cn",
+        token: String,
+    ): String {
+        val resp = get(
+            url = "${dxcdpBaseUrl.trimEnd('/')}/api/dspBdmResource/list",
+            headers = dxcdpBizHeaders(dxcdpBaseUrl, token),
+        )
+        ensureAuthenticated(resp, "CampusBadminton")
+        return resp.body
+    }
+
+    fun fetchBadmintonOptionalTimes(
+        dxcdpBaseUrl: String = "https://dxcdp.hitsz.edu.cn",
+        token: String,
+        bdmId: String,
+    ): String {
+        val idEnc = URLEncoder.encode(bdmId, StandardCharsets.UTF_8)
+        val resp = get(
+            url = "${dxcdpBaseUrl.trimEnd('/')}/api/dspApproveApplyBdm/getOptionalTime?bdmId=$idEnc",
+            headers = dxcdpBizHeaders(dxcdpBaseUrl, token),
+        )
+        ensureAuthenticated(resp, "CampusBadminton")
+        return resp.body
+    }
+
     fun fetchEasExams(baseUrl: String, cookieHeader: String, yearCode: String = "", termCode: String = ""): String {
         val form = linkedMapOf<String, String>()
         if (yearCode.isNotBlank()) form["xn"] = yearCode

@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "description": "100% synthetic redacted fixture for HITSZ on-campus badminton court booking APIs (https://dxcdp.hitsz.edu.cn/api, frontend https://dxcdp.hitsz.edu.cn/biz/).",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-05",
+    "compliance_note": "Booking confirmation requires an interactive human-solved slider CAPTCHA. Read-only reference clients only query courts and available slots."
+  },
+  "unauthenticatedError": {
+    "code": 500,
+    "msg": "参数缺失"
+  },
+  "courts": {
+    "code": 0,
+    "msg": "操作成功",
+    "total": 2,
+    "rows": [
+      {
+        "id": "bdm-court-example-01",
+        "bdmName": "1号羽毛球场",
+        "location": "综合体育馆一楼",
+        "status": "0"
+      },
+      {
+        "id": "bdm-court-example-02",
+        "bdmName": "2号羽毛球场",
+        "location": "综合体育馆一楼",
+        "status": "0"
+      }
+    ]
+  },
+  "userInfo": {
+    "code": 0,
+    "msg": "操作成功",
+    "data": {
+      "xm": "示例同学",
+      "zgh": "2026000001",
+      "bmmc": "计算机科学与技术学院",
+      "contact": "13800000000"
+    }
+  },
+  "optionalTimes": {
+    "code": 0,
+    "msg": "操作成功",
+    "data": [
+      {
+        "date": "2026-12-06",
+        "isAvail": true,
+        "data": [
+          { "occupationTime": "09:00:00" },
+          { "occupationTime": "10:00:00" }
+        ],
+        "timeBlocks": [
+          { "startTime": "12:00", "endTime": "14:00" },
+          { "startTime": "18:30", "endTime": "20:00" }
+        ]
+      },
+      {
+        "date": "2026-12-07",
+        "isAvail": false,
+        "data": [],
+        "timeBlocks": []
+      }
+    ]
+  },
+  "captchaChallenge": {
+    "code": 0,
+    "msg": "操作成功",
+    "data": {
+      "token": "example-captcha-token-placeholder",
+      "bg": "data:image/png;base64,EXAMPLE_BG_PLACEHOLDER",
+      "slider": "data:image/png;base64,EXAMPLE_SLIDER_PLACEHOLDER",
+      "width": 320,
+      "y": 54,
+      "blockSize": 52
+    }
+  },
+  "captchaVerifyResponse": {
+    "code": 0,
+    "msg": "验证成功"
+  },
+  "saveDraftResponse": {
+    "code": 0,
+    "msg": "保存成功",
+    "data": {
+      "applyId": "bdm-apply-example-001"
+    }
+  },
+  "confirmBookingResponse": {
+    "code": 0,
+    "msg": "预约成功",
+    "data": {
+      "applyId": "bdm-apply-example-001",
+      "status": "CONFIRMED"
+    }
+  }
+}

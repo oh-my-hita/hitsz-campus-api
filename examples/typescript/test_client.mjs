@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  BadmintonBookingClient,
   CampusCardClient,
   CampusNetSrunClient,
   CasPersonalCenterClient,
@@ -27,6 +28,8 @@ import {
   UtszSportsCenterClient,
   XuegongClient,
   ZsbAdmissionsClient,
+  isBadmintonSlotAvailable,
+  listAvailableBadmintonSlots,
   parseEasWeeks,
 } from "./hitszCampusApi.mjs";
 
@@ -71,6 +74,7 @@ const fixtures = {
   agentHit: loadFixture("agent-hit-public.json"),
   agentHitAuth: loadFixture("agent-hit-authenticated.json"),
   courseYkt: loadFixture("course-yuketang-snapshot.json"),
+  dxcdpBadminton: loadFixture("dxcdp-badminton-booking.json"),
 };
 
 function sendJson(res, status, data) {
@@ -287,6 +291,14 @@ const server = http.createServer((req, res) => {
   if (p === "/mooc-api/v1/lms/product/get_course_detail/") return sendJson(res, 200, fixtures.courseYkt.course_detail);
   if (p === "/mooc-api/v1/lms/product/sku_pay_detail/") return sendJson(res, 200, fixtures.courseYkt.sku_pay_detail);
   if (p === "/api/open/audiovideo/playurl") return sendJson(res, 200, fixtures.courseYkt.video_playurl);
+  if (p === "/api/dspBdmResource/list" || p === "/api/system/getUserInfo" || p === "/api/dspApproveApplyBdm/getOptionalTime") {
+    if (req.headers.token !== "example-dxcdp-token-placeholder") {
+      return sendJson(res, 200, fixtures.dxcdpBadminton.unauthenticatedError);
+    }
+    if (p === "/api/dspBdmResource/list") return sendJson(res, 200, fixtures.dxcdpBadminton.courts);
+    if (p === "/api/system/getUserInfo") return sendJson(res, 200, fixtures.dxcdpBadminton.userInfo);
+    return sendJson(res, 200, fixtures.dxcdpBadminton.optionalTimes);
+  }
   return sendJson(res, 404, { error: "not found" });
 });
 
@@ -513,11 +525,29 @@ try {
   assert.equal(yktPlay.group, "ali");
   assert.match(yktPlay.playurl.sources.quality20[0], /^https:\/\//);
 
+  const bdm = new BadmintonBookingClient(
+    baseUrl,
+    '{"value":"example-dxcdp-token-placeholder","expire":1999999999999}',
+  );
+  const bdmCourts = await bdm.listCourts();
+  assert.equal(bdmCourts.length, 2);
+  assert.equal(bdmCourts[0].bdmName, "1号羽毛球场");
+  assert.equal((await bdm.fetchUserInfo()).zgh, "2026000001");
+  const bdmDays = await bdm.fetchOptionalTimes(bdmCourts[0].id);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 8), true);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 9), false);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 12), false);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 18), false);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 19), false);
+  assert.equal(isBadmintonSlotAvailable(bdmDays[0], 20), true);
+  assert.deepEqual(listAvailableBadmintonSlots(bdmDays[1]), []);
+  await assert.rejects(() => new BadmintonBookingClient(baseUrl, "expired-placeholder").listCourts(), SessionExpiredError);
+
   for (const tc of fixtures.timetableEdges.weekCases) {
     assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);
   }
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 14 domains + 10 golden week cases verified)");
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 15 domains + 10 golden week cases verified)");
 } finally {
   server.close();
 }

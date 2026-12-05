@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**363 条唯一路径**、**371 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**370 条唯一路径**、**378 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -9,7 +9,7 @@
 | --- | --- | ---: | ---: | --- |
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
-| [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
+| [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 35 | 37 | [`03-campus-portal.md`](03-campus-portal.md) |
 | [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 119 | 123 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
@@ -260,6 +260,18 @@
 | --- | --- | --- | --- | --- |
 | `GET` | `/hitszlims/schedule/myScheduleInfo` | `LabLimsCookie` | 已确认 | 拉取实验中心 LIMS 课表 HTML 以提取 termId 与当前周 |
 | `GET` | `/hitszlims/schedule/myScheduleInfoAjax` | `LabLimsCookie` | 已确认 | 拉取实验中心整学期裸二维 JSON 课表（禁用第 14 列） |
+
+### 校内羽毛球场地查询与预约 (`dxcdp.hitsz.edu.cn/api`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/dspBdmResource/list` | `PortalHeaderAuth` | 已确认 | 查询哈工大（深圳）校内羽毛球场地列表（dxcdp /api） |
+| `GET` | `/api/system/getUserInfo` | `PortalHeaderAuth` | 已确认 | 查询 dxcdp /api 业务侧当前登录用户基础信息（姓名 xm、学工号 zgh、院系 bmmc） |
+| `GET` | `/api/dspApproveApplyBdm/getOptionalTime` | `PortalHeaderAuth` | 已确认 | 查询指定羽毛球场未来多日可预约时段、已占用时段与屏蔽区间（08:00–21:00） |
+| `GET` | `/api/dspApproveApplyBdm/captcha` | `PortalHeaderAuth` | 已确认 | 获取羽毛球预约提交前的交互式滑块验证码挑战（仅协议记录，禁止自动识别或绕过） |
+| `POST` | `/api/dspApproveApplyBdm/captchaVerify` | `PortalHeaderAuth` | 已确认 | 校验人工完成的滑块验证码偏移量（token 与 x 必须来自同一挑战） |
+| `POST` | `/api/dspApproveApplyBdm/saveBdmInfo` | `PortalHeaderAuth` | 已确认 | 暂存羽毛球场地预约草稿（写接口，请遵守校方预约规则） |
+| `POST` | `/api/dspApproveApplyBdm/confirmBdmInfo` | `PortalHeaderAuth` | 已确认 | 提交羽毛球场地最终预约申请（需附带已通过人工校验的 captchaToken 与 captchaX） |
 
 ---
 
