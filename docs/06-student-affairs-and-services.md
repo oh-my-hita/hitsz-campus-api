@@ -209,3 +209,41 @@
 | 流量与时长统计 | `GET`/`POST /statistic/index`、`statistic/seconds`、`GET /statistic/flow` | `Statistics[start_time/end_time]`, `_csrf-8800` | 按天流量、按天在线时长与按月流量图表页 |
 | 故障报修与 MAC 无感知 | `GET /faults`、`GET /user/mac-auth` | 报修列：`错误信息, 报修时间, 处理状态, 处理时间, 评价, 详情` | 报修新建入口位于 `/fault/create` |
 | 用户档案（高敏只读） | `GET /users` | `用户名, 邮件, 用户类型, 证件类型, 证件号码, 手机号, 住址, 姓名, 用户组` | **隐私红线：严禁抓取、缓存、上报或落盘证件号、手机号与住址！** |
+
+---
+
+## 11. 哈尔滨工业大学智能体开发平台 (`https://agent.hit.edu.cn` / HiAgent)
+
+平台为火山引擎 **HiAgent** 单租户私有化部署（Garfish 微前端 + NestJS BFF + 火山引擎 TOP 风格 RPC-over-HTTP），统一信封为 `{"ResponseMetadata": {...}, "Result": {...}}`，规范收录在 [`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json) 的 `HitAgent` 分组，合成样本见 [`fixtures/agent-hit-public.json`](../fixtures/agent-hit-public.json)。
+
+### 11.1 双重提交 CSRF 握手与 CAS 强制单点登录
+
+1. **CSRF 预取**：所有 `/api/*` 请求（含 `GET`）均受 NestJS `csurf` 保护；必须先请求 `GET https://agent.hit.edu.cn/` 获取 `_csrf` 与 `x-csrf-token` 两个 Cookie，随后在请求头携带：
+   - `x-csrf-token: <Cookie 中的 x-csrf-token 值>`
+   - `x-top-region: cn-north-1`
+   - `accept-language: zh`
+   缺失或不匹配会返回 `HTTP 403 {"code":"EBADCSRFTOKEN","message":"invalid csrf token"}`。
+2. **强制 CAS 单点登录**：平台配置 `TENANT_MODE="single"`、`DEFAULT_TENANT="dev"`、`USE_SSO=true`、`IS_FORCE_SSO=true`；唯一启用身份源为 `cas-sso`（哈工大统一身份认证），登录后默认落地 `/product/llm`（会话策略 `ExpiredDurationTime=86400` 秒）。
+
+### 11.2 已实测公开与基础鉴权端点
+
+| 功能 | 方法与路径 | 查询参数 / JSON 体 | 关键响应 |
+| --- | --- | --- | --- |
+| 运行时基础路径脚本 | `GET /api/env.js` | 无 | `window.__HIA_ENV__.BASENAME=""` |
+| 平台配置与环境开关 | `GET /api/platform/config` | `returnEnvs=true&returnSetting=true` | `Result.{Config, Env, Setting}` |
+| 检查登录态 | `GET /api/auth/checkLogin` | 无 | 未登录返回 `Result: {}` |
+| 检查强制 SSO 策略 | `POST /api/iam?Action=CheckForceSSO&Version=2024-12-25` | `{"TenantName":"dev"}` | `Result.ForceSSO: true` |
+| 查询租户身份源列表 | `POST /api/iam?Action=ListTenantIDP&Version=2024-12-25` | `{"TenantName":"dev","Limit":10,"Offset":0}` | `Result.{Total, List[{Id, Name:"cas-sso", IDPType, Status, URL}]}` |
+| 登录与会话策略 | `POST /api/iam/GetSystemLoginScheme?Action=GetScheme&Version=2024-12-25` | `{}` | `201`，`Result.Value` JSON 串含 `ExpiredDurationTime: 86400` |
+
+### 11.3 后端 11 大微服务网关（静态分析映射，待登录态 HAR 实测补全）
+
+| 网关前缀 | `Version` | 核心高频 Action |
+| --- | --- | --- |
+| `/api/auth` | — | `checkLogin`、`login`、`logout`、`updatePass` |
+| `/api/iam` | `2024-12-25` | `GetSelfInfo`、`GetWorkspace`、`GetQuota`、`GetPresetTokenPackageUsage` |
+| `/api/app` | `2023-08-01` | `BatchGetAppBasicInfo`、`GetAppCenterDetail`、`ChatQueryInAppCenter`、`CreateConversation`、`GetApiKey`、`GetAppMCPToolSchema` |
+| `/api/maas` | `2023-08-01` | `ListModel`、`ListModelByPublic`、`ListModelByWorkspace`、`GetModelProvider` |
+| `/api/aigw` | `2023-08-01` | `BatchGetTokenStatisticTotal`、`GetTokenStatisticDetail` |
+| `/api/dataset` | `2025-02-01` | `ListDatasets`、`GetDataset`、`ListDocuments` |
+| `/api/up` / `/api/proxy/up` / `/api/bypass` | — | 终端对话门户、App OpenAPI (`ChatQueryOpen` / `CompletionQueryOpen`) 与文件透传（单文件上限 50MB） |

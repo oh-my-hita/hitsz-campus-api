@@ -11,6 +11,7 @@ import {
   FuwuHitClient,
   GeniusTaClient,
   GraderClient,
+  HitAgentClient,
   HitszEasMobileClient,
   HitszEasWebClient,
   JobHitszClient,
@@ -66,6 +67,7 @@ const fixtures = {
   timetableEdges: loadFixture("eas-timetable-edge-cases.json"),
   jobHitsz: loadFixture("job-hitsz-public.json"),
   campusNetSrun: loadFixture("campus-net-srun.json"),
+  agentHit: loadFixture("agent-hit-public.json"),
 };
 
 function sendJson(res, status, data) {
@@ -136,6 +138,11 @@ const server = http.createServer((req, res) => {
         res.end();
         return;
       }
+      if (p === "/api/iam") {
+        const act = url.searchParams.get("Action") ?? "";
+        if (act === "CheckForceSSO") return sendJson(res, 200, fixtures.agentHit.checkForceSso);
+        if (act === "ListTenantIDP") return sendJson(res, 200, fixtures.agentHit.listTenantIdp);
+      }
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -202,6 +209,15 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(fixtures.campusNetSrun.selfServiceHomeHtml);
     return;
+  }
+  if (p === "/api/platform/config") {
+    if (req.headers["x-csrf-token"] !== "example-hiagent-csrf-placeholder") {
+      return sendJson(res, 403, { code: "EBADCSRFTOKEN", message: "invalid csrf token" });
+    }
+    return sendJson(res, 200, fixtures.agentHit.platformConfig);
+  }
+  if (p === "/api/auth/checkLogin") {
+    return sendJson(res, 200, fixtures.agentHit.checkLoginAnonymous);
   }
   if (p === "/berserker-app/ykt/tsm/queryCard") {
     if (req.headers["synjones-auth"] !== "bearer example-synjones-placeholder") {
@@ -441,6 +457,16 @@ try {
   assert.equal(homeInfo.devices[0].id, "990001");
   assert.equal(homeInfo.devices[0].userMac, "00:11:22:33:44:55");
   assert.equal(await srun.kickDevice("990001", "00:11:22:33:44:55", homeInfo.csrfToken), 302);
+
+  const agent = new HitAgentClient(
+    baseUrl,
+    "_csrf=example-csrf; x-csrf-token=example-hiagent-csrf-placeholder",
+    "example-hiagent-csrf-placeholder",
+  );
+  assert.equal((await agent.fetchPlatformConfig()).Env.DEFAULT_TENANT, "dev");
+  assert.deepEqual(await agent.checkLogin(), {});
+  assert.equal(await agent.checkForceSso("dev"), true);
+  assert.equal((await agent.listTenantIdps("dev"))[0].Name, "cas-sso");
 
   for (const tc of fixtures.timetableEdges.weekCases) {
     assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);
