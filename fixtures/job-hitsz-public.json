@@ -1,0 +1,135 @@
+{
+  "notices": {
+    "isSuccess": true,
+    "msg": "",
+    "module": [
+      {
+        "id": "job-notice-example-001",
+        "fbxxbt": "关于2026届毕业生就业管理与签约流程的通知（示例）",
+        "fbsj": "2026/09/07",
+        "nf": "2026",
+        "yf": "09-07",
+        "sfzd": 1,
+        "sfqwfb": 1,
+        "llcs": 128,
+        "tzurl": ""
+      },
+      {
+        "id": "job-notice-example-002",
+        "fbxxbt": "秋季校园双选会入场须知（示例）",
+        "fbsj": "2026/09/15",
+        "nf": "2026",
+        "yf": "09-15",
+        "sfzd": 0,
+        "sfqwfb": 1,
+        "llcs": 95,
+        "tzurl": ""
+      }
+    ]
+  },
+  "recruitments": {
+    "isSuccess": true,
+    "msg": "",
+    "module": [
+      {
+        "id": "job-post-example-001",
+        "dwid": "org-example-001",
+        "dwmc": "示例科技有限公司",
+        "zpxxmc": "2026届软件工程与系统研发校招（示例）",
+        "zplx": "0",
+        "dwhy": "信息传输、软件和信息技术服务业",
+        "dwgm": "1000-4999人",
+        "dwxz": "高新技术企业",
+        "gzddshengmc": "广东省",
+        "gzddmc": "深圳市",
+        "bkxlyq": "1",
+        "ssxlyq": "1",
+        "bsxlyq": "1",
+        "zpksrq": "2026-09-01",
+        "zpjsrq": "2026-12-31",
+        "jltdfs": "网申系统投递",
+        "fbsj": "2026-09-10",
+        "sfzd": 1,
+        "llcs": 240,
+        "lxr": "",
+        "lxdh": ""
+      }
+    ]
+  },
+  "campusTalksMonth": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "date": ["2026-10-15"],
+      "zczph": [
+        {
+          "id": "job-talk-example-001",
+          "zczphmc": "示例科技有限公司2026秋季专场宣讲会",
+          "dwmc": "示例科技有限公司",
+          "dwhymc": "软件与信息技术服务业",
+          "dwgmmc": "1000-4999人",
+          "dwxzmc": "高新技术企业",
+          "zphrq": "2026-10-15",
+          "kssj": "19:00",
+          "jssj": "21:00",
+          "zphjtsj": "19:00-21:00",
+          "zphcd": "活动中心示例报告厅",
+          "rnrs": "150",
+          "jbxs": "线下宣讲",
+          "zplx": "0",
+          "fbsj": "2026-10-01",
+          "lxr": "",
+          "lxrsj": "",
+          "sqr": "",
+          "sqrsjh": ""
+        }
+      ]
+    }
+  },
+  "campusTalksDay": {
+    "isSuccess": true,
+    "msg": "",
+    "module": [
+      {
+        "id": "job-talk-example-001",
+        "zczphmc": "示例科技有限公司2026秋季专场宣讲会",
+        "dwmc": "示例科技有限公司",
+        "zphrq": "2026-10-15",
+        "kssj": "19:00",
+        "jssj": "21:00",
+        "zphcd": "活动中心示例报告厅",
+        "jbxs": "线下宣讲"
+      }
+    ]
+  },
+  "headline": {
+    "isSuccess": true,
+    "msg": "",
+    "module": {
+      "id": "job-headline-example-001",
+      "bt": "2026年秋季学期就业指导系列活动启动（示例）",
+      "jj": "面向全体毕业生的求职规划与简历工作坊示例简介。",
+      "lmflbs": "ywjj_sy_htgf",
+      "tpdz": "/zhxy-szxszyfzpt/example-banner.png"
+    }
+  },
+  "banners": {
+    "isSuccess": true,
+    "msg": "",
+    "module": [
+      {
+        "id": "job-banner-example-001",
+        "bt": "2026秋季大型双选会（示例）",
+        "lmlxdm": "0",
+        "lbxh": 1,
+        "fbsj": "2026-09-01",
+        "pcdurl": "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/"
+      }
+    ]
+  },
+  "graphicNews": {
+    "isSuccess": true,
+    "msg": "",
+    "module": []
+  }
+}

@@ -69,6 +69,10 @@
     {
       "url": "http://youdu.hitsz.edu.cn:7081",
       "description": "HITSZ Youdu Campus IM Download Portal (Public JSON)"
+    },
+    {
+      "url": "https://job.hitsz.edu.cn",
+      "description": "HITSZ Career & Employment Portal (zhxy-szxszyfzpt; public JSON POST endpoints)"
     }
   ],
   "tags": [
@@ -119,6 +123,10 @@
     {
       "name": "Tuition",
       "description": "xuefei.hitsz.edu.cn:8333 read-only student fee records"
+    },
+    {
+      "name": "CareerEmployment",
+      "description": "Public HITSZ Career & Employment Portal JSON APIs (job.hitsz.edu.cn/zhxy-szxszyfzpt)"
     }
   ],
   "components": {
@@ -319,6 +327,234 @@
                 }
               }
             }
+          }
+        }
+      },
+      "JobHitszInfoForm": {
+        "type": "object",
+        "required": [
+          "info"
+        ],
+        "properties": {
+          "info": {
+            "type": "string",
+            "description": "JSON-serialized parameter object wrapped inside form-urlencoded field `info`"
+          }
+        }
+      },
+      "JobHitszEnvelope": {
+        "type": "object",
+        "required": [
+          "isSuccess",
+          "module"
+        ],
+        "properties": {
+          "isSuccess": {
+            "type": "boolean"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "module": {
+            "description": "Payload array or object depending on endpoint"
+          }
+        }
+      },
+      "JobNoticeItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fbxxbt": {
+            "type": "string",
+            "description": "Notice title"
+          },
+          "fbsj": {
+            "type": "string",
+            "description": "Publish date (YYYY/MM/DD)"
+          },
+          "nf": {
+            "type": "string"
+          },
+          "yf": {
+            "type": "string"
+          },
+          "sfzd": {
+            "type": "integer",
+            "description": "Pinned flag (1=pinned)"
+          },
+          "sfqwfb": {
+            "type": "integer"
+          },
+          "llcs": {
+            "type": "integer",
+            "description": "View count"
+          },
+          "tzurl": {
+            "type": "string"
+          }
+        }
+      },
+      "JobRecruitmentItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dwid": {
+            "type": "string"
+          },
+          "dwmc": {
+            "type": "string",
+            "description": "Employer name"
+          },
+          "zpxxmc": {
+            "type": "string",
+            "description": "Recruitment posting title"
+          },
+          "zplx": {
+            "type": "string",
+            "description": "0=campus recruitment, 1=internship/social"
+          },
+          "dwhy": {
+            "type": "string"
+          },
+          "dwgm": {
+            "type": "string"
+          },
+          "dwxz": {
+            "type": "string"
+          },
+          "gzddshengmc": {
+            "type": "string"
+          },
+          "gzddmc": {
+            "type": "string"
+          },
+          "bkxlyq": {
+            "type": "string"
+          },
+          "ssxlyq": {
+            "type": "string"
+          },
+          "bsxlyq": {
+            "type": "string"
+          },
+          "zpksrq": {
+            "type": "string"
+          },
+          "zpjsrq": {
+            "type": "string"
+          },
+          "jltdfs": {
+            "type": "string"
+          },
+          "fbsj": {
+            "type": "string"
+          },
+          "sfzd": {
+            "type": "integer"
+          },
+          "llcs": {
+            "type": "integer"
+          }
+        }
+      },
+      "JobCampusTalkItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "zczphmc": {
+            "type": "string",
+            "description": "Campus talk title"
+          },
+          "dwmc": {
+            "type": "string",
+            "description": "Employer name"
+          },
+          "dwhymc": {
+            "type": "string"
+          },
+          "dwgmmc": {
+            "type": "string"
+          },
+          "dwxzmc": {
+            "type": "string"
+          },
+          "zphrq": {
+            "type": "string",
+            "description": "Event date (YYYY-MM-DD)"
+          },
+          "kssj": {
+            "type": "string"
+          },
+          "jssj": {
+            "type": "string"
+          },
+          "zphjtsj": {
+            "type": "string"
+          },
+          "zphcd": {
+            "type": "string",
+            "description": "Venue/room"
+          },
+          "rnrs": {
+            "type": "string"
+          },
+          "jbxs": {
+            "type": "string"
+          },
+          "zplx": {
+            "type": "string"
+          },
+          "fbsj": {
+            "type": "string"
+          }
+        }
+      },
+      "JobBannerItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bt": {
+            "type": "string"
+          },
+          "lmlxdm": {
+            "type": "string"
+          },
+          "lbxh": {
+            "type": "integer"
+          },
+          "fbsj": {
+            "type": "string"
+          },
+          "pcdurl": {
+            "type": "string"
+          }
+        }
+      },
+      "JobHeadlineItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bt": {
+            "type": "string"
+          },
+          "jj": {
+            "type": "string"
+          },
+          "lmflbs": {
+            "type": "string"
+          },
+          "tpdz": {
+            "type": "string"
           }
         }
       }
@@ -2297,6 +2533,398 @@
         "responses": {
           "200": {
             "description": "Official campus homepage HTML containing '校历周历' link"
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listTzgg": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List public career notices on job.hitsz.edu.cn (public)",
+        "description": "Empty form POST returns `{isSuccess, module[]}` with public employment notices and graduation policy announcements.",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Public career notices list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobNoticeItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed when requested via GET instead of POST"
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listZpxx": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List public campus or internship recruitment postings on job.hitsz.edu.cn (public)",
+        "description": "Requires form field `info={\"zplx\":\"0\"}` (campus recruitment) or `info={\"zplx\":\"1\"}` (internship/social). Omit/ignore employer contact PII fields (`lxr`, `lxdh`).",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"zplx\":\"0\"}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recruitment posting array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobRecruitmentItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed when requested via GET"
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listZczphxx": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List monthly campus recruitment talk calendar and events on job.hitsz.edu.cn (public)",
+        "description": "Requires form field `info={\"zphrq\":\"YYYY-MM\"}`. Returns active event dates `module.date[]` and full monthly event list `module.zczph[]`. Clients must drop personal contact fields (`lxr`, `lxrsj`, `sqr`, `sqrsjh`).",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"zphrq\":\"2026-10\"}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Monthly campus talk calendar and events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "zczph": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/JobCampusTalkItem"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed when requested via GET"
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listZczph": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List campus recruitment talks for a specific date on job.hitsz.edu.cn (public)",
+        "description": "Requires full day precision `info={\"zphrq\":\"YYYY-MM-DD\"}` (passing `YYYY-MM` returns `isSuccess: false, msg: 参数数据格式错误;`).",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"zphrq\":\"2026-10-15\"}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Daily campus talk list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobCampusTalkItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed when requested via GET"
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listYwjj": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "Fetch featured career headline on job.hitsz.edu.cn (public)",
+        "description": "Requires form field `info={\"lmflbs\":\"ywjj_sy_htgf\"}`.",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"lmflbs\":\"ywjj_sy_htgf\"}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Featured headline object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "$ref": "#/components/schemas/JobHeadlineItem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/listTwxx": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List graphic career news items on job.hitsz.edu.cn (public)",
+        "description": "Requires form field `info={\"lmlxdm\":\"4\"}`.",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"lmlxdm\":\"4\"}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Graphic news list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/zhxy-szxszyfzpt/getLbtxx": {
+      "post": {
+        "tags": [
+          "CareerEmployment"
+        ],
+        "summary": "List homepage carousel banners on job.hitsz.edu.cn (public)",
+        "description": "Requires form field `info={\"lmlxdm\":0}`. Empty form POST triggers HTTP 500.",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/JobHitszInfoForm"
+              },
+              "example": {
+                "info": "{\"lmlxdm\":0}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Carousel banners array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "isSuccess",
+                    "module"
+                  ],
+                  "properties": {
+                    "isSuccess": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "module": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobBannerItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Returned when `info` JSON wrapper is omitted"
           }
         }
       }

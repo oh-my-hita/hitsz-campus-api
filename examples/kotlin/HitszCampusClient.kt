@@ -196,13 +196,232 @@ class HitszCampusClient(
         return resp.body
     }
 
-    fun fetchEasRequiredCreditProgress(baseUrl: String, cookieHeader: String): String {
-        val resp = postForm(
-            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryBxkqk",
-            form = emptyMap(),
+    fun fetchEasRequiredCreditProgress(
+        baseUrl: String,
+        cookieHeader: String,
+        pylx: String = "1",
+        pyfah: String = "",
+        xh: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryBxkqk?sf_request_type=ajax",
+            jsonBody = """{"pylx":"$pylx","pyfah":"$pyfah","xh":"$xh"}""",
             headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/cjxqList"),
         )
         ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCreditCategoryRequirements(
+        baseUrl: String,
+        cookieHeader: String,
+        pylx: String = "1",
+        pyfah: String = "",
+        xh: String = "",
+        kclb: String = "",
+        kcxz: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryXflbyq1?sf_request_type=ajax",
+            jsonBody = """{"pylx":"$pylx","pyfah":"$pyfah","xh":"$xh","kclb":"$kclb","kcxz":"$kcxz"}""",
+            headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/cjxqList"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCreditModuleRequirements(
+        baseUrl: String,
+        cookieHeader: String,
+        pylx: String = "1",
+        pyfah: String = "",
+        xh: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryMkyq?sf_request_type=ajax",
+            jsonBody = """{"pylx":"$pylx","pyfah":"$pyfah","xh":"$xh"}""",
+            headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/cjxqList"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCreditPlanCourses(
+        baseUrl: String,
+        cookieHeader: String,
+        pylx: String = "1",
+        pyfah: String = "",
+        xh: String = "",
+        kclb: String = "",
+        kcxz: String = "",
+    ): String {
+        val resp = postJson(
+            url = "${baseUrl.trimEnd('/')}/cjgl/cjzhtjcx/cjcx/queryFaKzkc?sf_request_type=ajax",
+            jsonBody = """{"pylx":"$pylx","pyfah":"$pyfah","xh":"$xh","kclb":"$kclb","kcxz":"$kcxz"}""",
+            headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/cjxqList"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCalendarMonths(baseUrl: String, cookieHeader: String, yearCode: String, termCode: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/Xiaoli/queryMonthList",
+            form = linkedMapOf("xn" to yearCode, "xq" to termCode),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/Xiaoli/xlcx"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCurriculumPlans(
+        baseUrl: String,
+        cookieHeader: String,
+        gradeYear: String = "",
+        majorCode: String = "",
+        pageNum: Int = 1,
+        pageSize: Int = 20,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/faxq/query",
+            form = linkedMapOf(
+                "nj" to gradeYear,
+                "zy" to majorCode,
+                "pageNum" to pageNum.toString(),
+                "pageSize" to pageSize.toString(),
+            ),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/faxq/faxqList"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasCurriculumCourses(
+        baseUrl: String,
+        cookieHeader: String,
+        planCode: String,
+        pageNum: Int = 1,
+        pageSize: Int = 50,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/Njpyfakc/queryList",
+            form = linkedMapOf(
+                "pyfah" to planCode,
+                "pageNum" to pageNum.toString(),
+                "pageSize" to pageSize.toString(),
+            ),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/Njpyfakc/query"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchGraderAssignmentDetail(graderBaseUrl: String, cookieHeader: String, assignmentId: Long): String {
+        require(assignmentId > 0) { "assignmentId must be a positive integer" }
+        val resp = get(
+            url = "${graderBaseUrl.trimEnd('/')}/api/assignments/$assignmentId/",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun touchGraderFile(
+        graderBaseUrl: String,
+        cookieHeader: String,
+        csrfToken: String,
+        filename: String,
+        fileSize: Long,
+        contentType: String = "application/pdf",
+    ): String {
+        val resp = postJson(
+            url = "${graderBaseUrl.trimEnd('/')}/api/files/touch/",
+            jsonBody = """{"filename":"$filename","size":$fileSize,"content_type":"$contentType"}""",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "X-CSRFToken" to csrfToken.trim(),
+                "Origin" to graderBaseUrl.trimEnd('/'),
+                "Referer" to "${graderBaseUrl.trimEnd('/')}/",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun finishGraderFile(
+        graderBaseUrl: String,
+        cookieHeader: String,
+        csrfToken: String,
+        fileIdent: String,
+    ): String {
+        val resp = postJson(
+            url = "${graderBaseUrl.trimEnd('/')}/api/files/finish/",
+            jsonBody = """{"file_ident":"$fileIdent"}""",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "X-CSRFToken" to csrfToken.trim(),
+                "Origin" to graderBaseUrl.trimEnd('/'),
+                "Referer" to "${graderBaseUrl.trimEnd('/')}/",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun createGraderSubmission(
+        graderBaseUrl: String,
+        cookieHeader: String,
+        csrfToken: String,
+        assignmentId: Long,
+        fileIdent: String,
+    ): String {
+        val resp = postJson(
+            url = "${graderBaseUrl.trimEnd('/')}/api/submissions/",
+            jsonBody = """{"assignment":$assignmentId,"file_ident":"$fileIdent"}""",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "X-CSRFToken" to csrfToken.trim(),
+                "Origin" to graderBaseUrl.trimEnd('/'),
+                "Referer" to "${graderBaseUrl.trimEnd('/')}/",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "Grader")
+        return resp.body
+    }
+
+    fun fetchJobNotices(jobBaseUrl: String = "https://job.hitsz.edu.cn"): String {
+        val resp = postForm(
+            url = "${jobBaseUrl.trimEnd('/')}/zhxy-szxszyfzpt/listTzgg",
+            form = emptyMap(),
+            headers = mapOf("Accept" to "application/json", "X-Requested-With" to "XMLHttpRequest"),
+        )
+        ensureAuthenticated(resp, "JobHitsz")
+        return resp.body
+    }
+
+    fun fetchJobRecruitments(jobBaseUrl: String = "https://job.hitsz.edu.cn", jobType: String = "0"): String {
+        val resp = postForm(
+            url = "${jobBaseUrl.trimEnd('/')}/zhxy-szxszyfzpt/listZpxx",
+            form = mapOf("info" to """{"zplx":"$jobType"}"""),
+            headers = mapOf("Accept" to "application/json", "X-Requested-With" to "XMLHttpRequest"),
+        )
+        ensureAuthenticated(resp, "JobHitsz")
+        return resp.body
+    }
+
+    fun fetchJobCampusTalksByMonth(jobBaseUrl: String = "https://job.hitsz.edu.cn", yearMonth: String): String {
+        val resp = postForm(
+            url = "${jobBaseUrl.trimEnd('/')}/zhxy-szxszyfzpt/listZczphxx",
+            form = mapOf("info" to """{"zphrq":"$yearMonth"}"""),
+            headers = mapOf("Accept" to "application/json", "X-Requested-With" to "XMLHttpRequest"),
+        )
+        ensureAuthenticated(resp, "JobHitsz")
         return resp.body
     }
 

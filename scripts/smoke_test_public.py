@@ -267,6 +267,60 @@ def build_checks(timeout: float = 10.0, no_proxy: bool = False) -> List[Tuple[st
 
     checks.append(("homepage", "HIT teacher search (findTeachersByName.do)", "https://homepage.hit.edu.cn/hompage/findTeachersByName.do", check_homepage_search))
 
+    def check_job_notices() -> Tuple[str, Optional[int], str]:
+        code, _, raw = fetch(
+            "POST",
+            "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listTzgg",
+            headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"},
+            body=b"",
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        mod = data.get("module") if isinstance(data, dict) else None
+        if data.get("isSuccess") is True and isinstance(mod, list):
+            return "PASS", code, f"notices[{len(mod)}]"
+        return "WARN", code, f"isSuccess={data.get('isSuccess')} msg={data.get('msg')}"
+
+    checks.append(("job", "Career portal public notices (listTzgg)", "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listTzgg", check_job_notices))
+
+    def check_job_recruitments() -> Tuple[str, Optional[int], str]:
+        payload = urllib.parse.urlencode({"info": json.dumps({"zplx": "0"})}).encode("utf-8")
+        code, _, raw = fetch(
+            "POST",
+            "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listZpxx",
+            headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"},
+            body=payload,
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        mod = data.get("module") if isinstance(data, dict) else None
+        if data.get("isSuccess") is True and isinstance(mod, list):
+            return "PASS", code, f"campus_jobs[{len(mod)}]"
+        return "WARN", code, f"isSuccess={data.get('isSuccess')} msg={data.get('msg')}"
+
+    checks.append(("job", "Career portal campus jobs (listZpxx)", "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listZpxx", check_job_recruitments))
+
+    def check_job_campus_talks() -> Tuple[str, Optional[int], str]:
+        month_str = time.strftime("%Y-%m")
+        payload = urllib.parse.urlencode({"info": json.dumps({"zphrq": month_str})}).encode("utf-8")
+        code, _, raw = fetch(
+            "POST",
+            "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listZczphxx",
+            headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"},
+            body=payload,
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        mod = data.get("module") if isinstance(data, dict) else None
+        if data.get("isSuccess") is True and isinstance(mod, dict) and "zczph" in mod:
+            return "PASS", code, f"month={month_str} talks[{len(mod.get('zczph') or [])}]"
+        return "WARN", code, f"isSuccess={data.get('isSuccess')} msg={data.get('msg')}"
+
+    checks.append(("job", "Career portal monthly talks (listZczphxx)", "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listZczphxx", check_job_campus_talks))
+
     return checks
 
 
@@ -275,7 +329,7 @@ def main() -> int:
     parser.add_argument(
         "--only",
         default="",
-        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage).",
+        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage,job).",
     )
     parser.add_argument("--delay", type=float, default=0.6, help="Delay in seconds between requests (min 0.5).")
     parser.add_argument("--timeout", type=float, default=10.0, help="Per-request timeout in seconds.")

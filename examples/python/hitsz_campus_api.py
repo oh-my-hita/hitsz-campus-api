@@ -1223,3 +1223,47 @@ class PublicCampusClient:
         if not (200 <= status < 300):
             raise CampusApiError(f"Youdu download info fetch failed (HTTP {status})")
         return json.loads(raw)
+
+
+class JobHitszClient:
+    """Reference client for public HITSZ Career & Employment Portal JSON APIs (job.hitsz.edu.cn)."""
+
+    def __init__(self, base_url: str = "https://job.hitsz.edu.cn", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def _post_info(self, path: str, info_obj: Optional[Dict[str, Any]] = None) -> Any:
+        body = (
+            b""
+            if info_obj is None
+            else urllib.parse.urlencode({"info": json.dumps(info_obj, ensure_ascii=False)}).encode("utf-8")
+        )
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers={
+                "Accept": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "X-Requested-With": "XMLHttpRequest",
+            },
+            body=body,
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"JobHitsz request failed (HTTP {status})")
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and parsed.get("isSuccess") is False:
+            raise CampusApiError(str(parsed.get("msg") or "JobHitsz error"))
+        return parsed.get("module") if isinstance(parsed, dict) else parsed
+
+    def fetch_notices(self) -> List[Dict[str, Any]]:
+        res = self._post_info("/zhxy-szxszyfzpt/listTzgg", None)
+        return res if isinstance(res, list) else []
+
+    def fetch_recruitments(self, job_type: str = "0") -> List[Dict[str, Any]]:
+        res = self._post_info("/zhxy-szxszyfzpt/listZpxx", {"zplx": job_type})
+        return res if isinstance(res, list) else []
+
+    def fetch_campus_talks_by_month(self, year_month: str) -> Dict[str, Any]:
+        res = self._post_info("/zhxy-szxszyfzpt/listZczphxx", {"zphrq": year_month})
+        return res if isinstance(res, dict) else {"date": [], "zczph": []}

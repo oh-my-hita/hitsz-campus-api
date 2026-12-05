@@ -12,6 +12,7 @@ import {
   GraderClient,
   HitszEasMobileClient,
   HitszEasWebClient,
+  JobHitszClient,
   LibrarySmartWallClient,
   LibrarySmartWallSigner,
   PublicCampusClient,
@@ -62,6 +63,7 @@ const fixtures = {
   utszSports: loadFixture("utsz-sports-center.json"),
   smartwall: loadFixture("library-smartwall.json"),
   timetableEdges: loadFixture("eas-timetable-edge-cases.json"),
+  jobHitsz: loadFixture("job-hitsz-public.json"),
 };
 
 function sendJson(res, status, data) {
@@ -124,6 +126,9 @@ const server = http.createServer((req, res) => {
       if (p === "/zs_common/bkzn/ndDmx") return sendJson(res, 200, fixtures.zsb.years);
       if (p === "/zs_common/bkzn/creatZsjhArea") return sendJson(res, 200, fixtures.zsb.plans);
       if (p === "/zs_common/bkzn/creatLnfsArea") return sendJson(res, 200, fixtures.zsb.scores);
+      if (p === "/zhxy-szxszyfzpt/listTzgg") return sendJson(res, 200, fixtures.jobHitsz.notices);
+      if (p === "/zhxy-szxszyfzpt/listZpxx") return sendJson(res, 200, fixtures.jobHitsz.recruitments);
+      if (p === "/zhxy-szxszyfzpt/listZczphxx") return sendJson(res, 200, fixtures.jobHitsz.campusTalksMonth);
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -400,6 +405,11 @@ try {
   assert.equal(lectures.length, 2);
   assert.equal(lectures[0].title, "示例学术前沿讲座");
   assert.equal((await pub.fetchYouduDownloadInfo()).code, 0);
+
+  const job = new JobHitszClient(baseUrl);
+  assert.equal((await job.fetchNotices()).length, 2);
+  assert.equal((await job.fetchRecruitments("0"))[0].dwmc, "示例科技有限公司");
+  assert.equal((await job.fetchCampusTalksByMonth("2026-10")).zczph.length, 1);
 
   for (const tc of fixtures.timetableEdges.weekCases) {
     assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);

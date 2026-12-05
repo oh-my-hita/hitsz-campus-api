@@ -293,6 +293,13 @@ ZH_SUMMARIES: Dict[Tuple[str, str], str] = {
     ("POST", "/common/mxxzgl/getMxxzList"): "获取迎新系统新生入学指南列表 HTML 片段（公开免登录）",
     ("GET", "/userportal/check_agent_online"): "检查有度校内 IM 代理在线状态（公开免登录）",
     ("GET", "/userportal/downloadshare_info"): "获取有度校内 IM 服务器地址与客户端下载元数据（公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listTzgg"): "获取哈工大（深圳）就业网公开通知公告 JSON（公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listZpxx"): "按 info 表单获取就业网校园招聘/实习招聘列表（zplx=0/1，公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listZczphxx"): "按月查询就业网专场宣讲会日历与全月清单（zphrq=YYYY-MM，公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listZczph"): "按具体日期查询就业网当日专场宣讲会（zphrq=YYYY-MM-DD，公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listYwjj"): "获取就业网首页「要闻聚焦」头条对象（公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/listTwxx"): "获取就业网首页图文资讯列表（公开免登录）",
+    ("POST", "/zhxy-szxszyfzpt/getLbtxx"): "获取就业网首页轮播图配置列表（lmlxdm=0，公开免登录）",
     # homework.openapi.json
     ("GET", "/api/login/sso"): "触发 Grader 校内直连 CAS SSO 登录重定向",
     ("GET", "/home"): "触发 Grader 校外 aTrust 网关（grader-hitsz-edu-cn-s）登录入口",

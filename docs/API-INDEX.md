@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**305 条唯一路径**、**309 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**312 条唯一路径**、**316 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 61 | 61 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 68 | 68 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
@@ -268,7 +268,7 @@
 
 - **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn`
 
 ### 统一身份认证个人中心 (`ids.hit.edu.cn/personalInfo`)
 
@@ -390,6 +390,18 @@
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
 | `POST` | `/hgdrcm/a/casStu/payList` | `CasServiceCookie` | 已确认 | 查询学费系统历史缴费记录 HTML（严格只读） |
+
+### CareerEmployment
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `POST` | `/zhxy-szxszyfzpt/listTzgg` | 公开 / 见文档 | 已确认 | 获取哈工大（深圳）就业网公开通知公告 JSON（公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/listZpxx` | 公开 / 见文档 | 已确认 | 按 info 表单获取就业网校园招聘/实习招聘列表（zplx=0/1，公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/listZczphxx` | 公开 / 见文档 | 已确认 | 按月查询就业网专场宣讲会日历与全月清单（zphrq=YYYY-MM，公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/listZczph` | 公开 / 见文档 | 已确认 | 按具体日期查询就业网当日专场宣讲会（zphrq=YYYY-MM-DD，公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/listYwjj` | 公开 / 见文档 | 已确认 | 获取就业网首页「要闻聚焦」头条对象（公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/listTwxx` | 公开 / 见文档 | 已确认 | 获取就业网首页图文资讯列表（公开免登录） |
+| `POST` | `/zhxy-szxszyfzpt/getLbtxx` | 公开 / 见文档 | 已确认 | 获取就业网首页轮播图配置列表（lmlxdm=0，公开免登录） |
 
 ---
 

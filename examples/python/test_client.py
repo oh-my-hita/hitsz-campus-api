@@ -19,6 +19,7 @@ from hitsz_campus_api import (
     GraderClient,
     HitszEasMobileClient,
     HitszEasWebClient,
+    JobHitszClient,
     LibrarySmartWallClient,
     LibrarySmartWallSigner,
     PublicCampusClient,
@@ -325,6 +326,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/m/api/sport/order/list":
             self._send_json(200, self.fixtures["utsz_sports"]["sportOrderList"])
             return
+        if path == "/zhxy-szxszyfzpt/listTzgg":
+            self._send_json(200, self.fixtures["job_hitsz"]["notices"])
+            return
+        if path == "/zhxy-szxszyfzpt/listZpxx":
+            self._send_json(200, self.fixtures["job_hitsz"]["recruitments"])
+            return
+        if path == "/zhxy-szxszyfzpt/listZczphxx":
+            self._send_json(200, self.fixtures["job_hitsz"]["campusTalksMonth"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -362,6 +372,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "utsz_sports": load_fixture("utsz-sports-center.json"),
             "smartwall": load_fixture("library-smartwall.json"),
             "timetable_edges": load_fixture("eas-timetable-edge-cases.json"),
+            "job_hitsz": load_fixture("job-hitsz-public.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -584,6 +595,11 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(len(lectures), 2)
         self.assertEqual(lectures[0]["title"], "示例学术前沿讲座")
         self.assertEqual(pub.fetch_youdu_download_info()["code"], 0)
+
+        job = JobHitszClient(self.base_url)
+        self.assertEqual(len(job.fetch_notices()), 2)
+        self.assertEqual(job.fetch_recruitments("0")[0]["dwmc"], "示例科技有限公司")
+        self.assertEqual(len(job.fetch_campus_talks_by_month("2026-10")["zczph"]), 1)
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):
