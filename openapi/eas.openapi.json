@@ -1449,6 +1449,7 @@
           "MobileAcademic"
         ],
         "summary": "List academic terms and verify mobile session",
+        "description": "Mobile EAS Bearer Token endpoint (mjw.hitsz.edu.cn/incoSpringBoot, Authorization: bearer <token> + rolecode: 06). Does NOT accept Web SESSION cookies from jw.hitsz.edu.cn (calling with Web Cookie returns {\"code\":401,\"msg\":\"未登录，用户token错误\"}). Web clients must use /component/queryxnxqdata or /component/queryXnxq.",
         "security": [
           {
             "EasBearer": []
@@ -2411,7 +2412,9 @@
         "tags": [
           "WebAcademic"
         ],
-        "summary": "List academic terms on Web EAS",
+        "deprecated": true,
+        "summary": "Legacy Web EAS term list (DEPRECATED: returns HTTP 404 on live jw.hitsz.edu.cn)",
+        "description": "Live-tested 2026-12 on https://jw.hitsz.edu.cn with authenticated SESSION cookie: this route returns HTTP 404. Use Web-native POST /component/queryxnxqdata (Referer /authentication/main) or POST /component/queryXnxq (Referer /Xsxk/query/1) instead. NEVER fall back to Mobile POST /app/commapp/queryxnxqlist with a Web SESSION cookie, which deterministically returns {\"code\":401,\"msg\":\"未登录，用户token错误\"}.",
         "security": [
           {
             "EasWebCookie": []
@@ -2419,7 +2422,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Term array or envelope",
+            "description": "Historical term array or envelope (legacy deployments only)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2433,9 +2436,12 @@
           },
           "401": {
             "$ref": "#/components/responses/EasUnauthorized401"
+          },
+          "404": {
+            "description": "Endpoint removed/not mapped on current jw.hitsz.edu.cn deployment; use /component/queryxnxqdata or /component/queryXnxq."
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "deprecated-reference"
       }
     },
     "/xszykb/queryxszykbzong": {
@@ -5712,8 +5718,8 @@
         "tags": [
           "WebAcademic"
         ],
-        "summary": "Fetch fallback academic term dropdown list",
-        "description": "Empty-form POST with Referer /authentication/main providing a legacy-compatible term list.",
+        "summary": "Fetch academic term dropdown list on Web EAS (primary, replaces 404 /component/queryxnxqlist)",
+        "description": "Empty-form POST with Referer /authentication/main returning the Web EAS academic term list. Preferred primary endpoint for SESSION-authenticated Web clients; fall back to POST /component/queryXnxq (Referer /Xsxk/query/1) if needed, never to Mobile /app/*.",
         "security": [
           {
             "EasWebCookie": []
@@ -5722,11 +5728,11 @@
         "x-verification-status": "live-verified",
         "responses": {
           "200": {
-            "description": "Fallback term list JSON",
+            "description": "Term array or envelope",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "$ref": "#/components/schemas/TermListEnvelope"
                 }
               }
             }

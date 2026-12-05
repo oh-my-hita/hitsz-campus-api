@@ -98,7 +98,16 @@ const server = http.createServer((req, res) => {
         }
         return sendJson(res, 200, fixtures.easProfile);
       }
-      if (p === "/component/queryxnxqlist") return sendJson(res, 200, fixtures.easTerms);
+      if (p === "/component/queryxnxqlist") {
+        return sendJson(res, 404, { error: "not found", detail: "deprecated on live jw.hitsz.edu.cn" });
+      }
+      if (p === "/component/queryxnxqdata") {
+        if (String(req.headers.cookie ?? "").includes("fallback-xnxq=1")) {
+          return sendJson(res, 404, { error: "not found" });
+        }
+        return sendJson(res, 200, fixtures.easTerms);
+      }
+      if (p === "/component/queryXnxq") return sendJson(res, 200, fixtures.easTerms);
       if (p === "/xszykb/queryxszykbzong") return sendJson(res, 200, fixtures.easTimetable);
       if (p === "/cjgl/grcjcx/getgpa") return sendJson(res, 200, fixtures.easGpaWeb.gpa);
       if (p === "/cjgl/cjzhtjcx/cjcx/queryBxkqk") return sendJson(res, 200, fixtures.easGpaWeb.requiredProgress);
@@ -316,6 +325,8 @@ try {
   assert.equal(profile.XM, "示例同学");
   const terms = await eas.fetchTerms();
   assert.equal(terms.length, 2);
+  const easFallback = new HitszEasWebClient(baseUrl, "SESSION=example-session-placeholder; fallback-xnxq=1");
+  assert.equal((await easFallback.fetchTerms()).length, 2);
   const courses = await eas.fetchTimetable("2025-2026", "2");
   assert.equal(courses.length, 2);
   assert.equal(courses[0].name, "高等数学（上）");

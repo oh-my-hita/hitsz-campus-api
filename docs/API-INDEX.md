@@ -55,7 +55,7 @@
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
 | `POST` | `/UserManager/queryxsxx` | `EasWebCookie` | 已确认 | 获取学生基本信息并校验 Web 教务会话 |
-| `POST` | `/component/queryxnxqlist` | `EasWebCookie` | 已确认 | 查询 Web 教务学期列表 |
+| `POST` | `/component/queryxnxqlist` | `EasWebCookie` | 已废弃（见替代） | （已废弃，现网 404）旧版 Web 学期列表；请改用 /component/queryxnxqdata 或 /component/queryXnxq，严禁回退 /app/* |
 | `POST` | `/xszykb/queryxszykbzong` | `EasWebCookie` | 已确认 | 获取整学期总课表（支持周次位掩码与富文本拆解） |
 | `POST` | `/faxq/query` | `EasWebCookie` | 已确认 | 查询本科/研究生培养方案目录 |
 | `POST` | `/Njpyfakc/queryList` | `EasWebCookie` | 已确认 | 查询本科培养方案课程列表 |
@@ -111,8 +111,8 @@
 | `POST` | `/bysjcomponent/queryBynfxs` | `EasWebCookie` | 已确认 | 查询毕业设计各阶段开放时间窗口 |
 | `GET` | `/authentication/main` | `EasWebCookie` | 已确认 | 预热 Web 教务 Cookie 会话并加载门户主落地页 HTML |
 | `POST` | `/user/me` | `EasWebCookie` | 已确认 | 获取当前 Web 教务登录用户基础身份（yhdm/xm/bmmc/pylx） |
-| `POST` | `/component/queryXnxq` | `EasWebCookie` | 已确认 | 查询选课模块完整学年学期下拉列表（含新开选课学期） |
-| `POST` | `/component/queryxnxqdata` | `EasWebCookie` | 已确认 | 查询兼容旧版门户的备用学年学期列表 |
+| `POST` | `/component/queryXnxq` | `EasWebCookie` | 已确认 | 查询选课模块完整学年学期下拉列表（含新开选课学期，Web 备选） |
+| `POST` | `/component/queryxnxqdata` | `EasWebCookie` | 已确认 | 查询 Web 教务学年学期列表（主推荐，替代已 404 的 queryxnxqlist） |
 | `POST` | `/component/queryRlZcSj` | `EasWebCookie` | 已确认 | 获取指定学年学期第 1 教学周起始日期 |
 | `POST` | `/Xsxk/addGouwuche` | `EasWebCookie` | 已确认 | 提交用户主动发起的 Web 端选课请求（42 字段表单） |
 | `GET` | `/kck/kcxxwh/downkcjjFj` | `EasWebCookie` | 已确认 | 下载课程简介附件文档（sname/fname） |
