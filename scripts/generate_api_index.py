@@ -50,6 +50,7 @@ TAG_ZH: Dict[str, str] = {
     "InternshipAndExchangeWorkflow": "实习行程日志、交流交换与学分认定 (`sxgl` / `jljh` / `Wxcjrzgl`)",
     "CampusCard": "校园卡余额与消费流水 (`dxcdp.hitsz.edu.cn`)",
     "PortalInfo": "综合门户资讯、图书借阅、应用目录与待办 (`dxcdp.hitsz.edu.cn`)",
+    "CampusBadminton": "校内羽毛球场地查询与预约 (`dxcdp.hitsz.edu.cn/api`)",
     "LibrarySmartWall": "图书馆智慧墙在馆人数 (`utszlib.edu.cn`)",
     "LibrarySilentPod": "图书馆静音仓查询与预约 (`utszlib.edu.cn`)",
     "LabLims": "实验中心 LIMS 课表 (`lab.hitsz.edu.cn`)",

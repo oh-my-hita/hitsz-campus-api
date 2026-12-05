@@ -1448,3 +1448,80 @@ export class RainClassroomClient {
     )?.data ?? {};
   }
 }
+
+export function isBadmintonSlotAvailable(day, hour) {
+  if (!day?.isAvail) return false;
+  const slot = `${String(hour).padStart(2, "0")}:00:00`;
+  const occupied = new Set((day.data ?? []).map((item) => String(item?.occupationTime ?? "")));
+  if (occupied.has(slot)) return false;
+  const slotStart = hour * 60;
+  const slotEnd = (hour + 1) * 60;
+  for (const block of day.timeBlocks ?? []) {
+    const [sh, sm] = String(block?.startTime ?? "").split(":").map(Number);
+    const [eh, em] = String(block?.endTime ?? "").split(":").map(Number);
+    if (!Number.isFinite(sh) || !Number.isFinite(sm) || !Number.isFinite(eh) || !Number.isFinite(em)) continue;
+    if (sh * 60 + sm < slotEnd && eh * 60 + em > slotStart) return false;
+  }
+  return true;
+}
+
+export function listAvailableBadmintonSlots(day, hours = Array.from({ length: 14 }, (_, i) => i + 8)) {
+  return hours
+    .filter((h) => isBadmintonSlotAvailable(day, h))
+    .map((h) => `${String(h).padStart(2, "0")}:00-${String(h + 1).padStart(2, "0")}:00`);
+}
+
+export class BadmintonBookingClient {
+  constructor(baseUrl = "https://dxcdp.hitsz.edu.cn", token = "") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    let raw = String(token ?? "").trim();
+    if (raw.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && "value" in parsed) {
+          raw = String(parsed.value).trim();
+        }
+      } catch {
+        // Keep raw token string if not JSON.
+      }
+    }
+    this.token = raw;
+  }
+
+  async _get(path, query = null) {
+    const qs = query ? `?${new URLSearchParams(query).toString()}` : "";
+    const resp = await fetch(`${this.baseUrl}${path}${qs}`, {
+      headers: {
+        Accept: "application/json",
+        Origin: this.baseUrl,
+        Referer: `${this.baseUrl}/biz/`,
+        token: this.token,
+      },
+    });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new SessionExpiredError(`dxcdp badminton token expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`dxcdp badminton request failed (HTTP ${resp.status})`);
+    const data = await resp.json();
+    if (data?.code === 401 || (data?.code === 500 && String(data?.msg ?? "").includes("参数缺失"))) {
+      throw new SessionExpiredError(`dxcdp badminton token rejected: ${data?.msg}`);
+    }
+    if (data?.code !== 0) throw new CampusApiError(`dxcdp badminton API error: ${JSON.stringify(data)}`);
+    return data;
+  }
+
+  async listCourts() {
+    const rows = (await this._get("/api/dspBdmResource/list"))?.rows;
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  async fetchUserInfo() {
+    const data = (await this._get("/api/system/getUserInfo"))?.data;
+    return data && typeof data === "object" ? data : {};
+  }
+
+  async fetchOptionalTimes(bdmId) {
+    const data = (await this._get("/api/dspApproveApplyBdm/getOptionalTime", { bdmId: String(bdmId) }))?.data;
+    return Array.isArray(data) ? data : [];
+  }
+}

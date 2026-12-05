@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from hitsz_campus_api import (
+    BadmintonBookingClient,
     CampusCardClient,
     CampusNetSrunClient,
     CasPersonalCenterClient,
@@ -34,6 +35,8 @@ from hitsz_campus_api import (
     UtszSportsCenterClient,
     XuegongClient,
     ZsbAdmissionsClient,
+    is_badminton_slot_available,
+    list_available_badminton_slots,
     parse_eas_weeks,
     parse_lims_schedule_rows,
 )
@@ -249,6 +252,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/open/audiovideo/playurl":
             self._send_json(200, self.fixtures["course_ykt"]["video_playurl"])
+            return
+        if path in ("/api/dspBdmResource/list", "/api/system/getUserInfo", "/api/dspApproveApplyBdm/getOptionalTime"):
+            if self.headers.get("token") != "example-dxcdp-token-placeholder":
+                self._send_json(200, self.fixtures["dxcdp_badminton"]["unauthenticatedError"])
+                return
+            if path == "/api/dspBdmResource/list":
+                self._send_json(200, self.fixtures["dxcdp_badminton"]["courts"])
+                return
+            if path == "/api/system/getUserInfo":
+                self._send_json(200, self.fixtures["dxcdp_badminton"]["userInfo"])
+                return
+            self._send_json(200, self.fixtures["dxcdp_badminton"]["optionalTimes"])
             return
 
         self._send_json(404, {"error": "not found"})
@@ -481,6 +496,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "agent_hit": load_fixture("agent-hit-public.json"),
             "agent_hit_auth": load_fixture("agent-hit-authenticated.json"),
             "course_ykt": load_fixture("course-yuketang-snapshot.json"),
+            "dxcdp_badminton": load_fixture("dxcdp-badminton-booking.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -750,6 +766,25 @@ class HitszCampusApiTest(unittest.TestCase):
         play = ykt.fetch_open_video_playurl(detail["basic_data"]["trailer"])
         self.assertEqual(play["group"], "ali")
         self.assertTrue(play["playurl"]["sources"]["quality20"][0].startswith("https://"))
+
+        bdm = BadmintonBookingClient(
+            self.base_url,
+            '{"value":"example-dxcdp-token-placeholder","expire":1999999999999}',
+        )
+        courts = bdm.list_courts()
+        self.assertEqual(len(courts), 2)
+        self.assertEqual(courts[0]["bdmName"], "1号羽毛球场")
+        self.assertEqual(bdm.fetch_user_info()["zgh"], "2026000001")
+        days = bdm.fetch_optional_times(courts[0]["id"])
+        self.assertTrue(is_badminton_slot_available(days[0], 8))
+        self.assertFalse(is_badminton_slot_available(days[0], 9))   # occupied
+        self.assertFalse(is_badminton_slot_available(days[0], 12))  # timeBlock 12:00-14:00
+        self.assertFalse(is_badminton_slot_available(days[0], 18))  # overlaps 18:30-20:00
+        self.assertFalse(is_badminton_slot_available(days[0], 19))  # overlaps 18:30-20:00
+        self.assertTrue(is_badminton_slot_available(days[0], 20))
+        self.assertEqual(list_available_badminton_slots(days[1]), [])
+        with self.assertRaises(SessionExpiredError):
+            BadmintonBookingClient(self.base_url, "expired-placeholder").list_courts()
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):

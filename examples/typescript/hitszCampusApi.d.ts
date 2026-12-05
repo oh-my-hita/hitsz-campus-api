@@ -224,3 +224,13 @@ export class RainClassroomClient {
   fetchSkuPayDetail(classroomId: number, sign: string): Promise<Record<string, unknown>>;
   fetchOpenVideoPlayurl(videoId: string, provider?: string): Promise<Record<string, unknown>>;
 }
+
+export function isBadmintonSlotAvailable(day: Record<string, unknown>, hour: number): boolean;
+export function listAvailableBadmintonSlots(day: Record<string, unknown>, hours?: number[]): string[];
+
+export class BadmintonBookingClient {
+  constructor(baseUrl?: string, token?: string);
+  listCourts(): Promise<Array<Record<string, unknown>>>;
+  fetchUserInfo(): Promise<Record<string, unknown>>;
+  fetchOptionalTimes(bdmId: string): Promise<Array<Record<string, unknown>>>;
+}

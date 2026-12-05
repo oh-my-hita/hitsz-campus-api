@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 
 class CampusApiError(RuntimeError):
@@ -1609,3 +1609,87 @@ class RainClassroomClient:
             "/api/open/audiovideo/playurl",
             {"video_id": video_id, "provider": provider, "file_type": 1, "is_single": 0},
         ).get("data", {})
+
+
+def is_badminton_slot_available(day: Dict[str, Any], hour: int) -> bool:
+    """Return True if whole-hour slot [hour:00, (hour+1):00) is open on a dxcdp badminton day record."""
+    if not day.get("isAvail"):
+        return False
+    slot = f"{hour:02d}:00:00"
+    occupied = {str(item.get("occupationTime") or "") for item in (day.get("data") or [])}
+    if slot in occupied:
+        return False
+    slot_start = hour * 60
+    slot_end = (hour + 1) * 60
+    for block in day.get("timeBlocks") or []:
+        try:
+            sh, sm = (int(x) for x in str(block.get("startTime") or "").split(":", 1))
+            eh, em = (int(x) for x in str(block.get("endTime") or "").split(":", 1))
+        except ValueError:
+            continue
+        if sh * 60 + sm < slot_end and eh * 60 + em > slot_start:
+            return False
+    return True
+
+
+def list_available_badminton_slots(day: Dict[str, Any], hours: Iterable[int] = range(8, 22)) -> List[str]:
+    """Return available 'HH:00-HH:00' labels for a dxcdp badminton day record."""
+    return [f"{h:02d}:00-{h + 1:02d}:00" for h in hours if is_badminton_slot_available(day, h)]
+
+
+class BadmintonBookingClient:
+    """Read-only reference client for HITSZ on-campus badminton courts (dxcdp.hitsz.edu.cn/api).
+
+    Note: Booking submission requires an interactive human-solved slider CAPTCHA; this SDK intentionally
+    exposes only read-only court and slot availability queries.
+    """
+
+    def __init__(self, base_url: str = "https://dxcdp.hitsz.edu.cn", token: str = "", timeout: float = 15.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        raw = token.strip()
+        if raw.startswith("{"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict) and "value" in parsed:
+                    raw = str(parsed["value"]).strip()
+            except ValueError:
+                pass
+        self.token = raw
+        self.timeout = timeout
+
+    def _get(self, path: str, query: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        qs = f"?{urllib.parse.urlencode(query)}" if query else ""
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.base_url}{path}{qs}",
+            headers={
+                "Accept": "application/json",
+                "Origin": self.base_url,
+                "Referer": f"{self.base_url}/biz/",
+                "token": self.token,
+            },
+            timeout=self.timeout,
+        )
+        if status in (401, 403):
+            raise SessionExpiredError(f"dxcdp badminton token expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"dxcdp badminton request failed (HTTP {status})")
+        data = json.loads(raw)
+        code = data.get("code")
+        if code == 401 or (code == 500 and "参数缺失" in str(data.get("msg") or "")):
+            raise SessionExpiredError(f"dxcdp badminton token rejected: {data.get('msg')}")
+        if code != 0:
+            raise CampusApiError(f"dxcdp badminton API error: {data}")
+        return data
+
+    def list_courts(self) -> List[Dict[str, Any]]:
+        rows = self._get("/api/dspBdmResource/list").get("rows")
+        return rows if isinstance(rows, list) else []
+
+    def fetch_user_info(self) -> Dict[str, Any]:
+        data = self._get("/api/system/getUserInfo").get("data")
+        return data if isinstance(data, dict) else {}
+
+    def fetch_optional_times(self, bdm_id: str) -> List[Dict[str, Any]]:
+        data = self._get("/api/dspApproveApplyBdm/getOptionalTime", {"bdmId": bdm_id}).get("data")
+        return data if isinstance(data, list) else []

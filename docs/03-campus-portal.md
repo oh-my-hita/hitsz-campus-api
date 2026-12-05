@@ -42,6 +42,30 @@
 - **金额类型抖动**：`tranamt` 既可能是数字也可能是字符串，单位均为**分**（支出通常为负数，如 `-1450` 表示消费 14.50 元）。
 - **鉴权失效特征**：除 HTTP 401/403 外，门户在 `token` 缺失或过期时常返回 HTTP 200 + `{"code": 500, "msg": "参数缺失"}` 或 `code == 401`。
 
+### 1.4 校内羽毛球场地预约 (`https://dxcdp.hitsz.edu.cn/api`，前端 `/biz/`)
+
+社区实测确认 `dxcdp.hitsz.edu.cn` 除 `/portal-api/*` 外，还承载 `/api/*` 校内业务系统（前端落地页 `https://dxcdp.hitsz.edu.cn/biz/`），其中包含校内羽毛球场地查询与预约接口（OpenAPI 分组 `CampusBadminton`，100% 脱敏样本见 [`fixtures/dxcdp-badminton-booking.json`](../fixtures/dxcdp-badminton-booking.json)）：
+
+- **复用门户鉴权**：沿用 `/portal-api/ssologin?t=...` 换取的 `token` 请求头，并附带 `Origin: https://dxcdp.hitsz.edu.cn`、`Referer: https://dxcdp.hitsz.edu.cn/biz/`。若客户端将令牌持久化为 `{"value":"<token>","expire":<epoch_ms>}` 包装对象，发送请求头时仅提取内层 `value` 字符串（切勿在仓库或日志中记录真实令牌）。缺失或过期时服务端返回 HTTP 200 `{"code": 500, "msg": "参数缺失"}`。
+- **端点清单（7 条）**：
+
+| 功能 | 方法与路径 | 参数 / JSON 请求体 | 核心响应与说明 |
+| --- | --- | --- | --- |
+| 查询羽毛球场地列表 | `GET /api/dspBdmResource/list` | 无 | `{code: 0, rows: [{id, bdmName, ...}]}`（如 `1号羽毛球场`） |
+| 业务侧当前用户信息 | `GET /api/system/getUserInfo` | 无 | `{code: 0, data: {xm, zgh, bmmc, contact/phone/mobile}}`（字段名与 `/portal-api/system/getUserInfo` 不同） |
+| 查询多日可预约时段 | `GET /api/dspApproveApplyBdm/getOptionalTime` | Query `bdmId=<court_id>` | `{code: 0, data: [{date, isAvail, data: [{occupationTime}], timeBlocks: [{startTime, endTime}]}]}` |
+| 获取滑块验证码挑战 | `GET /api/dspApproveApplyBdm/captcha` | 无 | `{code: 0, data: {token, bg, slider, width, y, blockSize}}`（**仅作协议记录**） |
+| 校验滑块偏移量 | `POST /api/dspApproveApplyBdm/captchaVerify` | JSON `{token, x}` | `token` 与 `x` 须来自同一挑战；`code == 0` 表示通过 |
+| 暂存预约草稿 | `POST /api/dspApproveApplyBdm/saveBdmInfo` | JSON `{applyName, personId, applyUnitName, contact, bdmId, bdmName, bookingDate, bookingTime, bookingCategory: "1"}` | `bookingCategory="1"` 表示个人预约 |
+| 提交最终预约 | `POST /api/dspApproveApplyBdm/confirmBdmInfo` | 同上 + `{captchaToken, captchaX}` | 预约规则为次日场地每日 `08:00` 开放 |
+
+- **可预约整点时段计算规则（`08:00`–`21:00`）**：
+  对于某一天 `day` 的第 `hh` 小时时段（`hh ∈ 8..21`，即 `hh:00`–`(hh+1):00`），当且仅当同时满足以下三项时该时段可预约：
+  1. `day.isAvail` 为真；
+  2. `f"{hh:02d}:00:00"` 不在 `day.data[].occupationTime` 集合中；
+  3. 区间 `[hh*60, (hh+1)*60)` 不与 `day.timeBlocks[]` 中任意 `[startTime, endTime)` 重叠（即不存在 `start_min < (hh+1)*60 && end_min > hh*60`）。
+- **合规红线**：最终提交（`confirmBdmInfo`）强制要求**人工交互完成滑块验证码**；本仓库与参考客户端仅提供**只读场地与空闲时段查询**，严禁编写自动识别/绕过滑块验证码、高频轮询或自动化抢场脚本。
+
 ---
 
 ## 2. 大学城图书馆智慧墙 (`https://www.utszlib.edu.cn/smart-wall_api`)
