@@ -1145,6 +1145,204 @@
             }
           }
         }
+      },
+      "EasJsonEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "200 or 0 on success"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "content": {
+            "description": "Response object or list payload"
+          }
+        }
+      },
+      "EasPageResult": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "pageNum": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "EasCreditCategoryItem": {
+        "type": "object",
+        "properties": {
+          "kclbdm": {
+            "type": "string"
+          },
+          "kclbmc": {
+            "type": "string"
+          },
+          "kcxzdm": {
+            "type": "string"
+          },
+          "kcxzmc": {
+            "type": "string"
+          },
+          "yqwcxf": {
+            "type": "number"
+          },
+          "ywcxf": {
+            "type": "number"
+          },
+          "wwcxf": {
+            "type": "number"
+          },
+          "ywcxs": {
+            "type": "number"
+          }
+        }
+      },
+      "EasCreditModuleItem": {
+        "type": "object",
+        "properties": {
+          "mkdm": {
+            "type": "string"
+          },
+          "mkmc": {
+            "type": "string"
+          },
+          "kclbdm": {
+            "type": "string"
+          },
+          "yqwcxf": {
+            "type": "number"
+          },
+          "ywcxf": {
+            "type": "number"
+          },
+          "wwcxf": {
+            "type": "number"
+          }
+        }
+      },
+      "EasCreditPlanCourseItem": {
+        "type": "object",
+        "properties": {
+          "kcdm": {
+            "type": "string"
+          },
+          "kcmc": {
+            "type": "string"
+          },
+          "kclbmc": {
+            "type": "string"
+          },
+          "kcxzmc": {
+            "type": "string"
+          },
+          "xf": {
+            "type": "number"
+          },
+          "zxs": {
+            "type": "number"
+          },
+          "sfxd": {
+            "type": "string"
+          },
+          "zzcj": {
+            "type": "string"
+          },
+          "xdxnxq": {
+            "type": "string"
+          }
+        }
+      },
+      "EasCalendarMonthItem": {
+        "type": "object",
+        "properties": {
+          "yf": {
+            "type": "string",
+            "example": "2026-02"
+          },
+          "yfmc": {
+            "type": "string"
+          },
+          "ksrq": {
+            "type": "string"
+          },
+          "jsrq": {
+            "type": "string"
+          },
+          "zcList": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "EasCurriculumPlanItem": {
+        "type": "object",
+        "properties": {
+          "pyfah": {
+            "type": "string"
+          },
+          "pyfamc": {
+            "type": "string"
+          },
+          "nj": {
+            "type": "string"
+          },
+          "zymc": {
+            "type": "string"
+          },
+          "yqxf": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "responses": {
+      "EasSessionRedirect302": {
+        "description": "Web EAS session expired — HTTP 302 redirect to CAS login (`ids.hit.edu.cn/authserver/login`). Clients MUST disable auto-redirects and treat 302 or HTML login pages as session expiration.",
+        "headers": {
+          "Location": {
+            "description": "CAS login redirect URL",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EasUnauthorized401": {
+        "description": "Mobile EAS Bearer token missing/expired or RoleCode mismatch (HTTP 401/403).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 401
+                },
+                "msg": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1157,7 +1355,17 @@
         "summary": "Check mobile EAS RSA login setting and warm up cookies",
         "responses": {
           "200": {
-            "description": "RSA application setting payload"
+            "description": "RSA application setting payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1179,6 +1387,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1224,6 +1435,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1250,6 +1464,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1316,6 +1533,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1378,6 +1598,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -1441,6 +1664,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -1502,6 +1728,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1590,6 +1819,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1675,6 +1907,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1729,6 +1964,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1767,6 +2005,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1830,6 +2071,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1918,6 +2162,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2014,6 +2261,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2111,6 +2361,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2174,6 +2427,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2232,6 +2491,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2285,6 +2550,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2349,7 +2620,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Undergraduate training plan courses"
+            "description": "Undergraduate training plan courses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EasCreditPlanCourseItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2417,7 +2712,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Hierarchical course groups"
+            "description": "Hierarchical course groups",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2477,7 +2785,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Postgraduate course list"
+            "description": "Postgraduate course list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2617,6 +2938,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2645,6 +2972,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "deprecated-reference"
@@ -2663,7 +2996,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)"
+            "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2723,6 +3069,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2788,6 +3140,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2865,7 +3223,44 @@
         ],
         "responses": {
           "200": {
-            "description": "Category credit requirements and course rows"
+            "description": "Category credit requirements and course rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "xflbyq": {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasCreditCategoryItem"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -2936,7 +3331,44 @@
         ],
         "responses": {
           "200": {
-            "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)"
+            "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "mkyq": {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasCreditModuleItem"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3001,7 +3433,44 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated course completion records for a module group"
+            "description": "Paginated course completion records for a module group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "fakzkc": {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasCreditPlanCourseItem"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3106,6 +3575,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3189,6 +3664,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3231,7 +3712,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated midterm scores"
+            "description": "Paginated midterm scores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3289,7 +3783,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated major degree scores"
+            "description": "Paginated major degree scores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3367,7 +3874,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated failed courses list"
+            "description": "Paginated failed courses list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3386,7 +3906,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated passed required courses"
+            "description": "Paginated passed required courses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3416,6 +3949,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3434,7 +3973,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Midterm score summary array"
+            "description": "Midterm score summary array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3453,7 +4005,34 @@
         ],
         "responses": {
           "200": {
-            "description": "Academic calendar payload with xnxqList and monthly week grids"
+            "description": "Academic calendar payload with xnxqList and monthly week grids",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EasCalendarMonthItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3496,7 +4075,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Current term envelope ({code, content: {XN, XNMC, XQ, XQMC}})"
+            "description": "Current term envelope ({code, content: {XN, XNMC, XQ, XQMC}})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3515,7 +4107,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Published timetable term ({XN, XNXQ, XQ})"
+            "description": "Published timetable term ({XN, XNXQ, XQ})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3554,6 +4159,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3600,7 +4211,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Schedule category list ([{COLOR, DM, MC, MC_EN}])"
+            "description": "Schedule category list ([{COLOR, DM, MC, MC_EN}])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3619,7 +4243,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Calendar day markers ([{Y, M, D, LB, LBMC, COLOR}])"
+            "description": "Calendar day markers ([{Y, M, D, LB, LBMC, COLOR}])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3638,7 +4275,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Schedule detail items ([{ID, BT, NR, KCMC, KSJC, SJ, LB, COLOR}])"
+            "description": "Schedule detail items ([{ID, BT, NR, KCMC, KSJC, SJ, LB, COLOR}])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3677,6 +4327,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3731,7 +4387,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Exam period options envelope"
+            "description": "Exam period options envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3770,6 +4439,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -3876,7 +4551,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Campus code list"
+            "description": "Campus code list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3895,7 +4583,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Building code list"
+            "description": "Building code list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3914,7 +4615,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Room category list"
+            "description": "Room category list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3933,7 +4647,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated course catalog results"
+            "description": "Paginated course catalog results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -3952,7 +4679,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated teaching task list (rwList)"
+            "description": "Paginated teaching task list (rwList)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -4026,7 +4766,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Period list (jclist) and week list (zclist)"
+            "description": "Period list (jclist) and week list (zclist)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -4081,7 +4834,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)"
+            "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4100,7 +4866,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)"
+            "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -4142,7 +4921,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Enrolled courses and cart list (xkgwcList, kbjclist)"
+            "description": "Enrolled courses and cart list (xkgwcList, kbjclist)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -4210,7 +5002,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated selectable course tasks with XsxkPage model"
+            "description": "Paginated selectable course tasks with XsxkPage model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -4286,7 +5091,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Top-level menu module array"
+            "description": "Top-level menu module array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4305,7 +5123,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Map of parent qxdm to child menu items"
+            "description": "Map of parent qxdm to child menu items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4324,7 +5155,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Notice array ([{id, bt, nr, fj, fssj, sfzd}])"
+            "description": "Notice array ([{id, bt, nr, fj, fssj, sfzd}])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4343,7 +5187,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Favorite menu items array"
+            "description": "Favorite menu items array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4410,6 +5267,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4476,6 +5339,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4543,6 +5412,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4594,6 +5469,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4612,7 +5493,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Registration status array (returns ['暂未开放'] outside registration window)"
+            "description": "Registration status array (returns ['暂未开放'] outside registration window)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4631,7 +5525,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Pending evaluation tasks (empty outside evaluation window)"
+            "description": "Pending evaluation tasks (empty outside evaluation window)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4650,7 +5557,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Detailed student status record (must be anonymized in any example or log)"
+            "description": "Detailed student status record (must be anonymized in any example or log)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4669,7 +5589,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Graduation project schedule windows for major/minor tracks"
+            "description": "Graduation project schedule windows for major/minor tracks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -4690,10 +5623,20 @@
         "x-verification-status": "live-verified",
         "responses": {
           "200": {
-            "description": "Main EAS portal HTML"
+            "description": "Main EAS portal HTML",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
           },
           "302": {
             "description": "Session expired; redirects to CAS login"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4713,7 +5656,20 @@
         "x-verification-status": "live-verified",
         "responses": {
           "200": {
-            "description": "Current user identity JSON"
+            "description": "Current user identity JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4733,7 +5689,20 @@
         "x-verification-status": "live-verified",
         "responses": {
           "200": {
-            "description": "Term list JSON"
+            "description": "Term list JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4753,7 +5722,20 @@
         "x-verification-status": "live-verified",
         "responses": {
           "200": {
-            "description": "Fallback term list JSON"
+            "description": "Fallback term list JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4801,7 +5783,20 @@
         },
         "responses": {
           "200": {
-            "description": "Week start date payload"
+            "description": "Week start date payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4884,7 +5879,20 @@
         },
         "responses": {
           "200": {
-            "description": "Selection result envelope"
+            "description": "Selection result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4924,7 +5932,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Binary attachment stream"
+            "description": "Binary attachment stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -4973,7 +5994,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Binary syllabus stream"
+            "description": "Binary syllabus stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -5073,7 +6107,20 @@
         },
         "responses": {
           "200": {
-            "description": "Weekly classroom occupancy matrix JSON"
+            "description": "Weekly classroom occupancy matrix JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -5128,7 +6175,20 @@
         },
         "responses": {
           "200": {
-            "description": "Grade component breakdown JSON"
+            "description": "Grade component breakdown JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -5184,7 +6244,20 @@
         },
         "responses": {
           "200": {
-            "description": "Paginated score records JSON"
+            "description": "Paginated score records JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -5215,7 +6288,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Term and record count JSON"
+            "description": "Term and record count JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }
@@ -5274,7 +6360,20 @@
         },
         "responses": {
           "200": {
-            "description": "Training-plan code JSON"
+            "description": "Training-plan code JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
           }
         }
       }

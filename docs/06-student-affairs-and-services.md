@@ -167,3 +167,10 @@
 1. **必须走 `POST` + `info=JSON.stringify(...)`**：对上述端点直接发 `GET` 会返回 `HTTP 405 Method Not Allowed`；除 `listTzgg` 外，若直接发普通 JSON 体或扁平表单而非 `info=<JSON字符串>`，服务端会返回 `{"isSuccess":false,"module":null,"msg":"参数数据格式错误;"}`。
 2. **日期粒度区分**：`listZczphxx` 接收月粒度 `YYYY-MM`，而 `listZczph` 必须传日粒度 `YYYY-MM-DD`（或 `YYYY/MM/DD`），传 `YYYY-MM` 会报格式错误。
 3. **企业联系人隐私过滤**：宣讲会与招聘响应中可能包含企业联系人/申请人字段（`lxr`、`lxdh`、`lxrsj`、`sqr`、`sqrsjh`）；客户端与开源样例应严格采用白名单字段映射，严禁抓取、缓存或公开此类个人联系方式。
+
+### 9.3 各子系统 `POST` 请求体与分页参数对照（`campus-services.openapi.json`）
+
+- **学工系统 (`xuegong.hitsz.edu.cn`)**：统一 `POST` + `application/json`，无筛选条件时发送空对象 `{}`；历史奖学金/荣誉（`getjxjls` / `getrychls`）与请假/申请（`getQjgljl` / `getwdsq`）支持 `pageNum`、`pageSize`、`nd`（学年度）与状态/类型筛选字段。
+- **一站式服务大厅 (`i.hitsz.edu.cn/service`)**：`POST /service/a/service/center/list` 使用 `application/x-www-form-urlencoded`，支持 `pageNo`、`pageSize`、`serviceName`、`officeId`、`serviceType`、`handleWay`。
+- **CAS 个人中心 (`ids.hit.edu.cn/personalInfo/*`)**：统一 `POST` + `application/json`，分页接口（`changeRecord`、`queryUserLogs`）使用 `pageNumber` / `pageSize`（以及可选 `appId`、`startTime`、`endTime`）。
+- **本研招生 / 迎新 / 就业 (`zsb` / `yx` / `job.hitsz.edu.cn`)**：除空表单字典接口（`ndDmx`、`listTzgg`、`listLbtxx`）外，均采用 `application/x-www-form-urlencoded` 单键 `info=<JSON字符串>` 包装约定。

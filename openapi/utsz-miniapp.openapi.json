@@ -80,10 +80,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/UtszBusinessError"
           }
         },
         "servers": [
@@ -137,10 +140,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [],
@@ -183,6 +189,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -244,10 +253,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -282,10 +294,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -318,6 +333,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -379,10 +397,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -417,10 +438,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -473,10 +497,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -511,10 +538,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -567,10 +597,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -614,10 +647,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -656,6 +692,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -703,6 +742,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -737,10 +779,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszBarcodePayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -775,10 +820,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszBarcodePayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -840,10 +888,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszBarcodePayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -905,10 +956,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -943,10 +997,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -988,6 +1045,9 @@
           "404": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1015,6 +1075,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1112,10 +1175,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UtszTurnoverTypeItem"
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1150,10 +1233,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszTurnoverCount"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1206,10 +1292,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1271,10 +1360,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1345,10 +1437,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "records": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/UtszNoticeItem"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1437,10 +1557,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UtszNoticeItem"
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1502,10 +1642,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1558,10 +1701,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1605,10 +1751,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1643,10 +1792,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UtszSubscriptionItem"
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1681,10 +1850,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1730,6 +1902,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1773,10 +1948,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1800,10 +1978,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSynjonesEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1851,6 +2032,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "security": [
@@ -1911,7 +2095,16 @@
         "responses": {
           "200": {
             "description": "Success",
-            "content": {}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtszYktlineEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -1956,10 +2149,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszYktlineEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2002,10 +2198,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszYktlineEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2055,6 +2254,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2099,10 +2301,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2160,10 +2365,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2212,10 +2420,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2244,10 +2455,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2294,10 +2508,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2337,10 +2554,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UtszSportsProject"
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2398,10 +2632,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2441,10 +2678,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UtszSportsCalendarDay"
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2488,6 +2742,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2554,10 +2811,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsListPayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2615,10 +2875,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsListPayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2665,10 +2928,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsListPayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2715,10 +2981,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsListPayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2768,10 +3037,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsListPayload"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2821,10 +3093,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2874,10 +3149,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2921,10 +3199,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -2971,10 +3252,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3021,10 +3305,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3089,6 +3376,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3149,6 +3439,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3200,6 +3493,9 @@
           "302": {
             "description": "Observed response",
             "content": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3259,7 +3555,16 @@
         "responses": {
           "200": {
             "description": "Success",
-            "content": {}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3284,10 +3589,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszSportsEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3333,10 +3641,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3408,10 +3719,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3451,10 +3765,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3509,10 +3826,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3552,10 +3872,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3598,10 +3921,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericEnvelope"
+                  "$ref": "#/components/schemas/UtszHotWaterEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3648,6 +3974,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/UtszUnauthorizedError"
           }
         },
         "servers": [
@@ -3854,6 +4183,476 @@
                 "type": "array",
                 "items": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszSynjonesEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "200 indicates success"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "description": "Endpoint-specific payload"
+          }
+        }
+      },
+      "UtszCardAccount": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "Campus card account number"
+          },
+          "sno": {
+            "type": "string",
+            "description": "Student ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Cardholder name"
+          },
+          "db_balance": {
+            "type": "integer",
+            "description": "Balance in fen (cents)"
+          },
+          "unsettle_amount": {
+            "type": "integer",
+            "description": "Unsettled amount in fen"
+          },
+          "lostflag": {
+            "type": "string",
+            "description": "0=normal, 1=lost"
+          },
+          "freezeflag": {
+            "type": "string",
+            "description": "0=normal, 1=frozen"
+          },
+          "expdate": {
+            "type": "string",
+            "description": "Card expiry date"
+          }
+        }
+      },
+      "UtszTurnoverRecord": {
+        "type": "object",
+        "properties": {
+          "tranamt": {
+            "type": "integer",
+            "description": "Transaction amount in fen (cents; negative for expense)"
+          },
+          "effectdate": {
+            "type": "string",
+            "description": "Effective timestamp"
+          },
+          "jndatetime": {
+            "type": "string"
+          },
+          "mercname": {
+            "type": "string",
+            "description": "Merchant name"
+          },
+          "tranname": {
+            "type": "string",
+            "description": "Transaction type label"
+          },
+          "cardbal": {
+            "type": "integer",
+            "description": "Post-transaction balance in fen"
+          },
+          "turnoverType": {
+            "type": "string",
+            "description": "1=recharge, 2=consume, 3=subsidy, 4=refund, 5=other"
+          }
+        }
+      },
+      "UtszTurnoverPage": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "current": {
+                "type": "integer"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UtszTurnoverRecord"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszTurnoverTypeItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "1..5"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "UtszTurnoverCount": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "expenses": {
+                "type": "number",
+                "description": "Total expense in yuan (RMB)"
+              },
+              "income": {
+                "type": "number",
+                "description": "Total recharge/income in yuan (RMB)"
+              }
+            }
+          }
+        }
+      },
+      "UtszNoticeItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createTime": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "UtszSubscriptionItem": {
+        "type": "object",
+        "properties": {
+          "templateCode": {
+            "type": "string",
+            "example": "user_ykt"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "subscribeStatus": {
+            "type": "integer"
+          }
+        }
+      },
+      "UtszBarcodePayload": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "barcode": {
+                "type": "string"
+              },
+              "barcodes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "expireSeconds": {
+                "type": "integer"
+              },
+              "banckSwitch": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "UtszUtilityThirdData": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "map": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "properties": {
+                  "surplusCharge": {
+                    "type": "string",
+                    "description": "Remaining balance in yuan"
+                  },
+                  "roomName": {
+                    "type": "string"
+                  },
+                  "feeitemid": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszYktlineEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "description": "Dictionary options or card extension request records"
+          }
+        }
+      },
+      "UtszSportsEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "200 or 0 indicates success"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "description": "Sports venue payload"
+          }
+        }
+      },
+      "UtszSportsProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "openstatus": {
+            "type": "integer",
+            "description": "200=open/bookable"
+          },
+          "venueName": {
+            "type": "string"
+          }
+        }
+      },
+      "UtszSportsCalendarDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "issale": {
+            "type": "integer",
+            "description": "200=on sale"
+          },
+          "week": {
+            "type": "string"
+          }
+        }
+      },
+      "UtszSportsSlicesPayload": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "placelist": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "slicelist": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "placeid": {
+                      "type": "string"
+                    },
+                    "starttime": {
+                      "type": "string"
+                    },
+                    "endtime": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "200=available, 300=booked"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszSportsListPayload": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "list": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszHotWaterEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "description": "Hot water account, merchant, usage cache, or Bluetooth lock payload"
+          }
+        }
+      }
+    },
+    "responses": {
+      "UtszUnauthorizedError": {
+        "description": "Missing or expired synjones-auth / session / accesstoken credential",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 401
+                },
+                "msg": {
+                  "type": "string",
+                  "example": "unauthorized"
+                },
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtszBusinessError": {
+        "description": "Business validation or upstream gateway error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "msg": {
+                  "type": "string"
+                },
+                "success": {
+                  "type": "boolean",
+                  "example": false
                 }
               }
             }
