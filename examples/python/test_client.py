@@ -214,6 +214,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/cjgl/cjzhtjcx/cjcx/queryBxkqk":
             self._send_json(200, self.fixtures["eas_gpa_web"]["requiredProgress"])
             return
+        if path == "/cjgl/cjzhtjcx/cjcx/queryXflbyq1":
+            self._send_json(200, self.fixtures["eas_credits"])
+            return
+        if path == "/cjgl/cjzhtjcx/cjcx/queryMkyq":
+            self._send_json(200, self.fixtures["eas_credits"])
+            return
+        if path == "/cjgl/cjzhtjcx/cjcx/queryFaKzkc":
+            self._send_json(200, self.fixtures["eas_credits"])
+            return
+        if path == "/Xiaoli/queryMonthList":
+            self._send_json(200, self.fixtures["eas_calendar_web"]["monthList"])
+            return
         if path == "/kscxtj/queryXsksByxhList":
             self._send_json(200, self.fixtures["eas_exams_web"])
             return
@@ -325,6 +337,8 @@ class HitszCampusApiTest(unittest.TestCase):
             "eas_terms": load_fixture("eas-terms.json"),
             "eas_timetable": load_fixture("eas-timetable-web.json"),
             "eas_gpa_web": load_fixture("eas-gpa-web.json"),
+            "eas_credits": load_fixture("eas-credits.json"),
+            "eas_calendar_web": load_fixture("eas-calendar-web.json"),
             "eas_exams_web": load_fixture("eas-exams-web.json"),
             "eas_mobile": load_fixture("eas-mobile-snapshot.json"),
             "eas_fav_rc": load_fixture("eas-favorites-and-schedule.json"),
@@ -442,8 +456,20 @@ class HitszCampusApiTest(unittest.TestCase):
         )
         gpa = eas.fetch_gpa()
         self.assertAlmostEqual(gpa["GPA"], 3.85)
-        progress = eas.fetch_required_credit_progress()
+        progress = eas.fetch_required_credit_progress(pylx="1", pyfah="FA2026CS01", xh="2026000001")
         self.assertEqual(progress["yqmsxf"]["YQXF"], "160.0")
+        categories = eas.fetch_credit_category_requirements(pylx="1", pyfah="FA2026CS01", xh="2026000001")
+        self.assertEqual(len(categories), 2)
+        self.assertEqual(categories[0]["kclbdm"], "GGJC")
+        modules = eas.fetch_credit_module_requirements(pylx="1", pyfah="FA2026CS01", xh="2026000001")
+        self.assertEqual(len(modules), 2)
+        self.assertEqual(modules[0]["mkdm"], "MK-CS-SYS")
+        plan_courses = eas.fetch_credit_plan_courses(pylx="1", pyfah="FA2026CS01", xh="2026000001")
+        self.assertEqual(len(plan_courses), 2)
+        self.assertEqual(plan_courses[0]["kcdm"], "COMP2026")
+        calendar_months = eas.fetch_calendar_months("2025-2026", "2")
+        self.assertEqual(len(calendar_months), 2)
+        self.assertEqual(calendar_months[0]["yf"], "2026-02")
         exams = eas.fetch_exams("2025-2026", "2")
         self.assertEqual(len(exams), 2)
         self.assertEqual(exams[0]["ZWH"], "18")

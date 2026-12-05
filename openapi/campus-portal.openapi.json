@@ -741,7 +741,8 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Pass status=1, Referer https://dxcdp.hitsz.edu.cn/portal/, and Asia/Shanghai timestamps formatted as yyyy/MM/dd HH:mm:ss."
       }
     },
     "/portal-api/system/getUserInfo": {
@@ -1618,7 +1619,45 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservations/{reservationId}/cancel": {
@@ -1639,6 +1678,42 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1686,7 +1761,63 @@
             "description": "Companion contact list"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page index",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1731,7 +1862,45 @@
             "description": "Created companion model"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/space-reservation-fg/x-space-reservation-api/web/reservation-contacts/{contactId}/remove": {
@@ -1752,6 +1921,42 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1787,6 +1992,42 @@
             "name": "cardNo",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "description": "Locale ('zh_CN')",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nonce",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex nonce",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackingId",
+            "in": "query",
+            "required": true,
+            "description": "32-char lowercase hex tracking ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "description": "MD5 signature with salt pima_space_reservation_fg",
             "schema": {
               "type": "string"
             }
@@ -1908,7 +2149,8 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Requires explicit empty query param week= plus X-Requested-With: XMLHttpRequest and Referer .../myScheduleInfo."
       }
     }
   }

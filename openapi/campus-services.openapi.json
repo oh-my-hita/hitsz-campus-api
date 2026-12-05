@@ -252,34 +252,72 @@
       },
       "FuwuHitEnvelope": {
         "type": "object",
-        "required": ["d"],
+        "required": [
+          "d"
+        ],
         "properties": {
-          "e": { "type": "string", "example": "" },
-          "m": { "type": "string", "example": "操作成功" },
+          "e": {
+            "type": "string",
+            "example": ""
+          },
+          "m": {
+            "type": "string",
+            "example": "操作成功"
+          },
           "d": {}
         }
       },
       "CasPersonalEnvelope": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
-          "code": { "type": ["string", "integer"], "example": "0" },
-          "message": { "type": ["string", "null"] },
+          "code": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "example": "0"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "datas": {},
           "data": {}
         }
       },
       "ZsbPageEnvelope": {
         "type": "object",
-        "required": ["isSuccess", "module"],
+        "required": [
+          "isSuccess",
+          "module"
+        ],
         "properties": {
-          "isSuccess": { "type": "boolean", "example": true },
-          "msg": { "type": "string", "example": "" },
+          "isSuccess": {
+            "type": "boolean",
+            "example": true
+          },
+          "msg": {
+            "type": "string",
+            "example": ""
+          },
           "module": {
             "type": "object",
             "properties": {
-              "total": { "type": "integer", "example": 1 },
-              "data": { "type": "array", "items": { "type": "object" } }
+              "total": {
+                "type": "integer",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
             }
           }
         }
@@ -830,7 +868,8 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Must use cleartext http://info.hitsz.edu.cn; switching to https:// breaks CAS session cookies."
       }
     },
     "/article/id-78.html": {
@@ -957,7 +996,8 @@
             "description": "Article HTML content"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Must use cleartext http://info.hitsz.edu.cn; switching to https:// breaks CAS session cookies."
       }
     },
     "/gjjslby.jsp": {
@@ -1254,13 +1294,25 @@
     },
     "/site/user/baseinfo": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "Fetch authenticated user profile and department metadata on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "User profile envelope ({d, e, m})",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1268,13 +1320,25 @@
     },
     "/site/user/departs": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "List user department affiliations on fuwu.hit.edu.cn (requires sign-key header)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Department list ({d: {departs: [{id, name}]}})",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1282,16 +1346,35 @@
     },
     "/site/app/all": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "List available workflow applications on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Application list envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1299,17 +1382,43 @@
     },
     "/site/session/list": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "List current user's submitted workflow applications ('我的申请') on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "status", "in": "query", "schema": { "type": "string", "default": "" } },
-          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Paginated application sessions ({d: {list, page, perpage, running, total}})",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1317,18 +1426,51 @@
     },
     "/site/task/list": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "List pending or completed workflow approval tasks ('我的任务') on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "task_type", "in": "query", "schema": { "type": "integer", "example": 1 } },
-          { "name": "query_type", "in": "query", "schema": { "type": "integer", "example": 1 } },
-          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } }
+          {
+            "name": "task_type",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "query_type",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Paginated workflow tasks ({d: {list, page, perpage, total}})",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1336,18 +1478,50 @@
     },
     "/site/message/list": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "List workflow notifications and messages on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } },
-          { "name": "read_status", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "read_status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Paginated message list",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1355,13 +1529,25 @@
     },
     "/site/department/tree": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "Fetch university department tree on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Department hierarchy tree",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1369,17 +1555,43 @@
     },
     "/site/statistics-base/list": {
       "get": {
-        "tags": ["FuwuHit"],
+        "tags": [
+          "FuwuHit"
+        ],
         "summary": "Query workflow monitoring and process statistics on fuwu.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "parameters": [
-          { "name": "p", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Process statistics page",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FuwuHitEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuwuHitEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1387,16 +1599,25 @@
     },
     "/WebService/wxPublicInterface.asmx/IoControl": {
       "post": {
-        "tags": ["LabSafe"],
+        "tags": [
+          "LabSafe"
+        ],
         "summary": "Unified CryptoJS-encrypted RPC endpoint on labsafe.hitsz.edu.cn (safety status, credit score, equipment reservations)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "DESJson": { "type": "string", "description": "CryptoJS-encrypted payload carrying controller c and function f (e.g. GetUserInfo, GetDevsPreList, GetApparatusList_Nei)" }
+                  "DESJson": {
+                    "type": "string",
+                    "description": "CryptoJS-encrypted payload carrying controller c and function f (e.g. GetUserInfo, GetDevsPreList, GetApparatusList_Nei)"
+                  }
                 }
               }
             }
@@ -1409,9 +1630,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["d"],
+                  "required": [
+                    "d"
+                  ],
                   "properties": {
-                    "d": { "type": "string", "example": "example-encrypted-rpc-payload" }
+                    "d": {
+                      "type": "string",
+                      "example": "example-encrypted-rpc-payload"
+                    }
                   }
                 }
               }
@@ -1423,15 +1649,30 @@
     },
     "/soft": {
       "get": {
-        "tags": ["LicensedSoftware"],
+        "tags": [
+          "LicensedSoftware"
+        ],
         "summary": "Browse public HIT licensed software catalog HTML on zb.hit.edu.cn",
         "parameters": [
-          { "name": "categoryid", "in": "query", "schema": { "type": "integer", "example": 2 } }
+          {
+            "name": "categoryid",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "example": 2
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Server-rendered HTML software catalog",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1439,15 +1680,31 @@
     },
     "/soft/detail/{softwareId}": {
       "get": {
-        "tags": ["LicensedSoftware"],
+        "tags": [
+          "LicensedSoftware"
+        ],
         "summary": "Fetch software version, MD5 checksum, and activation guide HTML on zb.hit.edu.cn",
         "parameters": [
-          { "name": "softwareId", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+          {
+            "name": "softwareId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Software detail HTML page",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1455,13 +1712,25 @@
     },
     "/profile": {
       "get": {
-        "tags": ["LicensedSoftware"],
+        "tags": [
+          "LicensedSoftware"
+        ],
         "summary": "View authenticated CAS user profile HTML on zb.hit.edu.cn",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "User profile HTML page",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1469,13 +1738,25 @@
     },
     "/personalInfo/common/getUserConf": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Fetch CAS personal center user configuration and UI feature flags",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "User configuration envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1483,13 +1764,25 @@
     },
     "/personalInfo/UserData/identity/basicInfo": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Fetch CAS digital identity summary (category, org, bound channels)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Digital identity envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1497,13 +1790,25 @@
     },
     "/personalInfo/UserData/identity/latestAccessApps": {
       "get": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "List recently accessed CAS SSO applications",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Recent apps array inside datas",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1511,13 +1816,25 @@
     },
     "/personalInfo/UserData/identity/changeRecord": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Query identity lifecycle change records (account, org, position)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Lifecycle change records envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1525,13 +1842,25 @@
     },
     "/personalInfo/accountSecurity/accountSetting": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Fetch CAS account security settings and password policy metadata",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Account security configuration envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1539,13 +1868,25 @@
     },
     "/personalInfo/accountRelation/combinedLoginSettingList": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "List third-party login bindings (WeChat, DingTalk, combined accounts)",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Third-party binding status envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1553,13 +1894,25 @@
     },
     "/personalInfo/otpToken/isBind": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Check whether an OTP security token is bound to the CAS account",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "OTP binding boolean inside data",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1567,13 +1920,25 @@
     },
     "/personalInfo/UserOnline/user/queryUserOnline": {
       "get": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "List currently active online CAS login sessions",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Active session list envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1581,13 +1946,25 @@
     },
     "/personalInfo/UserLogs/user/queryUserLogs": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Query CAS authentication and application access audit logs",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Authentication log rows envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1595,13 +1972,25 @@
     },
     "/personalInfo/UserLogs/user/querySelectAppName": {
       "post": {
-        "tags": ["CasPersonalCenter"],
+        "tags": [
+          "CasPersonalCenter"
+        ],
         "summary": "Fetch appId-to-appName dictionary for CAS authentication log filters",
-        "security": [{ "CasServiceCookie": [] }],
+        "security": [
+          {
+            "CasServiceCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "App ID map inside datas",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CasPersonalEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasPersonalEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1609,12 +1998,23 @@
     },
     "/zs_common/bkzn/ndDmx": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "List available admission years on zsb.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Admission year dictionary array",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1622,12 +2022,23 @@
     },
     "/zs_common/bkzn/szsDmxByZsjh": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "List provinces for undergraduate enrollment plan queries (public)",
         "responses": {
           "200": {
             "description": "Province dictionary array ([{id, dmmc, dmz}])",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1635,12 +2046,23 @@
     },
     "/zs_common/bkzn/szsDmxBylnfs": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "List provinces for historical admission score queries (public)",
         "responses": {
           "200": {
             "description": "Province dictionary array ([{id, dmmc, dmz}])",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1648,12 +2070,23 @@
     },
     "/zs_common/bkzn/zylbDmx": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "List admission major track categories (zylb) on zsb.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Track category dictionary array",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1661,12 +2094,20 @@
     },
     "/zs_common/bkzn/creatZsjhArea": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "Query undergraduate enrollment plans by year/province/category on zsb.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Enrollment plans table envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZsbPageEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1674,12 +2115,20 @@
     },
     "/zs_common/bkzn/creatLnfsArea": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "Query historical undergraduate admission scores (min/avg/max) on zsb.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Historical admission scores envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZsbPageEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1687,13 +2136,21 @@
     },
     "/zs_common/bkzn/listLnfsTc": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "Query live undergraduate historical score summary on zsb.hitsz.edu.cn via info JSON form field (public)",
         "description": "Accepts application/x-www-form-urlencoded field info={\"nddm\":\"<yearId>\",\"sm\":\"<provinceCode>\"}.",
         "responses": {
           "200": {
             "description": "Historical score summary envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ZsbPageEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZsbPageEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1701,12 +2158,20 @@
     },
     "/zs/listLbtxx": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "Fetch graduate admissions homepage banners and notices on yzb.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Graduate admissions carousel JSON envelope",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/XuegongEnvelope" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XuegongEnvelope"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1714,12 +2179,20 @@
     },
     "/common/mxxzgl/getMxxzList": {
       "post": {
-        "tags": ["Admissions"],
+        "tags": [
+          "Admissions"
+        ],
         "summary": "Fetch freshman orientation guide list HTML fragment on yx.hitsz.edu.cn (public)",
         "responses": {
           "200": {
             "description": "Orientation guide HTML fragment",
-            "content": { "text/html": { "schema": { "type": "string" } } }
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "x-verification-status": "live-verified"
@@ -1727,7 +2200,9 @@
     },
     "/userportal/check_agent_online": {
       "get": {
-        "tags": ["PublicCampus"],
+        "tags": [
+          "PublicCampus"
+        ],
         "summary": "Check Youdu campus IM agent online status on youdu.hitsz.edu.cn:7081 (public)",
         "responses": {
           "200": {
@@ -1737,8 +2212,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 0 },
-                    "online": { "type": "boolean", "example": true }
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "online": {
+                      "type": "boolean",
+                      "example": true
+                    }
                   }
                 }
               }
@@ -1750,7 +2231,9 @@
     },
     "/userportal/downloadshare_info": {
       "get": {
-        "tags": ["PublicCampus"],
+        "tags": [
+          "PublicCampus"
+        ],
         "summary": "Fetch Youdu campus IM server info and client download QR metadata (public)",
         "responses": {
           "200": {
@@ -1760,9 +2243,17 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 0 },
-                    "entName": { "type": "string", "example": "哈尔滨工业大学（深圳）" },
-                    "serverInfo": { "type": "object" }
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "entName": {
+                      "type": "string",
+                      "example": "哈尔滨工业大学（深圳）"
+                    },
+                    "serverInfo": {
+                      "type": "object"
+                    }
                   }
                 }
               }
@@ -1770,6 +2261,44 @@
           }
         },
         "x-verification-status": "live-verified"
+      }
+    },
+    "/news/jzlt/list.htm": {
+      "get": {
+        "tags": [
+          "PublicCampus"
+        ],
+        "summary": "Fetch live HITSZ public academic lectures & forums HTML list (replaces 404 /article/id-78.html)",
+        "servers": [
+          {
+            "url": "https://www.hitsz.edu.cn"
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Public lectures HTML listing links matching /news/YYYY/MMDD/c15a<id>/page.htm"
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "PublicCampus"
+        ],
+        "summary": "Fetch HITSZ official homepage HTML (entry for public academic calendar link discovery)",
+        "servers": [
+          {
+            "url": "https://www.hitsz.edu.cn"
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Official campus homepage HTML containing '校历周历' link"
+          }
+        }
       }
     }
   }

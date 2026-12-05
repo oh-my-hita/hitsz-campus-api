@@ -56,5 +56,28 @@
     "created_at": "2026-04-20T18:30:00+08:00",
     "status": "submitted",
     "message": "已接收实验报告"
+  },
+  "assignmentDetail": {
+    "id": 3002,
+    "course": 501,
+    "title": "Lab 2: 内存分配实验报告",
+    "submitAllowed": true,
+    "maxFileSize": 20971520,
+    "allowedExtensions": [".pdf", ".zip"]
+  },
+  "fileTouch": {
+    "ident": "example-file-ident-001",
+    "target": {
+      "url": "https://s3.cs-lab.top/grader-uploads",
+      "params": {
+        "key": "submissions/3002/example-file-ident-001.pdf",
+        "policy": "example-s3-policy-placeholder",
+        "signature": "example-s3-sig-placeholder"
+      }
+    }
+  },
+  "fileFinish": {
+    "ident": "example-file-ident-001",
+    "status": "finished"
   }
 }

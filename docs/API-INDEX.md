@@ -1,19 +1,19 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**284 条唯一路径**、**286 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**305 条唯一路径**、**309 个 HTTP 操作**。
 
 ## 快速导航
 
 | 规范文件 | 覆盖系统 | 路径数 | 操作数 | 详细协议文档 |
 | --- | --- | ---: | ---: | --- |
-| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 71 | 71 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 59 | 59 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 61 | 61 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
-| [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 10 | 10 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
-| [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 10 | 10 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
+| [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
+| [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
 ---
 
@@ -109,6 +109,19 @@
 | `POST` | `/UserManager/querypdpj` | `EasWebCookie` | 已确认 | 检查首页待评教任务列表 |
 | `POST` | `/xjgl/xjxxxg/queryBkxgxsxx` | `EasWebCookie` | 已确认 | 获取详细学籍档案视图（高度敏感，仅只读） |
 | `POST` | `/bysjcomponent/queryBynfxs` | `EasWebCookie` | 已确认 | 查询毕业设计各阶段开放时间窗口 |
+| `GET` | `/authentication/main` | `EasWebCookie` | 已确认 | 预热 Web 教务 Cookie 会话并加载门户主落地页 HTML |
+| `POST` | `/user/me` | `EasWebCookie` | 已确认 | 获取当前 Web 教务登录用户基础身份（yhdm/xm/bmmc/pylx） |
+| `POST` | `/component/queryXnxq` | `EasWebCookie` | 已确认 | 查询选课模块完整学年学期下拉列表（含新开选课学期） |
+| `POST` | `/component/queryxnxqdata` | `EasWebCookie` | 已确认 | 查询兼容旧版门户的备用学年学期列表 |
+| `POST` | `/component/queryRlZcSj` | `EasWebCookie` | 已确认 | 获取指定学年学期第 1 教学周起始日期 |
+| `POST` | `/Xsxk/addGouwuche` | `EasWebCookie` | 已确认 | 提交用户主动发起的 Web 端选课请求（42 字段表单） |
+| `GET` | `/kck/kcxxwh/downkcjjFj` | `EasWebCookie` | 已确认 | 下载课程简介附件文档（sname/fname） |
+| `GET` | `/kck/kcxxwh/downFj` | `EasWebCookie` | 已确认 | 下载课程中文（zwfj）或英文（ywfj）教学大纲附件 |
+| `POST` | `/cdkb/querycdzyrightzhou` | `EasWebCookie` | 已确认 | Web 按周空闲教室与场地占用矩阵右栏查询（34 位周次掩码） |
+| `POST` | `/cjgl/grcjcx/seeFx` | `EasWebCookie` | 已确认 | 查询个人单门课程成绩分项构成明细（需本人 cjid 与 rwid） |
+| `POST` | `/cjgl/cjzhtjcx/cjcx/queryZxcjPage` | `EasWebCookie` | 已确认 | 分页查询综合成绩页个人早期/未公布课程成绩 |
+| `POST` | `/cjgl/cjzhtjcx/cjcx/queryqxnxq` | `EasWebCookie` | 已确认 | 获取当前成绩学年学期与个人总成绩条数 |
+| `POST` | `/cjgl/cjzhtjcx/cjcx/queryfahHljdx` | `EasWebCookie` | 已确认 | 主查当前学生培养方案号 FAH（失败后回退 queryfah） |
 
 ---
 
@@ -348,10 +361,12 @@
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
-| `GET` | `/article/id-78.html` | 公开 / 见文档 | 已确认 | 抓取校区官网公开学术讲座列表 HTML（免登录） |
+| `GET` | `/article/id-78.html` | 公开 / 见文档 | 已确认 | 抓取校区官网旧版学术讲座列表 HTML（现已迁移至 /news/jzlt/list.htm） |
 | `GET` | `/article/{articlePath}` | 公开 / 见文档 | 已确认 | 抓取校区官网公开讲座或新闻正文 HTML（免登录） |
 | `GET` | `/userportal/check_agent_online` | 公开 / 见文档 | 已确认 | 检查有度校内 IM 代理在线状态（公开免登录） |
 | `GET` | `/userportal/downloadshare_info` | 公开 / 见文档 | 已确认 | 获取有度校内 IM 服务器地址与客户端下载元数据（公开免登录） |
+| `GET` | `/news/jzlt/list.htm` | 公开 / 见文档 | 已确认 | 抓取校区官网最新公开学术讲座与会议列表 HTML（免登录） |
+| `GET` | `/` | 公开 / 见文档 | 已确认 | 抓取校区官网首页 HTML 以解析公开校历周历链接（免登录） |
 
 ### 一体化教学云平台 (`jxypt.hitsz.edu.cn`)
 
@@ -493,7 +508,7 @@
 
 - **OpenAPI 规范**：[`openapi/homework.openapi.json`](../openapi/homework.openapi.json)（v1.0.0）
 - **协议与避坑文档**：[`docs/04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md)
-- **典型基址**：`https://grader.hitsz.edu.cn` / `https://geniusta.hitsz.edu.cn:10086`
+- **典型基址**：`https://grader.hitsz.edu.cn` / `https://grader-hitsz-edu-cn-s.hitsz.edu.cn` / `https://geniusta.hitsz.edu.cn:10086`
 
 ### Grader 作业与实验平台 (`grader.hitsz.edu.cn`)
 
@@ -503,7 +518,13 @@
 | `GET` | `/api/courses/` | `GraderSessionCookie` | 已确认 | 查询 Grader 课程列表 |
 | `GET` | `/api/assignments/` | `GraderSessionCookie` | 已确认 | 按课程查询 Grader 作业列表 |
 | `GET` | `/api/submissions/` | `GraderSessionCookie` | 已确认 | 查询个人全部提交记录（Grader 完成态唯一真相源） |
-| `POST` | `/api/assignments/{assignmentId}/submissions/` | `GraderSessionCookie` | 已确认 | 向指定 Grader 作业上传实验报告文件 |
+| `POST` | `/api/submissions/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 4：用已完成的 file_ident 创建正式作业提交记录 |
+| `POST` | `/api/assignments/{assignmentId}/submissions/` | `GraderSessionCookie` | 已废弃（见替代） | 旧版单步上传参考定义（已废弃，实际请使用 4 步 S3 预签名流） |
+| `GET` | `/api/login/sso` | 公开 / 见文档 | 已确认 | 触发 Grader 校内直连 CAS SSO 登录重定向 |
+| `GET` | `/home` | 公开 / 见文档 | 已确认 | 触发 Grader 校外 aTrust 网关（grader-hitsz-edu-cn-s）登录入口 |
+| `GET` | `/api/assignments/{assignmentId}/` | `GraderCookie` | 已确认 | 查询单条 Grader 作业详情（允许后缀、文件大小上限与提交开关） |
+| `POST` | `/api/files/touch/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 1：申请 S3 预签名上传地址与 file_ident |
+| `POST` | `/api/files/finish/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 3：确认内网 S3 直传文件完成 |
 
 ### GeniusTA 实验平台 (`geniusta.hitsz.edu.cn:10086`)
 
@@ -522,16 +543,18 @@
 
 - **OpenAPI 规范**：[`openapi/teacher-resources.openapi.json`](../openapi/teacher-resources.openapi.json)（v1.1.0）
 - **协议与避坑文档**：[`docs/05-teacher-and-resources.md`](05-teacher-and-resources.md)
-- **典型基址**：`https://homepage.hit.edu.cn` / `https://hoa-api.example.edu.cn`
+- **典型基址**：`https://homepage.hit.edu.cn` / `http://faculty.hitsz.edu.cn` / `https://hoa-api.example.edu.cn`
 
 ### 哈工大教师主页检索 (`homepage.hit.edu.cn`)
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
-| `GET` | `/hompage/findTeachersByName.do` | 公开 / 见文档 | 已确认 | 按姓名检索哈工大教师列表（注意上游拼写 hompage） |
+| `GET` | `/hompage/findTeachersByName.do` | 公开 / 见文档 | 已确认 | 按姓名检索哈工大教师列表（GET，注意上游拼写 hompage） |
+| `POST` | `/hompage/findTeachersByName.do` | 公开 / 见文档 | 已确认 | 按姓名检索深圳教师列表（POST 表单，faculty.hitsz.edu.cn 变体） |
 | `GET` | `/{teacherUrl}` | 公开 / 见文档 | 已确认 | 抓取教师个人主页 HTML 提取简介与联系方式 |
 | `POST` | `/TeacherHome/teacherBody.do` | 公开 / 见文档 | 已确认 | 按栏目拉取教师主页分栏 HTML 内容 |
 | `GET` | `/search-teacher-by-phoneticize` | 公开 / 见文档 | 已确认 | 打开哈工大教师拼音/关键字检索公开回退页 HTML |
+| `GET` | `/file/showHP.do` | 公开 / 见文档 | 已确认 | 获取深圳教师官方头像图片（faculty.hitsz.edu.cn） |
 
 ### HOA / HITCS 课程攻略与 PR 共建
 

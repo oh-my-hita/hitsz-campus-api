@@ -1,0 +1,51 @@
+{
+  "_synthetic": true,
+  "_note": "100% synthetic anonymized sample for EAS curriculum plan (faxq/query, Njpyfakc/queryList) and syllabus attachment endpoints.",
+  "planCatalog": {
+    "content": {
+      "list": [
+        {
+          "fah": "FAH2026CS01",
+          "bgid": "BG2026CS01",
+          "njdm": "2026",
+          "zyname": "计算机科学与技术",
+          "bbh": "2026版",
+          "falx": "3",
+          "pylb": "1"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "planCourses": {
+    "content": {
+      "list": [
+        {
+          "kcid": "KC20260001",
+          "kcdm": "COMP1001",
+          "kcmc": "数据结构与算法",
+          "xf": 4.0,
+          "zxs": 64,
+          "kcxzmc": "专业必修",
+          "jyxnxq": "2026-2027-1"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "courseSyllabusAttachments": {
+    "kcid": "KC20260001",
+    "kcjjAttachment": {
+      "endpoint": "/kck/kcxxwh/downkcjjFj",
+      "query": { "sname": "example/kcjj-comp1001.pdf", "fname": "COMP1001课程简介.pdf" }
+    },
+    "syllabusCnAttachment": {
+      "endpoint": "/kck/kcxxwh/downFj",
+      "query": { "kcid": "KC20260001", "fjflag": "zwfj", "downFlag": "" }
+    },
+    "syllabusEnAttachment": {
+      "endpoint": "/kck/kcxxwh/downFj",
+      "query": { "kcid": "KC20260001", "fjflag": "ywfj", "downFlag": "" }
+    }
+  }
+}

@@ -4,23 +4,25 @@
 
 ---
 
-## 1. Grader 平台 (`https://grader.hitsz.edu.cn`)
+## 1. Grader 平台 (`https://grader.hitsz.edu.cn` / 校外网关 `https://grader-hitsz-edu-cn-s.hitsz.edu.cn`)
 
 ### 1.1 认证方式与 Cookie 隔离
 
-- 会话凭证：仅使用单个 Cookie `sessionid=<value>`；
-- 客户端应丢弃浏览器复制头中的其它 Cookie，并拒绝包含控制字符、空格、引号、分号或反斜杠的值；
+- **校内直连**（入口 `GET /api/login/sso`）：使用 `sessionid=<value>`；发起写操作（4 步上传）时需同时携带 `csrftoken` Cookie 与 `X-CSRFTOKEN` 请求头；
+- **校外 aTrust 网关**（入口 `GET https://grader-hitsz-edu-cn-s.hitsz.edu.cn/home`）：**必须透传该网关 Host 下的全部 Cookie**（不能只保留 `sessionid`，否则网关校验失败）；
 - 强制 `followRedirects = false`：HTTP `300..399`、`401` 判定为会话过期；`403` 判定为权限拒绝或入口关闭；`429` 判定为限流。
 
 ### 1.2 核心端点
 
 | 功能 | 方法与路径 | 请求头 / 请求体 | 关键返回字段 |
 | --- | --- | --- | --- |
-| 当前用户校验 | `GET /api/auth/current_user/` | `Cookie: sessionid=...`, `Accept: application/json` | `{id, username, real_name}`（`id` 为正整数） |
+| 登录入口 | `GET /api/login/sso`（校内）<br>`GET /home`（校外网关） | 触发 CAS / aTrust 登录重定向 | `302` 跳转建立会话 |
+| 当前用户校验 | `GET /api/auth/current_user/` | Cookie + `Accept: application/json` | `{id, username, real_name}`（`id` 为正整数） |
 | 课程列表 | `GET /api/courses/?all=true` | 同上 | `[{id, title}]`（校验 `id` 无重复） |
 | 课程作业列表 | `GET /api/assignments/?course={courseId}` | 同上（`courseId` 必须严格校验为正整数） | `[{id, course, title, description, due_time, published, submit_count, attachments}]` |
+| 单条作业详情 | `GET /api/assignments/{assignmentId}/` | 同上 | `{id, submitAllowed, maxFileSize, allowedExtensions, ...}` |
 | 提交记录列表 | `GET /api/submissions/` | 同上 | `[{id, assignment, created_at, status}]` |
-| 提交作业 / 实验报告 | `POST /api/assignments/{assignmentId}/submissions/` | `multipart/form-data`: `file`（文件）, `assignment`（ID）, 可选 `comment`；附 `Origin` 与 `Referer` | `{id, assignment, created_at, status, message?}` |
+| **4 步 S3 预签名上传（生产真实协议）** | 1. `POST /api/files/touch/`<br>2. `POST {target.url}`（如内网 `s3.cs-lab.top`）<br>3. `POST /api/files/finish/`<br>4. `POST /api/submissions/?assignment={id}&file_ident={ident}` | Step 1/3/4 需 `X-CSRFTOKEN` 头；<br>Step 1 JSON `{"original_file_name", "ident":{"type":"submission","assignment_id":<id>}}`；<br>Step 2 `multipart/form-data`（`target.params` + `file`，**严禁携带 Grader 会话 Cookie**）；<br>Step 3 JSON `{"ident"}`；Step 4 空 JSON `{}` | 返回 `ident`、S3 预签名表单参数与最终提交回执（注意校外蜂窝网络无法直达内网 S3） |
 
 ### 1.3 Grader 重要解析坑点
 

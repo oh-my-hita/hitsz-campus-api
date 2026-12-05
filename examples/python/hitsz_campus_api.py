@@ -158,16 +158,108 @@ class HitszEasWebClient:
             )
         return parsed
 
+    def _post_json(self, path: str, payload: Dict[str, Any], referer_path: str = "/cjgl/grcjcx/cjxqList") -> Any:
+        encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        status, _, body = _http_request(
+            "POST",
+            f"{self.base_url}{path}",
+            headers={
+                "Accept": "application/json, text/javascript, */*; q=0.01",
+                "Accept-Language": "zh-CN,zh;q=0.9",
+                "Content-Type": "application/json; charset=UTF-8",
+                "Origin": self.base_url,
+                "Referer": f"{self.base_url}{referer_path}",
+                "RoleCode": "01",
+                "X-Requested-With": "XMLHttpRequest",
+                "Cookie": self.cookie_header,
+            },
+            body=encoded,
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"EAS web session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"EAS request failed (HTTP {status})")
+        if body.lstrip().lower().startswith(("<!doctype", "<html")):
+            raise SessionExpiredError("EAS returned login HTML page")
+        return json.loads(body)
+
     def fetch_gpa(self) -> Dict[str, Any]:
         return self._post_form("/cjgl/grcjcx/getgpa", {}, referer_path="/cjgl/grcjcx/go/1")
 
-    def fetch_required_credit_progress(self) -> Dict[str, Any]:
-        payload = self._post_form(
-            "/cjgl/cjzhtjcx/cjcx/queryBxkqk",
-            {},
+    def fetch_required_credit_progress(
+        self,
+        pylx: str = "1",
+        pyfah: str = "",
+        xh: str = "",
+    ) -> Dict[str, Any]:
+        payload = self._post_json(
+            "/cjgl/cjzhtjcx/cjcx/queryBxkqk?sf_request_type=ajax",
+            {"pylx": pylx, "pyfah": pyfah, "xh": xh},
             referer_path="/cjgl/grcjcx/cjxqList",
         )
         return payload.get("content", payload)
+
+    def fetch_credit_category_requirements(
+        self,
+        pylx: str = "1",
+        pyfah: str = "",
+        xh: str = "",
+        kclb: str = "",
+        kcxz: str = "",
+    ) -> List[Dict[str, Any]]:
+        payload = self._post_json(
+            "/cjgl/cjzhtjcx/cjcx/queryXflbyq1?sf_request_type=ajax",
+            {"pylx": pylx, "pyfah": pyfah, "xh": xh, "kclb": kclb, "kcxz": kcxz},
+            referer_path="/cjgl/grcjcx/cjxqList",
+        )
+        content = payload.get("content", payload) if isinstance(payload, dict) else payload
+        if isinstance(content, dict) and isinstance(content.get("xflbyq"), dict):
+            return content["xflbyq"].get("list", [])
+        return content.get("list", []) if isinstance(content, dict) else (content if isinstance(content, list) else [])
+
+    def fetch_credit_module_requirements(
+        self,
+        pylx: str = "1",
+        pyfah: str = "",
+        xh: str = "",
+    ) -> List[Dict[str, Any]]:
+        payload = self._post_json(
+            "/cjgl/cjzhtjcx/cjcx/queryMkyq?sf_request_type=ajax",
+            {"pylx": pylx, "pyfah": pyfah, "xh": xh},
+            referer_path="/cjgl/grcjcx/cjxqList",
+        )
+        content = payload.get("content", payload) if isinstance(payload, dict) else payload
+        if isinstance(content, dict) and isinstance(content.get("mkyq"), dict):
+            return content["mkyq"].get("list", [])
+        return content.get("list", []) if isinstance(content, dict) else (content if isinstance(content, list) else [])
+
+    def fetch_credit_plan_courses(
+        self,
+        pylx: str = "1",
+        pyfah: str = "",
+        xh: str = "",
+        kclb: str = "",
+        kcxz: str = "",
+    ) -> List[Dict[str, Any]]:
+        payload = self._post_json(
+            "/cjgl/cjzhtjcx/cjcx/queryFaKzkc?sf_request_type=ajax",
+            {"pylx": pylx, "pyfah": pyfah, "xh": xh, "kclb": kclb, "kcxz": kcxz},
+            referer_path="/cjgl/grcjcx/cjxqList",
+        )
+        content = payload.get("content", payload) if isinstance(payload, dict) else payload
+        if isinstance(content, dict) and isinstance(content.get("fakzkc"), dict):
+            return content["fakzkc"].get("list", [])
+        return content.get("list", []) if isinstance(content, dict) else (content if isinstance(content, list) else [])
+
+    def fetch_calendar_months(self, year_code: str, term_code: str) -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/Xiaoli/queryMonthList",
+            {"xn": year_code, "xq": term_code},
+            referer_path="/Xiaoli/xlcx",
+        )
+        content = payload.get("content", payload) if isinstance(payload, dict) else payload
+        return content if isinstance(content, list) else []
 
     def fetch_exams(self, year_code: str = "", term_code: str = "") -> List[Dict[str, Any]]:
         form: Dict[str, str] = {}

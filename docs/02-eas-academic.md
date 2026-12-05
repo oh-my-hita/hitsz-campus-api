@@ -149,3 +149,21 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
 ### 4.3 业务办理与写接口目录 (`eas-workflows.openapi.json`)
 
 通过只读列表探测 + 前端静态 JS 分析（零真实写入）整理了退选课申请（`Xsxksq/*`）、成绩类申请（`xscjswsq/*`）、场地借用（`cdjy/*`）、学籍异动（`xjgl/xsydsq/*`）、社会实践（`Cxxf_wh/*`）、创新大赛（`cxcy/xjcxds/*`）、竞赛学籍（`jsgl/jsxj/*`）、实习行程与日志（`sxgl/{xclr,sxxsrz}/*`）、交流交换与返校认定（`jljh/jljhsqgl/*`）以及学分认定（`Jljh/Wxcjrzgl/*`），统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并明确标注 `x-verification-status`。
+
+---
+
+## 9. Web 教务精确请求体与新增端点补充（对照 `HITA_Android v3.3.2` 核验）
+
+1. **学分进度接口群（`POST` + `?sf_request_type=ajax`）**：
+   - 先调 `POST /cjgl/cjzhtjcx/cjcx/getXs`（JSON `{"xjidorxh": "<学号或xjid>"}`）与主查 `POST /cjgl/cjzhtjcx/cjcx/queryfahHljdx`（Form `xh, pylx, falxdm=1`，失败回退 `queryfah`）；
+   - `queryBxkqk`（JSON `{xjid, zyfxdm:null, pylx, fah, xh, nj, jzxnxq}`）、`queryXflbyq1`（JSON `{xjid, zyfxdm:null, pylx, fah, current, pageSize}`）、`queryMkyq`（JSON `{xjid, zyfxdm:null, pylx, fah}`）、`queryFaKzkc`（JSON 18 字段含 `kzid, kzlx="0", kzmc, xjid, nj, pylx, fah`）。
+2. **成绩、校历与空教室精确请求体**：
+   - `POST /cjgl/grcjcx/grcjcx`（JSON `{xn, xq, kcmc:null, cxbj:"-1", pylx, current, pageSize, xscjlb:null, sffx:null}`）；`qzcjcx` 与 `getgpa` 同样采用 JSON 请求体；
+   - 成绩分项构成：`POST /cjgl/grcjcx/seeFx?sf_request_type=ajax`（Form `rwid, cjid`）；早期/未发布综合成绩：`POST /cjgl/cjzhtjcx/cjcx/queryZxcjPage`（JSON `{current, pageSize, xh, xjid, pylx}`）；
+   - 校历：`POST /Xiaoli/queryMonthList`（Form `xn, xq`），第一教学周起始日：`POST /component/queryRlZcSj`（Form `xn, xq, djz=1`）；
+   - Web 空教室左右联查：`POST /cdkb/querycdzyleftzhou?sf_request_type=ajax` 与 `POST /cdkb/querycdzyrightzhou?sf_request_type=ajax`（Form 含 34 字符周次位掩码 `zc`、`pxn`, `pxq`, `xiaoqu`, `jxl`, `cdlb` 等）。
+3. **培养方案与课程大纲附件下载（脱敏样本见 [`eas-curriculum-plan.json`](../fixtures/eas-curriculum-plan.json)）**：
+   - `POST /faxq/query`（Form `falx=3|2, pylb=1|2, njdm, bbh, pageNum, pageSize`）、`POST /Njpyfakc/queryList`（Form `pylx=1, pylb=1, fah, bgid, pageNum, pageSize`）；
+   - 课程简介下载：`GET /kck/kcxxwh/downkcjjFj?sname=...&fname=...`；中英文大纲下载：`GET /kck/kcxxwh/downFj?kcid=...&fjflag=zwfj|ywfj&downFlag=`。
+4. **选课关键前置依赖**：
+   - 调用 Web `POST /Xsxk/queryKxrw`（或用户主动提交 `POST /Xsxk/addGouwuche`）前，**必须先对同学期、同选课模式调用一次 `POST /Xsxk/queryYxkc?sf_request_type=ajax`** 初始化服务端会话状态，否则 `queryKxrw` 会返回 `jg=-1` 或空列表。
