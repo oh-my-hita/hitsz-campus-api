@@ -425,6 +425,52 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchSrunOnlineStatus(srunBaseUrl: String = "https://net.hitsz.edu.cn", callback: String = "jQuery11240000000000000000_1700000000000"): String {
+        val cb = URLEncoder.encode(callback, StandardCharsets.UTF_8)
+        val resp = get(
+            url = "${srunBaseUrl.trimEnd('/')}/cgi-bin/rad_user_info?callback=$cb",
+            headers = mapOf("Accept" to "*/*"),
+        )
+        ensureAuthenticated(resp, "CampusNetSrun")
+        return unwrapJsonp(resp.body)
+    }
+
+    fun fetchSrun8800Home(selfServiceBaseUrl: String = "https://net.hitsz.edu.cn:8800", cookieHeader: String): String {
+        val resp = get(
+            url = "${selfServiceBaseUrl.trimEnd('/')}/home",
+            headers = mapOf(
+                "Accept" to "text/html,application/xhtml+xml",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "CampusNetSrun8800")
+        return resp.body
+    }
+
+    fun kickSrun8800Device(
+        selfServiceBaseUrl: String = "https://net.hitsz.edu.cn:8800",
+        cookieHeader: String,
+        csrfToken: String,
+        onlineId: String,
+        userMac: String,
+    ): RawHttpResponse {
+        val idEnc = URLEncoder.encode(onlineId, StandardCharsets.UTF_8)
+        val macEnc = URLEncoder.encode(userMac, StandardCharsets.UTF_8)
+        val resp = postForm(
+            url = "${selfServiceBaseUrl.trimEnd('/')}/home/delete?id=$idEnc&user_mac=$macEnc",
+            form = mapOf("_csrf-8800" to csrfToken.trim()),
+            headers = mapOf(
+                "Accept" to "text/html,application/xhtml+xml",
+                "Referer" to "${selfServiceBaseUrl.trimEnd('/')}/home",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        if (resp.statusCode !in setOf(200, 302)) {
+            throw IllegalStateException("CampusNetSrun8800 kickDevice returned unexpected HTTP ${resp.statusCode}")
+        }
+        return resp
+    }
+
     fun fetchEasExams(baseUrl: String, cookieHeader: String, yearCode: String = "", termCode: String = ""): String {
         val form = linkedMapOf<String, String>()
         if (yearCode.isNotBlank()) form["xn"] = yearCode
@@ -1049,6 +1095,13 @@ class HitszCampusClient(
         fun md5Hex(input: String): String {
             val digest = MessageDigest.getInstance("MD5").digest(input.toByteArray(StandardCharsets.UTF_8))
             return digest.joinToString("") { "%02x".format(it) }
+        }
+
+        fun unwrapJsonp(raw: String): String {
+            val trimmed = raw.trim()
+            val start = trimmed.indexOf('(')
+            val end = trimmed.lastIndexOf(')')
+            return if (start in 1 until end) trimmed.substring(start + 1, end).trim() else trimmed
         }
     }
 }
