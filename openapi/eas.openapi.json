@@ -1380,7 +1380,8 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Also accepts JSON payload {\"nyr\": \"YYYY-MM-DD\"} with RoleCode: 06."
       }
     },
     "/app/kbrcbyapp/querykbrczong": {
@@ -1442,7 +1443,8 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Also accepts JSON payload {\"xn\",\"xq\",\"type\":\"json\"} with RoleCode: 06."
       }
     },
     "/app/Kbcx/query": {
@@ -2285,7 +2287,43 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "falx": {
+                    "type": "string",
+                    "description": "Plan type (3=undergrad/2=grad)"
+                  },
+                  "pylb": {
+                    "type": "string",
+                    "description": "Category (1/2)"
+                  },
+                  "njdm": {
+                    "type": "string",
+                    "description": "Grade year"
+                  },
+                  "bbh": {
+                    "type": "string",
+                    "description": "Version"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/Njpyfakc/queryList": {
@@ -2314,7 +2352,46 @@
             "description": "Undergraduate training plan courses"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pylx": {
+                    "type": "string",
+                    "description": "Level (1)"
+                  },
+                  "pylb": {
+                    "type": "string",
+                    "description": "Category (1)"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Plan code"
+                  },
+                  "bgid": {
+                    "type": "string",
+                    "description": "Report/Plan ID"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  }
+                },
+                "required": [
+                  "fah"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Zdxpyfakz/queryKzTree": {
@@ -2343,7 +2420,38 @@
             "description": "Hierarchical course groups"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fah": {
+                    "type": "string",
+                    "description": "Plan code"
+                  },
+                  "bgid": {
+                    "type": "string",
+                    "description": "Report/Plan ID"
+                  },
+                  "pylb": {
+                    "type": "string",
+                    "description": "Category (2)"
+                  },
+                  "sfcx": {
+                    "type": "string",
+                    "description": "Query flag"
+                  }
+                },
+                "required": [
+                  "fah"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Zdxpyfakz/queryFaKzkc": {
@@ -2372,7 +2480,47 @@
             "description": "Postgraduate course list"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pylx": {
+                    "type": "string",
+                    "description": "Level (2)"
+                  },
+                  "pylb": {
+                    "type": "string",
+                    "description": "Category (2)"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Plan code"
+                  },
+                  "bgid": {
+                    "type": "string",
+                    "description": "Report/Plan ID"
+                  },
+                  "kzid": {
+                    "type": "string",
+                    "description": "Module group ID"
+                  },
+                  "zyfx": {
+                    "type": "string",
+                    "description": "Direction code"
+                  }
+                },
+                "required": [
+                  "fah",
+                  "kzid"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/kck/kcxxwh/xsckViewByxk": {
@@ -2518,7 +2666,26 @@
             "description": "Student plan metadata (xjid, yxmc, zymc, nj, rxny, xz)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xjidorxh": {
+                    "type": "string",
+                    "description": "Student status ID or student number"
+                  }
+                },
+                "required": [
+                  "xjidorxh"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryfah": {
@@ -2558,7 +2725,46 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xh": {
+                    "type": "string",
+                    "description": "Student ID"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  },
+                  "falxdm": {
+                    "type": "string",
+                    "description": "Plan type code (1)"
+                  }
+                },
+                "required": [
+                  "xh",
+                  "pylx"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryBxkqk": {
@@ -2584,7 +2790,66 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "zyfxdm": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Training plan code"
+                  },
+                  "xh": {
+                    "type": "string",
+                    "description": "Student ID"
+                  },
+                  "nj": {
+                    "type": "string",
+                    "description": "Grade year"
+                  },
+                  "jzxnxq": {
+                    "type": "string",
+                    "description": "Cutoff year-term"
+                  }
+                },
+                "required": [
+                  "xjid",
+                  "pylx",
+                  "fah",
+                  "xh"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryXflbyq1": {
@@ -2603,7 +2868,59 @@
             "description": "Category credit requirements and course rows"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "zyfxdm": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Training plan code"
+                  },
+                  "current": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "xjid",
+                  "pylx",
+                  "fah"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryMkyq": {
@@ -2622,7 +2939,53 @@
             "description": "Module requirement tree nodes (kzid, fkzid, yqxdxf, wc_xf, sftg, mkkcset)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "zyfxdm": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Training plan code"
+                  }
+                },
+                "required": [
+                  "xjid",
+                  "pylx",
+                  "fah"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryFaKzkc": {
@@ -2641,7 +3004,64 @@
             "description": "Paginated course completion records for a module group"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kzid": {
+                    "type": "string",
+                    "description": "Module group ID"
+                  },
+                  "kzlx": {
+                    "type": "string",
+                    "description": "Group type ('0')"
+                  },
+                  "kzmc": {
+                    "type": "string",
+                    "description": "Group name"
+                  },
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "nj": {
+                    "type": "string",
+                    "description": "Grade year"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "fah": {
+                    "type": "string",
+                    "description": "Training plan code"
+                  }
+                },
+                "required": [
+                  "kzid",
+                  "xjid",
+                  "pylx",
+                  "fah"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/grcjcx/grcjcx": {
@@ -2688,7 +3108,64 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year or null"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code or null"
+                  },
+                  "kcmc": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cxbj": {
+                    "type": "string",
+                    "description": "Retake filter (-1=all)"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  },
+                  "current": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  },
+                  "xscjlb": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sffx": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "pylx",
+                  "current",
+                  "pageSize"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/grcjcx/getgpa": {
@@ -2714,7 +3191,31 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year or empty"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code or empty"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/grcjcx/qzcjcx": {
@@ -2733,7 +3234,46 @@
             "description": "Paginated midterm scores"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "kcmc": {
+                    "type": "string",
+                    "description": "Course name filter"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  },
+                  "current": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "pylx",
+                  "current",
+                  "pageSize"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/grcjcx/dyxwList": {
@@ -2752,7 +3292,66 @@
             "description": "Paginated major degree scores"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page index"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  },
+                  "total": {
+                    "type": "string",
+                    "description": "Total count"
+                  },
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "sfgld": {
+                    "type": "string",
+                    "description": "Manager flag (1)"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "sfcxfxcj": {
+                    "type": "string",
+                    "description": "Include minor flag (0)"
+                  },
+                  "sfsjqx": {
+                    "type": "string",
+                    "description": "Data permission flag (0)"
+                  }
+                },
+                "required": [
+                  "xjid",
+                  "pylx"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/cjgl/grcjcx/yxwbhgList": {
@@ -2857,7 +3456,31 @@
             "description": "Academic calendar payload with xnxqList and monthly week grids"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code"
+                  }
+                },
+                "required": [
+                  "xn",
+                  "xq"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/component/dq_xnxq": {
@@ -2933,7 +3556,35 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  }
+                },
+                "required": [
+                  "xn",
+                  "xq"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/component/queryrclbdata": {
@@ -3028,7 +3679,43 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pxn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "pxq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page index"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  },
+                  "ppylx": {
+                    "type": "string",
+                    "description": "Optional level (2 for grad)"
+                  },
+                  "pkssjdm": {
+                    "type": "string",
+                    "description": "Optional exam slot code"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/component/queryKssjdByPylx": {
@@ -3085,7 +3772,95 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pxn": {
+                    "type": "string",
+                    "description": "Year"
+                  },
+                  "pxq": {
+                    "type": "string",
+                    "description": "Term"
+                  },
+                  "dmmc": {
+                    "type": "string",
+                    "description": "Room keyword"
+                  },
+                  "xiaoqu": {
+                    "type": "string",
+                    "description": "Campus"
+                  },
+                  "jxl": {
+                    "type": "string",
+                    "description": "Building"
+                  },
+                  "cdlb": {
+                    "type": "string",
+                    "description": "Room category"
+                  },
+                  "zc": {
+                    "type": "string",
+                    "description": "34-char binary week bitmask"
+                  },
+                  "wpksfxs": {
+                    "type": "string",
+                    "description": "Unscheduled flag"
+                  },
+                  "qsjsz": {
+                    "type": "string",
+                    "description": "Week range"
+                  },
+                  "kjs": {
+                    "type": "string",
+                    "description": "Free filter"
+                  },
+                  "xsbkycd": {
+                    "type": "string",
+                    "description": "Show unavailable"
+                  },
+                  "zws": {
+                    "type": "string",
+                    "description": "Seats"
+                  },
+                  "lc": {
+                    "type": "string",
+                    "description": "Floor"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Size"
+                  }
+                },
+                "required": [
+                  "pxn",
+                  "pxq",
+                  "zc"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/pksd/queryxiaoquList": {
@@ -3180,7 +3955,62 @@
             "description": "Paginated teaching task list (rwList)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_xn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "description": "Year-term"
+                  },
+                  "mxpylx": {
+                    "type": "string",
+                    "description": "Level (1/2)"
+                  },
+                  "p_chaxunpylx": {
+                    "type": "string",
+                    "description": "Query level"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page index"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  }
+                },
+                "required": [
+                  "p_xn",
+                  "p_xq"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/Xsxktz/queryXlcxList": {
@@ -3199,7 +4029,43 @@
             "description": "Period list (jclist) and week list (zclist)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mxpylx": {
+                    "type": "string",
+                    "description": "Level"
+                  },
+                  "p_chaxunpylx": {
+                    "type": "string",
+                    "description": "Query level"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "description": "Year"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "description": "Term"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "description": "Year-term"
+                  }
+                },
+                "required": [
+                  "p_xn",
+                  "p_xq"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Xsxkcq/queryCqjgcxList": {
@@ -3237,7 +4103,30 @@
             "description": "Selection term context (p_xn, p_xq, p_xnxq, p_dqxn, p_dqxq)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  },
+                  "mxpylx": {
+                    "type": "string",
+                    "description": "Target level (optional, 2 for grad)"
+                  }
+                },
+                "required": [
+                  "p_pylx"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Xsxk/queryYxkc": {
@@ -3256,7 +4145,56 @@
             "description": "Enrolled courses and cart list (xkgwcList, kbjclist)"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "description": "Year"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "description": "Term"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "description": "Year-term"
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "description": "Selection mode code (e.g. yixuan/bxxk)"
+                  }
+                },
+                "required": [
+                  "p_pylx",
+                  "p_xn",
+                  "p_xq"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Prerequisite: call this endpoint for the target term and selection mode before /Xsxk/queryKxrw to initialize server session state."
       }
     },
     "/Xsxk/queryKxrw": {
@@ -3275,7 +4213,64 @@
             "description": "Paginated selectable course tasks with XsxkPage model"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_pylx": {
+                    "type": "string",
+                    "description": "Education level"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "description": "Year"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "description": "Term"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "description": "Year-term"
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "description": "Selection mode code"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "description": "Page index"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "description": "Page size"
+                  }
+                },
+                "required": [
+                  "p_pylx",
+                  "p_xn",
+                  "p_xq",
+                  "p_xkfsdm"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/user/mk": {
@@ -3371,7 +4366,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "qxdm": { "type": "string", "example": "1803" }
+                  "qxdm": {
+                    "type": "string",
+                    "example": "1803"
+                  }
                 }
               }
             }
@@ -3385,10 +4383,29 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
-                    "content": { "type": ["string", "object", "null"] },
-                    "msg": { "type": ["string", "null"] },
-                    "msg_en": { "type": ["string", "null"] }
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": [
+                        "string",
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
                   }
                 }
               }
@@ -3415,7 +4432,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "qxdm": { "type": "string", "example": "1803" }
+                  "qxdm": {
+                    "type": "string",
+                    "example": "1803"
+                  }
                 }
               }
             }
@@ -3429,10 +4449,29 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "example": 200 },
-                    "content": { "type": ["string", "object", "null"] },
-                    "msg": { "type": ["string", "null"] },
-                    "msg_en": { "type": ["string", "null"] }
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "content": {
+                      "type": [
+                        "string",
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
                   }
                 }
               }
@@ -3459,11 +4498,26 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "bt": { "type": "string", "example": "示例自定义日程" },
-                  "nr": { "type": "string", "example": "示例提醒内容" },
-                  "sj": { "type": "string", "example": "2026-12-04 14:00:00" },
-                  "lb": { "type": "string", "example": "04" },
-                  "sfxs": { "type": "string", "example": "1" }
+                  "bt": {
+                    "type": "string",
+                    "example": "示例自定义日程"
+                  },
+                  "nr": {
+                    "type": "string",
+                    "example": "示例提醒内容"
+                  },
+                  "sj": {
+                    "type": "string",
+                    "example": "2026-12-04 14:00:00"
+                  },
+                  "lb": {
+                    "type": "string",
+                    "example": "04"
+                  },
+                  "sfxs": {
+                    "type": "string",
+                    "example": "1"
+                  }
                 }
               }
             }
@@ -3477,8 +4531,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "GJHCZZTM": { "type": "string", "example": "0" },
-                    "jg": { "type": "string", "example": "1" }
+                    "GJHCZZTM": {
+                      "type": "string",
+                      "example": "0"
+                    },
+                    "jg": {
+                      "type": "string",
+                      "example": "1"
+                    }
                   }
                 }
               }
@@ -3505,7 +4565,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "id": { "type": "string", "example": "rc-2026-0001" }
+                  "id": {
+                    "type": "string",
+                    "example": "rc-2026-0001"
+                  }
                 }
               }
             }
@@ -3519,8 +4582,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "GJHCZZTM": { "type": "string", "example": "0" },
-                    "jg": { "type": "string", "example": "1" }
+                    "GJHCZZTM": {
+                      "type": "string",
+                      "example": "0"
+                    },
+                    "jg": {
+                      "type": "string",
+                      "example": "1"
+                    }
                   }
                 }
               }
@@ -3604,6 +4673,610 @@
           }
         },
         "x-verification-status": "live-verified"
+      }
+    },
+    "/authentication/main": {
+      "get": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Warm up Web EAS session and load main portal landing HTML",
+        "description": "HTML landing page used after CAS redirect to establish/verify Web EAS Cookie session and provide Referer context.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Main EAS portal HTML"
+          },
+          "302": {
+            "description": "Session expired; redirects to CAS login"
+          }
+        }
+      }
+    },
+    "/user/me": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Fetch current Web EAS user identity record (yhdm, xm, bmmc, pylx)",
+        "description": "Empty-form POST returning current student identity metadata (yhdm, xm, id, bmmc, pylx/pyccm). Never log or commit personal phone fields.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Current user identity JSON"
+          }
+        }
+      }
+    },
+    "/component/queryXnxq": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Fetch full course-selection term dropdown list (including newly opened selection terms)",
+        "description": "Empty-form POST with Referer /Xsxk/query/1 returning all selectable academic terms including newly opened terms prior to default-term switch.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Term list JSON"
+          }
+        }
+      }
+    },
+    "/component/queryxnxqdata": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Fetch fallback academic term dropdown list",
+        "description": "Empty-form POST with Referer /authentication/main providing a legacy-compatible term list.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Fallback term list JSON"
+          }
+        }
+      }
+    },
+    "/component/queryRlZcSj": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Resolve Week 1 start date for a target academic year and term",
+        "description": "Used for timetable and course-planning calendar alignment (Referer /Xsxk/query/1).",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string",
+                    "description": "Academic year e.g. 2025-2026"
+                  },
+                  "xq": {
+                    "type": "string",
+                    "description": "Term code (1/2/3)"
+                  },
+                  "djz": {
+                    "type": "string",
+                    "description": "Target teaching week index (default 1)"
+                  }
+                },
+                "required": [
+                  "xn",
+                  "xq"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Week start date payload"
+          }
+        }
+      }
+    },
+    "/Xsxk/addGouwuche": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Submit user-initiated Web course selection into selection cart (42-field form)",
+        "description": "Web EAS equivalent of mobile /app/Xsxk/addGouwuche (Referer /Xsxk/query/1, followRedirects=false). Requires prior /Xsxk/queryYxkc session initialization. Strictly user-initiated only; never use for automated sniping.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-read-only",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_pylx": {
+                    "type": "string",
+                    "description": "Education level (1=undergrad, 2=grad)"
+                  },
+                  "mxpylx": {
+                    "type": "string",
+                    "description": "Target level (1)"
+                  },
+                  "p_xktjz": {
+                    "type": "string",
+                    "description": "Submission action flag (rwtjzyx)"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "description": "Combined year-term"
+                  },
+                  "p_dqxn": {
+                    "type": "string",
+                    "description": "Current academic year"
+                  },
+                  "p_dqxq": {
+                    "type": "string",
+                    "description": "Current term code"
+                  },
+                  "p_dqxnxq": {
+                    "type": "string",
+                    "description": "Current combined year-term"
+                  },
+                  "p_xkfsdm": {
+                    "type": "string",
+                    "description": "Selection mode code (e.g. bxxk/xxkc/qxgxk)"
+                  },
+                  "p_id": {
+                    "type": "string",
+                    "description": "Teaching task ID"
+                  }
+                },
+                "required": [
+                  "p_pylx",
+                  "p_xn",
+                  "p_xq",
+                  "p_xkfsdm",
+                  "p_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Selection result envelope"
+          }
+        }
+      }
+    },
+    "/kck/kcxxwh/downkcjjFj": {
+      "get": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Download course description attachment file",
+        "description": "Downloads course introduction document referenced by /kck/kcxxwh/xsckViewByxk (Referer /Xsxk/query/1).",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "sname",
+            "in": "query",
+            "required": true,
+            "description": "Server stored file path/name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fname",
+            "in": "query",
+            "required": true,
+            "description": "Original download filename",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary attachment stream"
+          }
+        }
+      }
+    },
+    "/kck/kcxxwh/downFj": {
+      "get": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Download Chinese or English course syllabus attachment",
+        "description": "Downloads CN (zwfj) or EN (ywfj) syllabus attachment by course ID (Referer /Xsxk/query/1).",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "kcid",
+            "in": "query",
+            "required": true,
+            "description": "Course ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fjflag",
+            "in": "query",
+            "required": true,
+            "description": "Attachment type: zwfj (CN) or ywfj (EN)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "downFlag",
+            "in": "query",
+            "required": false,
+            "description": "Optional download flag (empty string)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary syllabus stream"
+          }
+        }
+      }
+    },
+    "/cdkb/querycdzyrightzhou": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Query Web weekly classroom occupancy matrix (right-pane grid)",
+        "description": "Paired with /cdkb/querycdzyleftzhou (Referer /cdkb/querycdzy). Returns per-period occupancy grid for rooms matching the 34-char week bitmask zc.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pxn": {
+                    "type": "string",
+                    "description": "Academic year"
+                  },
+                  "pxq": {
+                    "type": "string",
+                    "description": "Term code"
+                  },
+                  "dmmc": {
+                    "type": "string",
+                    "description": "Room name keyword"
+                  },
+                  "xiaoqu": {
+                    "type": "string",
+                    "description": "Campus code"
+                  },
+                  "jxl": {
+                    "type": "string",
+                    "description": "Building code"
+                  },
+                  "cdlb": {
+                    "type": "string",
+                    "description": "Room category code"
+                  },
+                  "zc": {
+                    "type": "string",
+                    "description": "34-char binary week bitmask"
+                  },
+                  "wpksfxs": {
+                    "type": "string",
+                    "description": "Show unscheduled flag"
+                  },
+                  "qsjsz": {
+                    "type": "string",
+                    "description": "Start/end week range"
+                  },
+                  "kjs": {
+                    "type": "string",
+                    "description": "Free classroom filter"
+                  },
+                  "xsbkycd": {
+                    "type": "string",
+                    "description": "Show unavailable rooms flag"
+                  },
+                  "zws": {
+                    "type": "string",
+                    "description": "Seat count filter"
+                  },
+                  "lc": {
+                    "type": "string",
+                    "description": "Floor filter"
+                  }
+                },
+                "required": [
+                  "pxn",
+                  "pxq",
+                  "zc"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Weekly classroom occupancy matrix JSON"
+          }
+        }
+      }
+    },
+    "/cjgl/grcjcx/seeFx": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Fetch personal course grade component breakdown (usual/midterm/final weights)",
+        "description": "Referer /cjgl/grcjcx/go/1. Backend requires own grade record cjid alongside teaching task rwid.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rwid": {
+                    "type": "string",
+                    "description": "Teaching task ID"
+                  },
+                  "cjid": {
+                    "type": "string",
+                    "description": "Personal grade record ID"
+                  }
+                },
+                "required": [
+                  "rwid",
+                  "cjid"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grade component breakdown JSON"
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryZxcjPage": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Query comprehensive/early personal course score records",
+        "description": "JSON POST (Referer /cjgl/cjzhtjcx/cjcx) returning paginated personal course score entries including early/unreleased records.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  },
+                  "xh": {
+                    "type": "string",
+                    "description": "Student ID"
+                  },
+                  "xjid": {
+                    "type": "string",
+                    "description": "Student status ID"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1=undergrad, 2=grad)"
+                  }
+                },
+                "required": [
+                  "current",
+                  "pageSize",
+                  "xh",
+                  "pylx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paginated score records JSON"
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryqxnxq": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Fetch active grade academic year-term and total personal score record count",
+        "description": "Empty-form POST (Referer /cjgl/grcjcx/cjxqList) returning current grade term and total score count.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Term and record count JSON"
+          }
+        }
+      }
+    },
+    "/cjgl/cjzhtjcx/cjcx/queryfahHljdx": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "summary": "Primary query for student's training-plan code (FAH) before falling back to queryfah",
+        "description": "Referer /cjgl/grcjcx/cjxqList. Call this endpoint first; fall back to /cjgl/cjzhtjcx/cjcx/queryfah if empty or error.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "sf_request_type",
+            "in": "query",
+            "required": false,
+            "description": "Optional AJAX marker ('ajax')",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xh": {
+                    "type": "string",
+                    "description": "Student ID"
+                  },
+                  "pylx": {
+                    "type": "string",
+                    "description": "Education level (1/2)"
+                  },
+                  "falxdm": {
+                    "type": "string",
+                    "description": "Plan type code (default 1)"
+                  }
+                },
+                "required": [
+                  "xh",
+                  "pylx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Training-plan code JSON"
+          }
+        }
       }
     }
   }

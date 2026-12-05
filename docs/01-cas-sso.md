@@ -72,3 +72,16 @@
    - 校外代理在后端波动时常返回 HTTP 502（甚至 HTTP 200）包裹的 `<title>aTrust</title>` / `应用服务器连接建立失败` HTML 页。客户端应将其归类为**网关暂不可用**而非“登录失效”或“JSON 解析失败”。
 5. **日志脱敏**：
    - 日志中只允许打印 Cookie 键名列表（如 `keys=[JSESSIONID, route]`）及脱敏学号（如 `20******01`），严禁打印 Cookie 原值或密码。
+
+---
+
+## 5. 常见 CAS / aTrust / 子系统登录引导路由速查
+
+| 系统 | 登录引导 / 预检路径 | 说明 |
+| --- | --- | --- |
+| 统一身份认证 CAS | `GET /authserver/checkNeedCaptcha.htl?username=...` | AJAX 预检登录是否需要图形验证码 |
+| 统一身份认证 CAS | `GET /authserver/reAuthCheck/*` | 二次认证 / MFA 校验页 |
+| 统一身份认证 CAS | `GET /authserver/oauth2.0/callbackAuthorize` | `CasOAuthClient` OAuth2 授权回调 |
+| aTrust 零信任网关 | `GET https://trust.hitsz.edu.cn/portal/shortcut.html` / `/controller/v1/public/verify` | aTrust 门户快捷跳转与登录态核验路由 |
+| 深圳教务 Web | `GET https://jw.hitsz.edu.cn/cas`（含代理域） | 当重定向至 `/authentication/require` 或 `/session/invalid` 时触发重认证 |
+| 图书馆静音仓 | `GET https://www.utszlib.edu.cn/space-reservation-fg/?locale=zh_CN` | 静音仓登录引导页（校外走 `www-utszlib-edu-cn-s.hitsz.edu.cn`） |

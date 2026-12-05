@@ -46,6 +46,52 @@
           "moocsjhdxf": 0.0
         }
       ]
+    },
+    "mkyq": {
+      "list": [
+        {
+          "mkdm": "MK-CS-SYS",
+          "mkmc": "计算机系统模块",
+          "kclbdm": "ZYHX",
+          "yqwcxf": 16.0,
+          "ywcxf": 12.0,
+          "wwcxf": 4.0
+        },
+        {
+          "mkdm": "MK-CS-AI",
+          "mkmc": "人工智能选修模块",
+          "kclbdm": "ZYXX",
+          "yqwcxf": 8.0,
+          "ywcxf": 6.0,
+          "wwcxf": 2.0
+        }
+      ]
+    },
+    "fakzkc": {
+      "list": [
+        {
+          "kcdm": "COMP2026",
+          "kcmc": "操作系统（示例）",
+          "kclbmc": "专业核心课",
+          "kcxzmc": "必修",
+          "xf": 4.0,
+          "zxs": 64,
+          "sfxd": "1",
+          "zzcj": "93",
+          "xdxnxq": "2025-2026-2"
+        },
+        {
+          "kcdm": "COMP3010",
+          "kcmc": "编译原理（示例）",
+          "kclbmc": "专业核心课",
+          "kcxzmc": "必修",
+          "xf": 3.5,
+          "zxs": 56,
+          "sfxd": "0",
+          "zzcj": "",
+          "xdxnxq": ""
+        }
+      ]
     }
   }
 }

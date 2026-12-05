@@ -15,6 +15,10 @@
       "description": "HIT Official Faculty Homepage Directory"
     },
     {
+      "url": "http://faculty.hitsz.edu.cn",
+      "description": "HITSZ Shenzhen Faculty Directory (HTTP)"
+    },
+    {
       "url": "https://hoa-api.example.edu.cn",
       "description": "Configurable HOA / HITCS Course Resource Backend (replace with deployment HOA_BASE_URL)"
     }
@@ -335,6 +339,43 @@
           }
         },
         "x-verification-status": "live-verified"
+      },
+      "post": {
+        "tags": [
+          "TeacherHomepage"
+        ],
+        "summary": "Search HITSZ/HIT teachers by name via POST form (faculty.hitsz.edu.cn variant)",
+        "description": "Used by HITA_Android against http://faculty.hitsz.edu.cn/hompage/findTeachersByName.do with form field userName.",
+        "servers": [
+          {
+            "url": "http://faculty.hitsz.edu.cn"
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "description": "Teacher name keyword"
+                  }
+                },
+                "required": [
+                  "userName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Teacher search rows JSON"
+          }
+        }
       }
     },
     "/{teacherUrl}": {
@@ -841,6 +882,63 @@
           }
         },
         "x-verification-status": "live-verified"
+      }
+    },
+    "/file/showHP.do": {
+      "get": {
+        "tags": [
+          "TeacherHomepage"
+        ],
+        "summary": "Fetch HITSZ Shenzhen faculty portrait avatar image",
+        "servers": [
+          {
+            "url": "http://faculty.hitsz.edu.cn"
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "d",
+            "in": "query",
+            "required": true,
+            "description": "Teacher ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "w",
+            "in": "query",
+            "required": false,
+            "description": "Image width (e.g. 200)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "h",
+            "in": "query",
+            "required": false,
+            "description": "Image height (e.g. 200)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prevfix",
+            "in": "query",
+            "required": false,
+            "description": "Prefix (e.g. 200-)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avatar image binary"
+          }
+        }
       }
     }
   }

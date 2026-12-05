@@ -4,9 +4,9 @@
 
 ---
 
-## 1. 哈工大教师个人主页 (`https://homepage.hit.edu.cn`)
+## 1. 哈工大教师个人主页 (`https://homepage.hit.edu.cn` / 深圳站点 `http://faculty.hitsz.edu.cn`)
 
-无需登录即可访问，支持一校三区（哈尔滨、威海、深圳）教师检索与主页信息解析。
+无需登录即可访问，支持一校三区（哈尔滨、威海、深圳）教师检索与主页信息解析。深圳专属教师站点 `http://faculty.hitsz.edu.cn` 同时支持 `POST /hompage/findTeachersByName.do`（表单字段 `userName`）以及教师头像 `GET /file/showHP.do?d={teacherId}&w=200&h=200&prevfix=200-`。
 
 ### 1.1 按姓名搜索教师
 

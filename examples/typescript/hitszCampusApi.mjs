@@ -139,13 +139,86 @@ export class HitszEasWebClient {
     });
   }
 
+  async _postJson(path, payload, refererPath = "/cjgl/grcjcx/cjxqList") {
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Accept: "application/json, text/javascript, */*; q=0.01",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Content-Type": "application/json; charset=UTF-8",
+        Origin: this.baseUrl,
+        Referer: `${this.baseUrl}${refererPath}`,
+        RoleCode: "01",
+        "X-Requested-With": "XMLHttpRequest",
+        Cookie: this.cookieHeader,
+      },
+      body: JSON.stringify(payload),
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`EAS web session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) {
+      throw new CampusApiError(`EAS request failed (HTTP ${resp.status})`);
+    }
+    const text = await resp.text();
+    if (/^\s*<(?:!doctype|html)/i.test(text)) {
+      throw new SessionExpiredError("EAS returned login HTML page");
+    }
+    return JSON.parse(text);
+  }
+
   async fetchGpa() {
     return this._postForm("/cjgl/grcjcx/getgpa", {}, "/cjgl/grcjcx/go/1");
   }
 
-  async fetchRequiredCreditProgress() {
-    const payload = await this._postForm("/cjgl/cjzhtjcx/cjcx/queryBxkqk", {}, "/cjgl/grcjcx/cjxqList");
+  async fetchRequiredCreditProgress({ pylx = "1", pyfah = "", xh = "" } = {}) {
+    const payload = await this._postJson(
+      "/cjgl/cjzhtjcx/cjcx/queryBxkqk?sf_request_type=ajax",
+      { pylx, pyfah, xh },
+      "/cjgl/grcjcx/cjxqList",
+    );
     return payload.content ?? payload;
+  }
+
+  async fetchCreditCategoryRequirements({ pylx = "1", pyfah = "", xh = "", kclb = "", kcxz = "" } = {}) {
+    const payload = await this._postJson(
+      "/cjgl/cjzhtjcx/cjcx/queryXflbyq1?sf_request_type=ajax",
+      { pylx, pyfah, xh, kclb, kcxz },
+      "/cjgl/grcjcx/cjxqList",
+    );
+    const content = payload.content ?? payload;
+    return content?.xflbyq?.list ?? content?.list ?? (Array.isArray(content) ? content : []);
+  }
+
+  async fetchCreditModuleRequirements({ pylx = "1", pyfah = "", xh = "" } = {}) {
+    const payload = await this._postJson(
+      "/cjgl/cjzhtjcx/cjcx/queryMkyq?sf_request_type=ajax",
+      { pylx, pyfah, xh },
+      "/cjgl/grcjcx/cjxqList",
+    );
+    const content = payload.content ?? payload;
+    return content?.mkyq?.list ?? content?.list ?? (Array.isArray(content) ? content : []);
+  }
+
+  async fetchCreditPlanCourses({ pylx = "1", pyfah = "", xh = "", kclb = "", kcxz = "" } = {}) {
+    const payload = await this._postJson(
+      "/cjgl/cjzhtjcx/cjcx/queryFaKzkc?sf_request_type=ajax",
+      { pylx, pyfah, xh, kclb, kcxz },
+      "/cjgl/grcjcx/cjxqList",
+    );
+    const content = payload.content ?? payload;
+    return content?.fakzkc?.list ?? content?.list ?? (Array.isArray(content) ? content : []);
+  }
+
+  async fetchCalendarMonths(yearCode, termCode) {
+    const payload = await this._postForm(
+      "/Xiaoli/queryMonthList",
+      { xn: yearCode, xq: termCode },
+      "/Xiaoli/xlcx",
+    );
+    const content = payload.content ?? payload;
+    return Array.isArray(content) ? content : [];
   }
 
   async fetchExams(yearCode = "", termCode = "") {

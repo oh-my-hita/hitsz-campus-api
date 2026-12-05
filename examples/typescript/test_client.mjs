@@ -38,6 +38,8 @@ const fixtures = {
   easTerms: loadFixture("eas-terms.json"),
   easTimetable: loadFixture("eas-timetable-web.json"),
   easGpaWeb: loadFixture("eas-gpa-web.json"),
+  easCredits: loadFixture("eas-credits.json"),
+  easCalendarWeb: loadFixture("eas-calendar-web.json"),
   easExamsWeb: loadFixture("eas-exams-web.json"),
   easMobile: loadFixture("eas-mobile-snapshot.json"),
   easFavRc: loadFixture("eas-favorites-and-schedule.json"),
@@ -87,6 +89,10 @@ const server = http.createServer((req, res) => {
       if (p === "/xszykb/queryxszykbzong") return sendJson(res, 200, fixtures.easTimetable);
       if (p === "/cjgl/grcjcx/getgpa") return sendJson(res, 200, fixtures.easGpaWeb.gpa);
       if (p === "/cjgl/cjzhtjcx/cjcx/queryBxkqk") return sendJson(res, 200, fixtures.easGpaWeb.requiredProgress);
+      if (p === "/cjgl/cjzhtjcx/cjcx/queryXflbyq1") return sendJson(res, 200, fixtures.easCredits);
+      if (p === "/cjgl/cjzhtjcx/cjcx/queryMkyq") return sendJson(res, 200, fixtures.easCredits);
+      if (p === "/cjgl/cjzhtjcx/cjcx/queryFaKzkc") return sendJson(res, 200, fixtures.easCredits);
+      if (p === "/Xiaoli/queryMonthList") return sendJson(res, 200, fixtures.easCalendarWeb.monthList);
       if (p === "/kscxtj/queryXsksByxhList") return sendJson(res, 200, fixtures.easExamsWeb);
       if (p === "/component/shouCang") return sendJson(res, 200, fixtures.easFavRc.favoritesAdd);
       if (p === "/component/qxshouCang") return sendJson(res, 200, fixtures.easFavRc.favoritesRemove);
@@ -282,8 +288,20 @@ try {
   // 5. Expanded EAS, Portal Info, Xuegong & Service Hall
   const gpa = await eas.fetchGpa();
   assert.equal(gpa.GPA, 3.85);
-  const reqProgress = await eas.fetchRequiredCreditProgress();
+  const reqProgress = await eas.fetchRequiredCreditProgress({ pylx: "1", pyfah: "FA2026CS01", xh: "2026000001" });
   assert.equal(reqProgress.yqmsxf.YQXF, "160.0");
+  const creditCategories = await eas.fetchCreditCategoryRequirements({ pylx: "1", pyfah: "FA2026CS01", xh: "2026000001" });
+  assert.equal(creditCategories.length, 2);
+  assert.equal(creditCategories[0].kclbdm, "GGJC");
+  const creditModules = await eas.fetchCreditModuleRequirements({ pylx: "1", pyfah: "FA2026CS01", xh: "2026000001" });
+  assert.equal(creditModules.length, 2);
+  assert.equal(creditModules[0].mkdm, "MK-CS-SYS");
+  const planCourses = await eas.fetchCreditPlanCourses({ pylx: "1", pyfah: "FA2026CS01", xh: "2026000001" });
+  assert.equal(planCourses.length, 2);
+  assert.equal(planCourses[0].kcdm, "COMP2026");
+  const calendarMonths = await eas.fetchCalendarMonths("2025-2026", "2");
+  assert.equal(calendarMonths.length, 2);
+  assert.equal(calendarMonths[0].yf, "2026-02");
   const exams = await eas.fetchExams("2025-2026", "2");
   assert.equal(exams.length, 2);
   assert.equal(exams[0].ZWH, "18");

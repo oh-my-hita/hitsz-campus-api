@@ -15,6 +15,10 @@
       "description": "HITSZ Grader Platform"
     },
     {
+      "url": "https://grader-hitsz-edu-cn-s.hitsz.edu.cn",
+      "description": "Grader Off-Campus aTrust Gateway (requires full host cookie passthrough)"
+    },
+    {
       "url": "https://geniusta.hitsz.edu.cn:10086",
       "description": "HITSZ GeniusTA Platform (HTTPS on port 10086)"
     }
@@ -601,6 +605,58 @@
           }
         },
         "x-verification-status": "live-verified"
+      },
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Grader upload Step 4: create assignment submission record from finalized file_ident",
+        "description": "Final step of the 4-step Grader S3 upload flow (touch -> S3 direct POST -> finish -> POST /api/submissions/). Requires X-CSRFTOKEN header and empty JSON body {}.",
+        "security": [
+          {
+            "GraderCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "query",
+            "required": true,
+            "description": "Assignment ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "file_ident",
+            "in": "query",
+            "required": true,
+            "description": "Finalized file ident from Step 1/3",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created submission record JSON"
+          },
+          "201": {
+            "description": "Created submission record JSON"
+          }
+        }
       }
     },
     "/api/assignments/{assignmentId}/submissions/": {
@@ -668,7 +724,9 @@
             "description": "Upload file too large"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "deprecated-reference",
+        "deprecated": true,
+        "description": "Deprecated reference: production Grader uses the 4-step S3 presigned flow (POST /api/files/touch/ -> S3 direct POST -> POST /api/files/finish/ -> POST /api/submissions/?assignment=&file_ident=)."
       }
     },
     "/api/v1/auth/login": {
@@ -716,7 +774,8 @@
             "description": "Invalid credentials"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Requires same-origin headers Origin: https://geniusta.hitsz.edu.cn:10086 and Referer: https://geniusta.hitsz.edu.cn:10086/login."
       }
     },
     "/api/v1/auth/me": {
@@ -903,6 +962,164 @@
           }
         },
         "x-verification-status": "live-verified"
+      }
+    },
+    "/api/login/sso": {
+      "get": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Initiate campus-direct CAS SSO login for Grader",
+        "description": "Triggers redirect to ids.hit.edu.cn CAS login and returns with Grader session cookies.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "302": {
+            "description": "Redirect to CAS SSO"
+          }
+        }
+      }
+    },
+    "/home": {
+      "get": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Initiate off-campus aTrust gateway login flow for Grader",
+        "description": "Entry URL on https://grader-hitsz-edu-cn-s.hitsz.edu.cn guiding through aTrust portal auth.",
+        "servers": [
+          {
+            "url": "https://grader-hitsz-edu-cn-s.hitsz.edu.cn"
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Grader home HTML"
+          },
+          "302": {
+            "description": "Redirect to aTrust gateway auth"
+          }
+        }
+      }
+    },
+    "/api/assignments/{assignmentId}/": {
+      "get": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Fetch single Grader assignment detail (submitAllowed, maxFileSize, allowedExtensions)",
+        "security": [
+          {
+            "GraderCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment detail JSON"
+          }
+        }
+      }
+    },
+    "/api/files/touch/": {
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Grader upload Step 1: request S3 presigned upload target & file ident",
+        "description": "Requires csrftoken cookie + X-CSRFTOKEN header. Returns presigned upload target URL (typically campus-intranet https://s3.cs-lab.top/...) and signed form params for Step 2 direct multipart upload (must NOT send session cookies to S3).",
+        "security": [
+          {
+            "GraderCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "original_file_name": {
+                    "type": "string",
+                    "description": "Original filename"
+                  },
+                  "ident": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "example": "submission"
+                      },
+                      "assignment_id": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "original_file_name",
+                  "ident"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Presigned S3 upload target and ident JSON"
+          }
+        }
+      }
+    },
+    "/api/files/finish/": {
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Grader upload Step 3: confirm S3 direct upload completion",
+        "description": "Called after Step 2 multipart POST to the presigned S3 URL succeeds. Requires X-CSRFTOKEN header.",
+        "security": [
+          {
+            "GraderCookie": []
+          }
+        ],
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ident": {
+                    "type": "string",
+                    "description": "File ident returned by /api/files/touch/"
+                  }
+                },
+                "required": [
+                  "ident"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "File finalized confirmation JSON"
+          }
+        }
       }
     }
   }
