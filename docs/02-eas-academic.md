@@ -69,18 +69,22 @@ RoleCode: 01
 Origin: https://jw.hitsz.edu.cn
 Referer: https://jw.hitsz.edu.cn/authentication/main
 Content-Type: application/x-www-form-urlencoded; charset=UTF-8
-Cookie: JSESSIONID=example-session-placeholder; route=example-route-placeholder
+Cookie: SESSION=example-session-placeholder; JSESSIONID=example-session-placeholder; route=example-route-placeholder
 ```
 
-> **重要**：响应可能通过 `Set-Cookie` 轮换 `JSESSIONID` 或 `SESSION`，客户端应将新 Cookie 合并回当前会话快照。
+> **重要**：`GET /authentication/main` 落地后当前主要下发 Spring Session 的 `SESSION` Cookie（部分集群/旧路由同时附带 `JSESSIONID` 或 `route`）；响应可能通过 `Set-Cookie` 轮换会话 Cookie，客户端应将新 Cookie 合并回当前会话快照。
+
+> **⚠️ 双鉴权域隔离与 404 避坑（2026-12 实机核验）**：
+> 1. **禁止调用 `/component/queryxnxqlist`**：在现网 `https://jw.hitsz.edu.cn` 上该历史路径已返回 **HTTP 404**（在 OpenAPI 中已降级为 `deprecated-reference`）。校验 Web 登录态应首选 `POST /UserManager/queryxsxx`，拉取学期列表应使用 Web 原生端点 **`POST /component/queryxnxqdata`**（`Referer: /authentication/main`），404 时再回退 **`POST /component/queryXnxq`**（`Referer: /Xsxk/query/1`）或 **`POST /component/dq_xnxq`** / `/kbfbsz/querydqxnxq`。
+> 2. **严禁 Web `SESSION` Cookie 跨套回退至移动端 `/app/*`**：`/app/*` 端点（如 `/app/commapp/queryxnxqlist`、`/app/cjgl/xscjList`）仅认移动端 `mjw.hitsz.edu.cn/incoSpringBoot` 的 `Authorization: bearer <token>` + `rolecode: 06`，**完全不认网页 `SESSION` Cookie**，强行回退会直接返回 `{"code":401,"msg":"未登录，用户token错误"}`。Web 端成绩查询请使用 `POST /cjgl/grcjcx/grcjcx`。
 
 ### 2.2 Web 核心端点
 
 | 功能 | 方法与路径 | Form 参数 | 关键返回字段 |
 | --- | --- | --- | --- |
-| 会话预热 | `GET /authentication/main` | 无 | 刷新会话 Cookie |
-| 学生基本信息 | `POST /UserManager/queryxsxx` | 空表单 | `XM/xm`、`XH/xh`、`YXMC/yxmc`、`ZYMC/zymc`、`NJDM/NJMC`、`PYLX`（部分环境返回 404 时可回退到 `/component/queryxnxqlist` 校验会话） |
-| 学期列表 | `POST /component/queryxnxqlist` | 空表单 | 数组或 `content`/`data` 内对象：`XN`, `XQ`, `XNXQMC`, `SFDQXQ`, `KSRQ` |
+| 会话预热 | `GET /authentication/main` | 无 | 签发/刷新 `SESSION`（或 `JSESSIONID`）Cookie |
+| 学生基本信息（登录态探针） | `POST /UserManager/queryxsxx` | 空表单 | `XM/xm`、`XH/xh`、`YXMC/yxmc`、`ZYMC/zymc`、`NJDM/NJMC`、`PYLX`（Web 会话连通性首选探针） |
+| 学期列表（主 / 备） | `POST /component/queryxnxqdata`<br>备选 `POST /component/queryXnxq` | 空表单（`Referer: /authentication/main` 或 `/Xsxk/query/1`） | 数组或 `content`/`data` 内对象：`XN`, `XQ`, `XNXQMC`, `SFDQXQ`, `KSRQ`（原 `/component/queryxnxqlist` 实机已 404，已废弃） |
 | 整学期总课表 | `POST /xszykb/queryxszykbzong` | `xn`, `xq`, `xnxq`（如 `2025-2026-2`），`Referer: /xszykb/queryxszykb` | 见 §3 课表解析坑点 |
 | 培养方案列表 | `POST /faxq/query?sf_request_type=ajax` | `sf_request_type=ajax`, `falx`（本科 `3`/研究生 `2`）, `pylb`（`1`/`2`）, `njdm`, `bbh`, `pageNum`, `pageSize=500` 等 | `fah`, `bgid`, `famc`, `zydm`/`zyfxdm`, `zymc`, `yxmc`, `njdm`, `bbh`, `pages` |
 | 本科培养方案课程 | `POST /Njpyfakc/queryList?sf_request_type=ajax` | `pylx=1`, `pylb=1`, `fah`, `bgid`, `pageNum`, `pageSize=500` | `kcdm`, `kcmc`, `kcmc_en`, `xf`, `xszxs`, `xsllxs`, `xssyxs`, `khfsmc`, `kcxzmc`, `kclbmc`, `tjkkxnxq` |

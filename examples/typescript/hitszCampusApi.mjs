@@ -110,8 +110,20 @@ export class HitszEasWebClient {
   }
 
   async fetchTerms() {
-    const payload = await this._postForm("/component/queryxnxqlist", {});
-    return Array.isArray(payload) ? payload : payload.content ?? [];
+    // Live jw.hitsz.edu.cn returns HTTP 404 on legacy /component/queryxnxqlist.
+    // Use Web-native /component/queryxnxqdata and fall back only to Web /component/queryXnxq
+    // (never to Mobile /app/commapp/queryxnxqlist, which rejects Web SESSION cookies with 401).
+    let payload;
+    try {
+      payload = await this._postForm("/component/queryxnxqdata", {}, "/authentication/main");
+    } catch (err) {
+      if (!(err instanceof CampusApiError) || !String(err.message).includes("HTTP 404")) {
+        throw err;
+      }
+      payload = await this._postForm("/component/queryXnxq", {}, "/Xsxk/query/1");
+    }
+    if (Array.isArray(payload)) return payload;
+    return payload.content ?? payload.data ?? [];
   }
 
   async fetchTimetable(yearCode, termCode) {

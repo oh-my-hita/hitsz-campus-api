@@ -282,6 +282,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             self._send_json(200, self.fixtures["eas_profile"])
             return
         if path == "/component/queryxnxqlist":
+            self._send_json(404, {"error": "not found", "detail": "deprecated on live jw.hitsz.edu.cn"})
+            return
+        if path == "/component/queryxnxqdata":
+            if "fallback-xnxq=1" in self.headers.get("Cookie", ""):
+                self._send_json(404, {"error": "not found"})
+                return
+            self._send_json(200, self.fixtures["eas_terms"])
+            return
+        if path == "/component/queryXnxq":
             self._send_json(200, self.fixtures["eas_terms"])
             return
         if path == "/xszykb/queryxszykbzong":
@@ -518,6 +527,11 @@ class HitszCampusApiTest(unittest.TestCase):
         terms = client.fetch_terms()
         self.assertEqual(len(terms), 2)
         self.assertEqual(terms[0]["SFDQXQ"], "1")
+        fallback_client = HitszEasWebClient(
+            self.base_url,
+            "SESSION=example-session-placeholder; fallback-xnxq=1",
+        )
+        self.assertEqual(len(fallback_client.fetch_terms()), 2)
         courses = client.fetch_timetable("2025-2026", "2")
         self.assertEqual(len(courses), 2)
         self.assertEqual(courses[0]["name"], "高等数学（上）")

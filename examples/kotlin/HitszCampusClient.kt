@@ -33,18 +33,22 @@ class HitszCampusClient(
     class SessionExpiredException(message: String) : RuntimeException(message)
 
     fun fetchEasTerms(baseUrl: String, cookieHeader: String): String {
-        val resp = postForm(
-            url = "${baseUrl.trimEnd('/')}/component/queryxnxqlist",
+        // Live jw.hitsz.edu.cn returns HTTP 404 on legacy /component/queryxnxqlist.
+        // Use Web-native /component/queryxnxqdata and fall back only to Web /component/queryXnxq
+        // (never to Mobile /app/commapp/queryxnxqlist, which rejects Web SESSION cookies with 401).
+        val base = baseUrl.trimEnd('/')
+        var resp = postForm(
+            url = "$base/component/queryxnxqdata",
             form = emptyMap(),
-            headers = mapOf(
-                "Accept" to "application/json, text/javascript, */*; q=0.01",
-                "X-Requested-With" to "XMLHttpRequest",
-                "RoleCode" to "01",
-                "Origin" to baseUrl.trimEnd('/'),
-                "Referer" to "${baseUrl.trimEnd('/')}/authentication/main",
-                "Cookie" to sanitizeCookie(cookieHeader),
-            ),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/authentication/main"),
         )
+        if (resp.statusCode == 404) {
+            resp = postForm(
+                url = "$base/component/queryXnxq",
+                form = emptyMap(),
+                headers = easWebHeaders(baseUrl, cookieHeader, "/Xsxk/query/1"),
+            )
+        }
         ensureAuthenticated(resp, "EAS")
         return resp.body
     }

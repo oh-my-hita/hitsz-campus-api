@@ -129,8 +129,18 @@ class HitszEasWebClient:
         return payload.get("content", payload)
 
     def fetch_terms(self) -> List[Dict[str, Any]]:
-        payload = self._post_form("/component/queryxnxqlist", {})
-        return payload if isinstance(payload, list) else payload.get("content", [])
+        # Live jw.hitsz.edu.cn returns HTTP 404 on legacy /component/queryxnxqlist.
+        # Use Web-native /component/queryxnxqdata and fall back only to Web /component/queryXnxq
+        # (never to Mobile /app/commapp/queryxnxqlist, which rejects Web SESSION cookies with 401).
+        try:
+            payload = self._post_form("/component/queryxnxqdata", {}, referer_path="/authentication/main")
+        except CampusApiError as exc:
+            if "HTTP 404" not in str(exc):
+                raise
+            payload = self._post_form("/component/queryXnxq", {}, referer_path="/Xsxk/query/1")
+        if isinstance(payload, list):
+            return payload
+        return payload.get("content") or payload.get("data") or []
 
     def fetch_timetable(self, year_code: str, term_code: str) -> List[Dict[str, Any]]:
         rows = self._post_form(
