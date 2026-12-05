@@ -35,7 +35,7 @@
 
 ## 📊 已收录校园系统矩阵
 
-> 🔍 **想一页查阅全部 312 条 API 路径与中文用途？** 直接看自动生成的 **[API 一页速查目录 (`docs/API-INDEX.md`)](docs/API-INDEX.md)**。
+> 🔍 **想一页查阅全部 332 条 API 路径与中文用途？** 直接看自动生成的 **[API 一页速查目录 (`docs/API-INDEX.md`)](docs/API-INDEX.md)**。
 
 | 模块 | 典型主机（直连 / 校外代理） | 认证机制 | 核心能力 | 详细文档 | OpenAPI 3.1 |
 | --- | --- | --- | --- | --- | --- |
@@ -54,7 +54,7 @@
 ```text
 hitsz-campus-api/
 ├── docs/                           # 中文协议指南（鉴权链、代理域、字段映射与解析坑点）
-│   ├── API-INDEX.md                # 自动生成的全部 312 条 API 一页速查表
+│   ├── API-INDEX.md                # 自动生成的全部 332 条 API 一页速查表
 │   ├── 01-cas-sso.md
 │   ├── 02-eas-academic.md
 │   ├── 03-campus-portal.md

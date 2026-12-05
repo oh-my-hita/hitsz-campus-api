@@ -12,6 +12,7 @@ from typing import Any, Dict
 
 from hitsz_campus_api import (
     CampusCardClient,
+    CampusNetSrunClient,
     CasPersonalCenterClient,
     FuwuHitClient,
     GeniusTaClient,
@@ -187,6 +188,30 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/userportal/downloadshare_info":
             self._send_json(200, {"code": 0, "entName": "示例校区", "serverInfo": {"host": "youdu.example.edu.cn"}})
             return
+        if path == "/cgi-bin/rad_user_info":
+            raw = self.fixtures["campus_net_srun"]["radUserInfoJsonp"].encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        if path == "/cgi-bin/get_challenge":
+            raw = self.fixtures["campus_net_srun"]["getChallengeJsonp"].encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        if path == "/home":
+            raw = self.fixtures["campus_net_srun"]["selfServiceHomeHtml"].encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -335,6 +360,11 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/zhxy-szxszyfzpt/listZczphxx":
             self._send_json(200, self.fixtures["job_hitsz"]["campusTalksMonth"])
             return
+        if path == "/home/delete":
+            self.send_response(302)
+            self.send_header("Location", "/home")
+            self.end_headers()
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -373,6 +403,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "smartwall": load_fixture("library-smartwall.json"),
             "timetable_edges": load_fixture("eas-timetable-edge-cases.json"),
             "job_hitsz": load_fixture("job-hitsz-public.json"),
+            "campus_net_srun": load_fixture("campus-net-srun.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -600,6 +631,15 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(len(job.fetch_notices()), 2)
         self.assertEqual(job.fetch_recruitments("0")[0]["dwmc"], "示例科技有限公司")
         self.assertEqual(len(job.fetch_campus_talks_by_month("2026-10")["zczph"]), 1)
+
+        srun = CampusNetSrunClient(self.base_url, self.base_url, "PHPSESSID_8800=example-srun-placeholder")
+        self.assertEqual(srun.fetch_online_status()["online_ip"], "10.0.0.1")
+        self.assertEqual(srun.fetch_challenge("2026000001")["res"], "ok")
+        home_info = srun.fetch_self_service_devices()
+        self.assertEqual(home_info["csrf_token"], "example-csrf-8800-placeholder")
+        self.assertEqual(home_info["devices"][0]["id"], "990001")
+        self.assertEqual(home_info["devices"][0]["user_mac"], "00:11:22:33:44:55")
+        self.assertEqual(srun.kick_device("990001", "00:11:22:33:44:55", home_info["csrf_token"]), 302)
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):

@@ -174,3 +174,38 @@
 - **一站式服务大厅 (`i.hitsz.edu.cn/service`)**：`POST /service/a/service/center/list` 使用 `application/x-www-form-urlencoded`，支持 `pageNo`、`pageSize`、`serviceName`、`officeId`、`serviceType`、`handleWay`。
 - **CAS 个人中心 (`ids.hit.edu.cn/personalInfo/*`)**：统一 `POST` + `application/json`，分页接口（`changeRecord`、`queryUserLogs`）使用 `pageNumber` / `pageSize`（以及可选 `appId`、`startTime`、`endTime`）。
 - **本研招生 / 迎新 / 就业 (`zsb` / `yx` / `job.hitsz.edu.cn`)**：除空表单字典接口（`ndDmx`、`listTzgg`、`listLbtxx`）外，均采用 `application/x-www-form-urlencoded` 单键 `info=<JSON字符串>` 包装约定。
+
+---
+
+## 10. 深澜校园网认证与 8800 自助服务台 (`net.hitsz.edu.cn` & `:8800`)
+
+校园网由两套互补服务组成，规范收录在 [`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json) 的 `CampusNetworkSrun` 分组，100% 脱敏样本见 [`fixtures/campus-net-srun.json`](../fixtures/campus-net-srun.json)。
+
+### 10.1 深澜认证门户 (`https://net.hitsz.edu.cn` / `http://10.248.98.2`)
+
+所有 `/cgi-bin/*` 端点均返回 **JSONP**（`callback({...})`），调用方须先剥离外层回调包裹再解析 JSON：
+
+| 功能 | 方法与路径 | 关键查询参数 | 核心返回字段 |
+| --- | --- | --- | --- |
+| 当前在线状态/流量/余额 | `GET /cgi-bin/rad_user_info` | `callback` | `error`（`"ok"`/`"not_online_error"`）、`online_ip`、`user_mac`、`sum_bytes`、`sum_seconds`、`user_balance`、`products_name` |
+| 获取登录挑战令牌 | `GET /cgi-bin/get_challenge` | `callback`, `username`, 可选 `ip` | `challenge`（64 位十六进制）、`client_ip` |
+| 本地账号认证 / 注销 | `GET /cgi-bin/srun_portal` | `callback`, `action=login|logout`, `username`, `password={MD5}...`, `ac_id=1`, `chksum`, `info={SRBX1}...`, `n=200`, `type=1` | `res`（`"ok"`）、`suc_msg`、`ploy_msg` |
+| DM 协议下线设备 | `GET /cgi-bin/rad_user_dm` | `callback`, `ip`, `username`, `time`, `unbind`, `sign` | `res`, `error_msg` |
+| HIT CAS 单点登录入口 | `GET http://10.248.98.2/srun_portal_sso` | `ac_id=1` | 302 跳转至 `ids.hit.edu.cn/authserver/login` 后回落 `srun_portal_success` |
+
+### 10.2 8800 自助服务台 (`https://net.hitsz.edu.cn:8800`)
+
+实机 HAR 抓取确认 `:8800` 为 **Yii2 PHP 服务端渲染 + AJAX** 架构，会话 Cookie 为 `PHPSESSID_8800`、`_csrf-8800` 与 `lang`；全部 `POST` 表单与写操作须携带表单字段 `_csrf-8800`（取自页面 `<meta name="csrf-token">` 或隐藏域）：
+
+| 功能 | 方法与路径 | 关键参数 / 表格列 | 说明 |
+| --- | --- | --- | --- |
+| CAS 单点登录 / 登出 | `GET /site/sso`、`POST /site/logout` | `data` / `_csrf-8800` | 建立或销毁 `PHPSESSID_8800` 会话 |
+| 本地登录校验与验证码 | `GET /site/captcha`、`POST /site/validate-user` | `LoginForm[username/password/verifyCode]`, `_csrf-8800` | 本地账号登录备用链路 |
+| **首页（在线设备与套餐余额）** | `GET /home` | 表 1：`用户名, IP地址, 上线时间, 已用时长, 产品名称, MAC地址, 操作`；表 2：`产品名称, 计费策略, 已用流量, 已用时长, 消费额, 产品余额, 结算日期` | 含 `<meta name="csrf-token">` 与每台设备的 `/home/delete?id=...&user_mac=...` 链接 |
+| **踢指定在线设备下线** | `POST /home/delete` | Query：`id`, `user_mac`；Form：`_csrf-8800` | 成功返回 HTTP `302` 重定向回 `/home`（或 `200`） |
+| 手动开通/恢复网络 | `POST /home/manual-open` | Form：`_csrf-8800` | 返回 JSON `{"success": true, "message": "..."}` |
+| 上网明细（19 列） | `GET` / `POST /log/detail` | `DetailLogSearch[start_time/end_time]`, `_csrf-8800` | 含上下线时间、MAC、终端 OS、IPv4/IPv6、NAS IP、VLAN ID、总流量、时长、消费额 |
+| 认证日志（5 列） | `GET` / `POST /log/auth` | `AuthLogSearch[start_time/end_time]`, `_csrf-8800` | 含用户名、IP、MAC、错误信息、记录时间 |
+| 流量与时长统计 | `GET`/`POST /statistic/index`、`statistic/seconds`、`GET /statistic/flow` | `Statistics[start_time/end_time]`, `_csrf-8800` | 按天流量、按天在线时长与按月流量图表页 |
+| 故障报修与 MAC 无感知 | `GET /faults`、`GET /user/mac-auth` | 报修列：`错误信息, 报修时间, 处理状态, 处理时间, 评价, 详情` | 报修新建入口位于 `/fault/create` |
+| 用户档案（高敏只读） | `GET /users` | `用户名, 邮件, 用户类型, 证件类型, 证件号码, 手机号, 住址, 姓名, 用户组` | **隐私红线：严禁抓取、缓存、上报或落盘证件号、手机号与住址！** |

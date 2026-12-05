@@ -1143,3 +1143,91 @@ export class JobHitszClient {
     return res && typeof res === "object" ? res : { date: [], zczph: [] };
   }
 }
+
+export class CampusNetSrunClient {
+  constructor(
+    portalBaseUrl = "https://net.hitsz.edu.cn",
+    selfServiceBaseUrl = "https://net.hitsz.edu.cn:8800",
+    cookieHeader = "",
+  ) {
+    this.portalBaseUrl = portalBaseUrl.replace(/\/+$/, "");
+    this.selfServiceBaseUrl = selfServiceBaseUrl.replace(/\/+$/, "");
+    this.cookieHeader = cookieHeader.trim() ? sanitizeCookieHeader(cookieHeader) : "";
+  }
+
+  static unwrapJsonp(raw) {
+    const text = String(raw).trim();
+    const m = text.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\)\s*;?$/);
+    return JSON.parse((m ? m[1] : text).trim());
+  }
+
+  static parseHomeOnlineDevices(html) {
+    const csrfMatch = html.match(/<meta[^>]+name=["']csrf-token["'][^>]+content=["']([^"']+)["']/i);
+    const csrfToken = csrfMatch ? csrfMatch[1] : "";
+    const devices = [];
+    const trRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+    let m;
+    while ((m = trRe.exec(html)) !== null) {
+      const tr = m[1];
+      const link = tr.match(/\/home\/delete\?id=([^&"']+)&(?:amp;)?user_mac=([^"']+)/i);
+      if (!link) continue;
+      const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((c) =>
+        c[1].replace(/<[^>]+>|\s+/g, " ").trim(),
+      );
+      devices.push({
+        id: decodeURIComponent(link[1]),
+        userMac: decodeURIComponent(link[2]),
+        ip: cells[1] ?? "",
+        onlineTime: cells[2] ?? "",
+        product: cells[4] ?? "",
+      });
+    }
+    return { csrfToken, devices };
+  }
+
+  async fetchOnlineStatus(callback = "jQuery11240000000000000000_1700000000000") {
+    const qs = new URLSearchParams({ callback }).toString();
+    const resp = await fetch(`${this.portalBaseUrl}/cgi-bin/rad_user_info?${qs}`);
+    if (!resp.ok) throw new CampusApiError(`Srun rad_user_info failed (HTTP ${resp.status})`);
+    return CampusNetSrunClient.unwrapJsonp(await resp.text());
+  }
+
+  async fetchChallenge(username, ip = "", callback = "jQuery11240000000000000000_1700000000001") {
+    const params = { callback, username };
+    if (ip) params.ip = ip;
+    const resp = await fetch(`${this.portalBaseUrl}/cgi-bin/get_challenge?${new URLSearchParams(params).toString()}`);
+    if (!resp.ok) throw new CampusApiError(`Srun get_challenge failed (HTTP ${resp.status})`);
+    return CampusNetSrunClient.unwrapJsonp(await resp.text());
+  }
+
+  async fetchSelfServiceDevices() {
+    const resp = await fetch(`${this.selfServiceBaseUrl}/home`, {
+      redirect: "manual",
+      headers: { Accept: "text/html,application/xhtml+xml", Cookie: this.cookieHeader },
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`Srun 8800 session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`Srun 8800 /home failed (HTTP ${resp.status})`);
+    return CampusNetSrunClient.parseHomeOnlineDevices(await resp.text());
+  }
+
+  async kickDevice(onlineId, userMac, csrfToken) {
+    const qs = new URLSearchParams({ id: onlineId, user_mac: userMac }).toString();
+    const resp = await fetch(`${this.selfServiceBaseUrl}/home/delete?${qs}`, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Accept: "text/html,application/xhtml+xml",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        Referer: `${this.selfServiceBaseUrl}/home`,
+        Cookie: this.cookieHeader,
+      },
+      body: new URLSearchParams({ "_csrf-8800": csrfToken }).toString(),
+    });
+    if (![200, 302].includes(resp.status)) {
+      throw new CampusApiError(`Srun 8800 kickDevice failed (HTTP ${resp.status})`);
+    }
+    return resp.status;
+  }
+}

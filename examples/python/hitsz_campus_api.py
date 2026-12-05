@@ -1267,3 +1267,106 @@ class JobHitszClient:
     def fetch_campus_talks_by_month(self, year_month: str) -> Dict[str, Any]:
         res = self._post_info("/zhxy-szxszyfzpt/listZczphxx", {"zphrq": year_month})
         return res if isinstance(res, dict) else {"date": [], "zczph": []}
+
+
+class CampusNetSrunClient:
+    """Reference client for HITSZ Srun Campus Network (net.hitsz.edu.cn & :8800 self-service)."""
+
+    def __init__(
+        self,
+        portal_base_url: str = "https://net.hitsz.edu.cn",
+        self_service_base_url: str = "https://net.hitsz.edu.cn:8800",
+        cookie_header: str = "",
+        timeout: float = 15.0,
+    ) -> None:
+        self.portal_base_url = portal_base_url.rstrip("/")
+        self.self_service_base_url = self_service_base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header) if cookie_header.strip() else ""
+        self.timeout = timeout
+
+    @staticmethod
+    def unwrap_jsonp(raw: str) -> Dict[str, Any]:
+        text = raw.strip()
+        m = re.match(r"^[a-zA-Z0-9_$.]+\((.*)\)\s*;?$", text, re.DOTALL)
+        if m:
+            text = m.group(1).strip()
+        return json.loads(text)
+
+    @staticmethod
+    def parse_home_online_devices(html: str) -> Dict[str, Any]:
+        csrf_m = re.search(r'<meta[^>]+name=["\']csrf-token["\'][^>]+content=["\']([^"\']+)["\']', html, re.IGNORECASE)
+        csrf_token = csrf_m.group(1) if csrf_m else ""
+        devices: List[Dict[str, str]] = []
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.IGNORECASE | re.DOTALL):
+            link = re.search(r'/home/delete\?id=([^&"\']+)&(?:amp;)?user_mac=([^"\']+)', tr, re.IGNORECASE)
+            if not link:
+                continue
+            cells = [re.sub(r"<[^>]+>|\s+", " ", td).strip() for td in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.IGNORECASE | re.DOTALL)]
+            devices.append(
+                {
+                    "id": urllib.parse.unquote(link.group(1)),
+                    "user_mac": urllib.parse.unquote(link.group(2)),
+                    "ip": cells[1] if len(cells) > 1 else "",
+                    "online_time": cells[2] if len(cells) > 2 else "",
+                    "product": cells[4] if len(cells) > 4 else "",
+                }
+            )
+        return {"csrf_token": csrf_token, "devices": devices}
+
+    def fetch_online_status(self, callback: str = "jQuery11240000000000000000_1700000000000") -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"callback": callback})
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.portal_base_url}/cgi-bin/rad_user_info?{qs}",
+            headers={"Accept": "*/*"},
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Srun rad_user_info failed (HTTP {status})")
+        return self.unwrap_jsonp(raw)
+
+    def fetch_challenge(self, username: str, ip: str = "", callback: str = "jQuery11240000000000000000_1700000000001") -> Dict[str, Any]:
+        params = {"callback": callback, "username": username}
+        if ip:
+            params["ip"] = ip
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.portal_base_url}/cgi-bin/get_challenge?{urllib.parse.urlencode(params)}",
+            headers={"Accept": "*/*"},
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Srun get_challenge failed (HTTP {status})")
+        return self.unwrap_jsonp(raw)
+
+    def fetch_self_service_devices(self) -> Dict[str, Any]:
+        status, _, html = _http_request(
+            "GET",
+            f"{self.self_service_base_url}/home",
+            headers={"Accept": "text/html,application/xhtml+xml", "Cookie": self.cookie_header},
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"Srun 8800 session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"Srun 8800 /home failed (HTTP {status})")
+        return self.parse_home_online_devices(html)
+
+    def kick_device(self, online_id: str, user_mac: str, csrf_token: str) -> int:
+        qs = urllib.parse.urlencode({"id": online_id, "user_mac": user_mac})
+        body = urllib.parse.urlencode({"_csrf-8800": csrf_token}).encode("utf-8")
+        status, _, _ = _http_request(
+            "POST",
+            f"{self.self_service_base_url}/home/delete?{qs}",
+            headers={
+                "Accept": "text/html,application/xhtml+xml",
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "Referer": f"{self.self_service_base_url}/home",
+                "Cookie": self.cookie_header,
+            },
+            body=body,
+            timeout=self.timeout,
+        )
+        if status not in (200, 302):
+            raise CampusApiError(f"Srun 8800 kick_device failed (HTTP {status})")
+        return status

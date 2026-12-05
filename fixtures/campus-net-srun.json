@@ -1,0 +1,10 @@
+{
+  "radUserInfoJsonp": "jQuery11240000000000000000_1700000000000({\"ServerFlag\":0,\"add_time\":1775350800,\"all_bytes\":53687091200,\"billing_name\":\"校园网学生标准计费\",\"checkout_date\":1777564800,\"domain\":\"\",\"error\":\"ok\",\"online_ip\":\"10.0.0.1\",\"products_id\":\"1\",\"products_name\":\"校园网默认产品（示例）\",\"real_name\":\"示例同学\",\"remain_bytes\":0,\"remain_seconds\":0,\"sum_bytes\":12884901888,\"sum_seconds\":36000,\"sysver\":\"4.20\",\"user_balance\":25.5,\"user_charge\":0,\"user_mac\":\"00:11:22:33:44:55\",\"user_name\":\"2026000001\",\"wallet_balance\":25.5})",
+  "getChallengeJsonp": "jQuery11240000000000000000_1700000000001({\"challenge\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"client_ip\":\"10.0.0.1\",\"ecode\":0,\"error\":\"ok\",\"error_msg\":\"\",\"expire\":\"60\",\"online_ip\":\"10.0.0.1\",\"res\":\"ok\",\"srun_ver\":\"SRunCGIAuthIntfSvr V1.18\",\"st\":1775354400})",
+  "srunPortalLoginJsonp": "jQuery11240000000000000000_1700000000002({\"access_token\":\"example-srun-token-placeholder\",\"client_ip\":\"10.0.0.1\",\"ecode\":0,\"error\":\"ok\",\"error_msg\":\"\",\"online_ip\":\"10.0.0.1\",\"ploy_msg\":\"E0000: Login is successful.\",\"res\":\"ok\",\"suc_msg\":\"login_ok\",\"username\":\"2026000001\"})",
+  "selfServiceHomeHtml": "<!DOCTYPE html><html><head><title>首页</title><meta name=\"csrf-token\" content=\"example-csrf-8800-placeholder\"></head><body><table><thead><tr><th>用户名</th><th>IP地址</th><th>上线时间</th><th>已用时长</th><th>产品名称</th><th>MAC地址</th><th>操作</th></tr></thead><tbody><tr><td>2026000001</td><td>10.0.0.1</td><td>2026-12-05 08:30:00</td><td>05:20:00</td><td>校园网默认产品（示例）</td><td>00:11:22:33:44:55</td><td><a href=\"/home/delete?id=990001&amp;user_mac=00%3A11%3A22%3A33%3A44%3A55\">下线</a></td></tr></tbody></table></body></html>",
+  "manualOpenResponse": {
+    "success": true,
+    "message": "开通成功（示例）"
+  }
+}

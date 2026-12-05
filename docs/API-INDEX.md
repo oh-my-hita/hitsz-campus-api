@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**312 条唯一路径**、**316 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**332 条唯一路径**、**340 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 68 | 68 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 88 | 92 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
@@ -268,7 +268,7 @@
 
 - **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn` / `https://net.hitsz.edu.cn` / `https://net.hitsz.edu.cn:8800` / `http://10.248.98.2`
 
 ### 统一身份认证个人中心 (`ids.hit.edu.cn/personalInfo`)
 
@@ -402,6 +402,35 @@
 | `POST` | `/zhxy-szxszyfzpt/listYwjj` | 公开 / 见文档 | 已确认 | 获取就业网首页「要闻聚焦」头条对象（公开免登录） |
 | `POST` | `/zhxy-szxszyfzpt/listTwxx` | 公开 / 见文档 | 已确认 | 获取就业网首页图文资讯列表（公开免登录） |
 | `POST` | `/zhxy-szxszyfzpt/getLbtxx` | 公开 / 见文档 | 已确认 | 获取就业网首页轮播图配置列表（lmlxdm=0，公开免登录） |
+
+### CampusNetworkSrun
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/cgi-bin/rad_user_info` | 公开 / 见文档 | 已确认 | 查询深澜校园网当前在线状态、已用流量、在线时长与余额（JSONP） |
+| `GET` | `/cgi-bin/get_challenge` | 公开 / 见文档 | 已确认 | 获取深澜校园网本地登录挑战令牌 challenge 与本机 IP（JSONP） |
+| `GET` | `/cgi-bin/srun_portal` | 公开 / 见文档 | 已确认 | 提交深澜校园网本地登录或注销请求（action=login/logout，JSONP） |
+| `GET` | `/cgi-bin/rad_user_dm` | 公开 / 见文档 | 已确认 | 按 IP 与签名下线当前校园网设备（Srun DM 协议，JSONP） |
+| `GET` | `/srun_portal_sso` | 公开 / 见文档 | 已确认 | 触发校园网 HIT CAS 统一身份认证单点登录跳转（10.248.98.2） |
+| `GET` | `/site/sso` | 公开 / 见文档 | 已确认 | 通过 CAS/Srun 票据登录 8800 校园网自助服务台 |
+| `GET` | `/site/captcha` | 公开 / 见文档 | 已确认 | 获取 8800 校园网自助服务台本地登录图形验证码 |
+| `POST` | `/site/validate-user` | 公开 / 见文档 | 已确认 | 校验 8800 校园网自助服务台本地账号与验证码 |
+| `POST` | `/site/logout` | 公开 / 见文档 | 已确认 | 注销 8800 校园网自助服务台会话（需 _csrf-8800） |
+| `GET` | `/home` | 公开 / 见文档 | 已确认 | 触发 Grader 校外 aTrust 网关（grader-hitsz-edu-cn-s）登录入口 |
+| `POST` | `/home/delete` | 公开 / 见文档 | 已确认 | 在 8800 自助服务台按 id 与 user_mac 踢指定设备下线（需 _csrf-8800） |
+| `POST` | `/home/manual-open` | 公开 / 见文档 | 已确认 | 在 8800 自助服务台触发手动开通/恢复网络状态（返回 JSON） |
+| `GET` | `/users` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台用户档案 HTML（含证件号/手机号等高敏信息，严禁落盘） |
+| `GET` | `/log/detail` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台 19 列上网明细与计费记录 HTML |
+| `POST` | `/log/detail` | 公开 / 见文档 | 已确认 | 按起止时间筛选 8800 自助服务台上网明细 HTML（DetailLogSearch） |
+| `GET` | `/log/auth` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台认证日志与失败原因 HTML |
+| `POST` | `/log/auth` | 公开 / 见文档 | 已确认 | 按起止时间筛选 8800 自助服务台认证日志 HTML（AuthLogSearch） |
+| `GET` | `/statistic/index` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台按天流量统计 HTML |
+| `POST` | `/statistic/index` | 公开 / 见文档 | 已确认 | 按起止时间筛选 8800 自助服务台按天流量统计 HTML（Statistics） |
+| `GET` | `/statistic/seconds` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台按天在线时长统计 HTML |
+| `POST` | `/statistic/seconds` | 公开 / 见文档 | 已确认 | 按起止时间筛选 8800 自助服务台按天在线时长统计 HTML（Statistics） |
+| `GET` | `/statistic/flow` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台月流量统计 HTML |
+| `GET` | `/faults` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台校园网故障报修记录列表 HTML |
+| `GET` | `/user/mac-auth` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台无感知/MAC 认证设备管理页 HTML |
 
 ---
 

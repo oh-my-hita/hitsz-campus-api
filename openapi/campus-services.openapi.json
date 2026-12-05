@@ -73,6 +73,18 @@
     {
       "url": "https://job.hitsz.edu.cn",
       "description": "HITSZ Career & Employment Portal (zhxy-szxszyfzpt; public JSON POST endpoints)"
+    },
+    {
+      "url": "https://net.hitsz.edu.cn",
+      "description": "HITSZ Srun Campus Network Auth Portal (JSONP /cgi-bin/*)"
+    },
+    {
+      "url": "https://net.hitsz.edu.cn:8800",
+      "description": "HITSZ Srun Campus Network 8800 Self-Service Portal (Yii2 PHP SSR + AJAX)"
+    },
+    {
+      "url": "http://10.248.98.2",
+      "description": "HITSZ Campus Network Srun SSO Redirect Gateway (on-campus only)"
     }
   ],
   "tags": [
@@ -127,6 +139,10 @@
     {
       "name": "CareerEmployment",
       "description": "Public HITSZ Career & Employment Portal JSON APIs (job.hitsz.edu.cn/zhxy-szxszyfzpt)"
+    },
+    {
+      "name": "CampusNetworkSrun",
+      "description": "HITSZ Srun Campus Network Auth (net.hitsz.edu.cn) and 8800 Self-Service Portal (net.hitsz.edu.cn:8800)"
     }
   ],
   "components": {
@@ -579,6 +595,165 @@
           "info": {
             "type": "string",
             "description": "Optional JSON-serialized filter string when supported by upstream"
+          }
+        }
+      },
+      "SrunRadUserInfo": {
+        "type": "object",
+        "description": "Unwrapped JSONP payload from GET /cgi-bin/rad_user_info",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "'ok' when authenticated, 'not_online_error' when offline"
+          },
+          "user_name": {
+            "type": "string",
+            "description": "Student/staff account ID"
+          },
+          "real_name": {
+            "type": "string"
+          },
+          "online_ip": {
+            "type": "string"
+          },
+          "user_mac": {
+            "type": "string"
+          },
+          "sum_bytes": {
+            "type": "integer",
+            "description": "Used traffic in bytes"
+          },
+          "sum_seconds": {
+            "type": "integer",
+            "description": "Online duration in seconds"
+          },
+          "user_balance": {
+            "type": "number",
+            "description": "Remaining balance in yuan"
+          },
+          "wallet_balance": {
+            "type": "number"
+          },
+          "products_id": {
+            "type": "string"
+          },
+          "products_name": {
+            "type": "string"
+          },
+          "billing_name": {
+            "type": "string"
+          },
+          "checkout_date": {
+            "type": "integer",
+            "description": "Unix timestamp of billing settlement"
+          }
+        }
+      },
+      "SrunChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "description": "64-hex token used for XEncode/HMAC-MD5/SHA1 signing"
+          },
+          "client_ip": {
+            "type": "string"
+          },
+          "online_ip": {
+            "type": "string"
+          },
+          "ecode": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "res": {
+            "type": "string"
+          },
+          "expire": {
+            "type": "string"
+          }
+        }
+      },
+      "SrunPortalActionResponse": {
+        "type": "object",
+        "properties": {
+          "res": {
+            "type": "string",
+            "description": "'ok' on success"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_msg": {
+            "type": "string"
+          },
+          "suc_msg": {
+            "type": "string"
+          },
+          "ploy_msg": {
+            "type": "string"
+          },
+          "client_ip": {
+            "type": "string"
+          },
+          "online_ip": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "Srun8800HtmlView": {
+        "type": "object",
+        "description": "Yii2 SSR HTML page on net.hitsz.edu.cn:8800 (requires PHPSESSID_8800 and _csrf-8800 cookies)",
+        "properties": {
+          "html": {
+            "type": "string"
+          }
+        }
+      },
+      "Srun8800CsrfForm": {
+        "type": "object",
+        "required": [
+          "_csrf-8800"
+        ],
+        "properties": {
+          "_csrf-8800": {
+            "type": "string",
+            "description": "Yii2 CSRF token extracted from <meta name='csrf-token'> or hidden form input"
+          }
+        }
+      },
+      "Srun8800DateRangeForm": {
+        "type": "object",
+        "required": [
+          "_csrf-8800"
+        ],
+        "properties": {
+          "_csrf-8800": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Filter start date (serialized under DetailLogSearch / AuthLogSearch / Statistics bracketed form key)"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Filter end date"
+          }
+        }
+      },
+      "Srun8800ManualOpenResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
           }
         }
       }
@@ -3722,6 +3897,1045 @@
           },
           "500": {
             "description": "Returned when `info` JSON wrapper is omitted"
+          }
+        }
+      }
+    },
+    "/cgi-bin/rad_user_info": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Query current Srun campus network online status, traffic, and balance (JSONP)",
+        "description": "Called by `net.hitsz.edu.cn/srun_portal_success?ac_id=1&theme=basic4`. Returns JSONP wrapped in `callback(...)`; strip wrapper to parse `SrunRadUserInfo`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "jQuery11240000000000000000_1700000000000"
+          },
+          {
+            "name": "_",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSONP-wrapped Srun online user status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SrunRadUserInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/cgi-bin/get_challenge": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Request Srun authentication challenge token and detected client IP (JSONP)",
+        "description": "Step 1 of local Srun login on `net.hitsz.edu.cn`. Returns 64-hex `challenge` and `client_ip` used to compute HMAC-MD5 password, XEncode `info`, and SHA1 `chksum`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSONP-wrapped challenge token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SrunChallengeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/cgi-bin/srun_portal": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Submit Srun campus network local login or logout action (JSONP)",
+        "description": "Step 2 of Srun portal authentication on `net.hitsz.edu.cn`. Supports `action=login` (with `{MD5}` password, `{SRBX1}` XEncode info, SHA1 `chksum`, `ac_id=1`, `n=200`, `type=1`) and `action=logout`.",
+        "x-verification-status": "live-read-only",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "login",
+                "logout"
+              ]
+            }
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "password",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ac_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "ip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chksum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "info",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 200
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSONP-wrapped login/logout result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SrunPortalActionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/cgi-bin/rad_user_dm": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Disconnect current device via Srun DM logout endpoint (JSONP)",
+        "description": "Disconnects an active campus network session using signed `ip`, `username`, `time`, `unbind`, and `sign` parameters.",
+        "x-verification-status": "live-read-only",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ip",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "time",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "unbind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 0
+          },
+          {
+            "name": "sign",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSONP-wrapped DM disconnect result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SrunPortalActionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/srun_portal_sso": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Initiate HIT CAS SSO login for campus network on 10.248.98.2",
+        "description": "On-campus SSO entry `http://10.248.98.2/srun_portal_sso?ac_id=1` redirecting through `ids.hit.edu.cn/authserver/login` back to `net.hitsz.edu.cn/srun_portal_success`.",
+        "x-verification-status": "live-read-only",
+        "parameters": [
+          {
+            "name": "ac_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "200": {
+            "description": "Srun SSO redirect or success landing page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/sso": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Authenticate into Srun 8800 self-service portal via CAS SSO",
+        "description": "Exchanges CAS/Srun SSO handoff parameter `data` on `https://net.hitsz.edu.cn:8800/site/sso` to establish `PHPSESSID_8800` and `_csrf-8800` cookies.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "200": {
+            "description": "8800 portal SSO landing page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/captcha": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch login CAPTCHA image on Srun 8800 self-service portal",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CAPTCHA image or JSON refresh metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hash1": {
+                      "type": "integer"
+                    },
+                    "hash2": {
+                      "type": "integer"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/site/validate-user": {
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Validate local credentials on Srun 8800 self-service portal",
+        "x-verification-status": "live-read-only",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "_csrf-8800",
+                  "LoginForm[username]",
+                  "LoginForm[password]"
+                ],
+                "properties": {
+                  "_csrf-8800": {
+                    "type": "string"
+                  },
+                  "LoginForm[username]": {
+                    "type": "string"
+                  },
+                  "LoginForm[password]": {
+                    "type": "string"
+                  },
+                  "LoginForm[verifyCode]": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation status payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/site/logout": {
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Log out from Srun 8800 self-service portal",
+        "x-verification-status": "live-read-only",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Srun8800CsrfForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "200": {
+            "description": "Post-logout login page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/home": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 dashboard HTML (online devices, products, balance, traffic)",
+        "description": "Live HAR-verified on `https://net.hitsz.edu.cn:8800/home`. Contains two tables: (1) Online devices (`用户名, IP地址, 上线时间, 已用时长, 产品名称, MAC地址, 操作` with `/home/delete?id=...&user_mac=...` links), and (2) Billing products (`产品名称, 计费策略, 已用流量, 已用时长, 使用次数, 消费额, 产品余额, 运营商绑定, 绑定账号, 结算日期`), plus `<meta name='csrf-token'>`.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Srun 8800 home dashboard HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/home/delete": {
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Kick/disconnect a specific online device on Srun 8800 self-service portal",
+        "description": "Pass `id` (`rad_online_id`) and `user_mac` in query string (extracted from `/home` table links) and `_csrf-8800` in form body. Returns HTTP 302 redirect back to `/home` on success.",
+        "x-verification-status": "live-read-only",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Online session ID from /home table"
+          },
+          {
+            "name": "user_mac",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Target device MAC address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Srun8800CsrfForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "200": {
+            "description": "Device disconnect confirmation or refreshed dashboard",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/home/manual-open": {
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Trigger manual network service re-open on Srun 8800 dashboard",
+        "description": "AJAX POST invoked by `#manualOpen` button on `/home`; returns JSON `{success, message}`.",
+        "x-verification-status": "live-read-only",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Srun8800CsrfForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Manual re-open status JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800ManualOpenResult"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 user profile HTML (high-sensitivity PII — read-only reference)",
+        "description": "Live HAR-verified on `https://net.hitsz.edu.cn:8800/users`. Displays `用户名, 邮件, 用户类型, 证件类型, 证件号码, 手机号, 住址, 姓名, 用户组`. PRIVACY REDLINE: clients must NEVER log, cache, or transmit ID numbers, phones, or home addresses.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Srun 8800 user profile HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/log/detail": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 session traffic & billing history HTML",
+        "description": "Live HAR-verified 19-column table: 用户名, 上线时间, 下线时间, MAC地址, 终端操作系统, IP地址, IPv6地址, NAS IP, VLAN ID, 登录类型, 产品名称, 计费模式, 当前余额, 运营商账号, 总流量, 时长, 消费额.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Session detail log HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Filter Srun 8800 session traffic & billing history by date range",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "_csrf-8800"
+                ],
+                "properties": {
+                  "_csrf-8800": {
+                    "type": "string"
+                  },
+                  "DetailLogSearch[start_time]": {
+                    "type": "string"
+                  },
+                  "DetailLogSearch[end_time]": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtered session detail log HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/log/auth": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 authentication & failure log HTML",
+        "description": "Live HAR-verified 5-column table: 用户名, IP地址, MAC地址, 错误信息, 记录时间.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Authentication log HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Filter Srun 8800 authentication logs by date range",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "_csrf-8800"
+                ],
+                "properties": {
+                  "_csrf-8800": {
+                    "type": "string"
+                  },
+                  "AuthLogSearch[start_time]": {
+                    "type": "string"
+                  },
+                  "AuthLogSearch[end_time]": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtered authentication log HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/statistic/index": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 daily traffic statistics HTML",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Daily traffic statistics HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Filter Srun 8800 daily traffic statistics by date range",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "_csrf-8800"
+                ],
+                "properties": {
+                  "_csrf-8800": {
+                    "type": "string"
+                  },
+                  "Statistics[start_time]": {
+                    "type": "string"
+                  },
+                  "Statistics[end_time]": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtered daily traffic statistics HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/statistic/seconds": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 daily online duration statistics HTML",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Daily online duration statistics HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Filter Srun 8800 daily online duration statistics by date range",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "_csrf-8800"
+                ],
+                "properties": {
+                  "_csrf-8800": {
+                    "type": "string"
+                  },
+                  "Statistics[start_time]": {
+                    "type": "string"
+                  },
+                  "Statistics[end_time]": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Filtered daily duration statistics HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/statistic/flow": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 monthly traffic statistics HTML",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Monthly traffic statistics HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/faults": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 network fault repair tickets HTML",
+        "description": "Live HAR-verified table columns: 错误信息, 报修时间, 处理状态, 处理时间, 评价, 详情 (new ticket entry at `/fault/create`).",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "Network fault repair history HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/user/mac-auth": {
+      "get": {
+        "tags": [
+          "CampusNetworkSrun"
+        ],
+        "summary": "Fetch Srun 8800 MAC / seamless authentication device management HTML",
+        "x-verification-status": "live-read-only",
+        "responses": {
+          "200": {
+            "description": "MAC authentication device management HTML",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/Srun8800HtmlView"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         }
       }
