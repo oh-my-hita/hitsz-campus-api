@@ -557,6 +557,62 @@
             "type": "string"
           }
         }
+      },
+      "EmptyJsonBody": {
+        "type": "object",
+        "description": "Empty JSON object `{}` (upstream requires `POST` with `application/json` even when no filter fields are passed).",
+        "properties": {
+          "pageNum": {
+            "type": "integer",
+            "description": "Optional 1-based page number when paginating"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Optional page size"
+          }
+        }
+      },
+      "EmptyFormBody": {
+        "type": "object",
+        "description": "Empty or optional `application/x-www-form-urlencoded` body.",
+        "properties": {
+          "info": {
+            "type": "string",
+            "description": "Optional JSON-serialized filter string when supported by upstream"
+          }
+        }
+      }
+    },
+    "responses": {
+      "CasSessionRedirect302": {
+        "description": "Session expired — HTTP 302 redirect to CAS login (`ids.hit.edu.cn/authserver/login`).",
+        "headers": {
+          "Location": {
+            "description": "CAS login redirect URL",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ServiceUnauthorized401": {
+        "description": "Missing or expired session token/cookie (HTTP 401/403).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 401
+                },
+                "msg": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -582,9 +638,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/center/getXsdb": {
@@ -608,9 +680,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/center/gettsxx": {
@@ -634,9 +722,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/center/getwdsq": {
@@ -671,9 +775,39 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  },
+                  "zt": {
+                    "type": "string",
+                    "description": "Optional status filter"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/xs/jxjsqls/getjxjls": {
@@ -721,9 +855,39 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nd": {
+                    "type": "string",
+                    "description": "Optional academic year filter (from /xtgl/nddmbgl/getndlist)"
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/xs/rychsqls/getrychls": {
@@ -771,9 +935,39 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nd": {
+                    "type": "string",
+                    "description": "Optional academic year filter"
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zhxy-xgzs/xg_qjgl/qjglxs/getQjgljl": {
@@ -821,9 +1015,39 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  },
+                  "qjlx": {
+                    "type": "string",
+                    "description": "Optional leave category filter"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/xtgl/nddmbgl/getndlist": {
@@ -869,9 +1093,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/service/a/service/center/list": {
@@ -917,9 +1157,51 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNo": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  },
+                  "serviceName": {
+                    "type": "string",
+                    "description": "Keyword search"
+                  },
+                  "officeId": {
+                    "type": "string",
+                    "description": "Department filter"
+                  },
+                  "serviceType": {
+                    "type": "string",
+                    "description": "Audience/category filter"
+                  },
+                  "handleWay": {
+                    "type": "string",
+                    "description": "Online/offline handling mode"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/service/a/person/task/need": {
@@ -953,6 +1235,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -989,6 +1277,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1025,6 +1319,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1044,9 +1344,25 @@
         "responses": {
           "200": {
             "description": "Recommended services envelope"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyFormBody"
+              }
+            }
+          }
+        }
       }
     },
     "/list.jsp": {
@@ -1102,6 +1418,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -1230,6 +1552,12 @@
         "responses": {
           "200": {
             "description": "Article HTML content"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified",
@@ -1288,6 +1616,12 @@
         "responses": {
           "200": {
             "description": "Search results HTML page"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1340,6 +1674,12 @@
         "responses": {
           "200": {
             "description": "Server-rendered course module HTML page"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1359,9 +1699,31 @@
         "responses": {
           "200": {
             "description": "JSON payload ({flag, myConductEvalList, myFinishEvalList})"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "description": "Evaluation action method (also passed in query string)"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/prod-api/cas/auth/callback": {
@@ -1373,9 +1735,38 @@
         "responses": {
           "200": {
             "description": "Auth session envelope"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ticket"
+                ],
+                "properties": {
+                  "ticket": {
+                    "type": "string",
+                    "description": "CAS service ticket issued by ids.hit.edu.cn"
+                  },
+                  "clientid": {
+                    "type": "string",
+                    "description": "RuoYi-Vue-Plus client identifier"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/prod-api/system/notice/getNewestOne": {
@@ -1401,6 +1792,12 @@
         "responses": {
           "200": {
             "description": "Latest notice object"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1438,6 +1835,12 @@
         "responses": {
           "200": {
             "description": "Paginated message list"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1475,6 +1878,12 @@
         "responses": {
           "200": {
             "description": "Paginated pending task rows"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1494,6 +1903,12 @@
         "responses": {
           "200": {
             "description": "Safety issue count ({code, data, msg})"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1523,9 +1938,31 @@
         "responses": {
           "200": {
             "description": "Server-rendered HTML table of historical fee records"
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stuId": {
+                    "type": "string",
+                    "description": "Student ID parameter mirrored from query string"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/site/user/baseinfo": {
@@ -1549,6 +1986,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1575,6 +2018,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1611,6 +2060,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1655,6 +2110,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1707,6 +2168,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1758,6 +2225,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1784,6 +2257,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1828,6 +2307,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1993,9 +2478,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/UserData/identity/basicInfo": {
@@ -2019,9 +2520,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/UserData/identity/latestAccessApps": {
@@ -2045,6 +2562,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2071,9 +2594,35 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNumber": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 10
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/accountSecurity/accountSetting": {
@@ -2097,9 +2646,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/accountRelation/combinedLoginSettingList": {
@@ -2123,9 +2688,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/otpToken/isBind": {
@@ -2149,9 +2730,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/UserOnline/user/queryUserOnline": {
@@ -2175,6 +2772,12 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
         "x-verification-status": "live-verified"
@@ -2201,9 +2804,47 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNumber": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 10
+                  },
+                  "appId": {
+                    "type": "string",
+                    "description": "Optional appId from querySelectAppName"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "description": "Optional start timestamp"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "description": "Optional end timestamp"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/personalInfo/UserLogs/user/querySelectAppName": {
@@ -2227,9 +2868,25 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/ndDmx": {
@@ -2253,7 +2910,17 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyFormBody"
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/szsDmxByZsjh": {
@@ -2277,7 +2944,23 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"ndm\":\"<year_id>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/szsDmxBylnfs": {
@@ -2301,7 +2984,26 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "info"
+                ],
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"ndm\":\"<year_id>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/zylbDmx": {
@@ -2325,7 +3027,23 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "Optional JSON filter string `{\"ndm\":\"<year_id>\",\"sm\":\"<province>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/creatZsjhArea": {
@@ -2346,7 +3064,23 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"nddm\":\"<year_id>\",\"sm\":\"<province>\",\"zylb\":\"<track>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/creatLnfsArea": {
@@ -2367,7 +3101,23 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"nddm\":\"<year_id>\",\"sm\":\"<province>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs_common/bkzn/listLnfsTc": {
@@ -2389,7 +3139,26 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "info"
+                ],
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"nddm\":\"<year_id>\",\"sm\":\"<province_or_empty>\"}`"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/zs/listLbtxx": {
@@ -2410,7 +3179,17 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyFormBody"
+              }
+            }
+          }
+        }
       }
     },
     "/common/mxxzgl/getMxxzList": {
@@ -2431,7 +3210,26 @@
             }
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "info"
+                ],
+                "properties": {
+                  "info": {
+                    "type": "string",
+                    "description": "JSON string `{\"xxfl\":\"1\",\"fbzt\":\"1\",\"page\":1,\"pageSize\":10,\"take\":10,\"skip\":0}` (omitting info triggers HTTP 500)"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/userportal/check_agent_online": {
@@ -2550,8 +3348,7 @@
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
-                "type": "object",
-                "properties": {}
+                "$ref": "#/components/schemas/EmptyFormBody"
               }
             }
           }

@@ -584,6 +584,205 @@
             "items": {}
           }
         }
+      },
+      "PortalEnvelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "0 indicates success; 401/500 indicates token error"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "description": "Portal payload"
+          }
+        }
+      },
+      "PortalNoticeItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishTime": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalAppEntranceItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "deptName": {
+            "type": "string"
+          },
+          "visitsCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "PortalServiceItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "appName": {
+            "type": "string"
+          },
+          "way": {
+            "type": "string"
+          },
+          "entrance": {
+            "type": "string"
+          },
+          "evaluateScore": {
+            "type": "number"
+          }
+        }
+      },
+      "PortalBookBorrowPage": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "pageNum": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bookName": {
+                  "type": "string"
+                },
+                "borrowDate": {
+                  "type": "string"
+                },
+                "returnDate": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PortalMyApplyPage": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "pageNum": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "list": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SilentPodEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorMsg": {
+            "type": "string"
+          },
+          "model": {
+            "description": "Silent pod object or list payload"
+          }
+        }
+      }
+    },
+    "responses": {
+      "PortalTokenExpired401": {
+        "description": "Portal token / session cookie missing or expired (HTTP 401/302; note dxcdp may also return HTTP 200 with `{code: 500, msg: '参数缺失'}` when token header is missing).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 401
+                },
+                "msg": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PortalGatewayError502": {
+        "description": "Upstream gateway or aTrust proxy 502 error (note some deployments wrap aTrust 502 HTML inside HTTP 200).",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "html": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -614,6 +813,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -640,6 +842,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -666,6 +871,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -739,6 +947,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified",
@@ -758,7 +969,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Portal user profile envelope ({code, msg, data})"
+            "description": "Portal user profile envelope ({code, msg, data})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -777,7 +998,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Avatar payload ({code, msg, data})"
+            "description": "Avatar payload ({code, msg, data})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -816,6 +1047,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -854,6 +1088,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -898,6 +1135,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -934,7 +1174,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Newest services list"
+            "description": "Newest services list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalServiceItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -971,7 +1235,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Daily service ranking list"
+            "description": "Daily service ranking list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalServiceItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1020,7 +1308,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated user application list"
+            "description": "Paginated user application list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalMyApplyPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1065,6 +1363,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1109,6 +1410,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1153,6 +1457,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1197,6 +1504,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1241,6 +1551,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1285,6 +1598,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
         "x-verification-status": "live-verified"
@@ -1333,6 +1649,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -1381,6 +1703,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -1486,6 +1814,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -1571,6 +1905,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -1617,6 +1957,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified",
@@ -1739,7 +2085,20 @@
         },
         "responses": {
           "200": {
-            "description": "Reservation canceled"
+            "description": "Reservation canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -1758,7 +2117,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Companion contact list"
+            "description": "Companion contact list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified",
@@ -1859,7 +2231,20 @@
         },
         "responses": {
           "200": {
-            "description": "Created companion model"
+            "description": "Created companion model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified",
@@ -1962,7 +2347,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Contact removed"
+            "description": "Contact removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -2061,6 +2459,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -2083,13 +2487,25 @@
             "content": {
               "text/html": {
                 "schema": {
-                  "type": "string"
+                  "type": "object",
+                  "description": "HTML view response returned as text/html",
+                  "properties": {
+                    "html": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
           },
           "302": {
             "description": "Session expired, redirected to /hitszlims/login"
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified"
@@ -2133,20 +2549,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "array",
-                    "items": {
-                      "type": [
-                        "string",
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/PortalEnvelope"
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          },
+          "502": {
+            "$ref": "#/components/responses/PortalGatewayError502"
           }
         },
         "x-verification-status": "live-verified",
