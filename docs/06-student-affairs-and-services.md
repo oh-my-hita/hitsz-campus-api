@@ -247,3 +247,24 @@
 | `/api/aigw` | `2023-08-01` | `BatchGetTokenStatisticTotal`、`GetTokenStatisticDetail` |
 | `/api/dataset` | `2025-02-01` | `ListDatasets`、`GetDataset`、`ListDocuments` |
 | `/api/up` / `/api/proxy/up` / `/api/bypass` | — | 终端对话门户、App OpenAPI (`ChatQueryOpen` / `CompletionQueryOpen`) 与文件透传（单文件上限 50MB） |
+
+### 11.4 登录态实测闭环（CAS 回调、学生角色权限与智能体广场）
+
+通过真实登录态抓包（脱敏合成样本见 [`fixtures/agent-hit-authenticated.json`](../fixtures/agent-hit-authenticated.json)）已完成以下端到端实测核验：
+
+1. **两步 CAS SSO 完整链路**：
+   - `POST /api/auth/login`（Body `{"SSO":"CAS","IdpID":"1","RedirectUrl":"/product/llm"}`）→ HTTP `201` 返回 `{"redirect_uri":"https://ids.hit.edu.cn/authserver/login?service=https%3A%2F%2Fagent.hit.edu.cn%2Fapi%2Fauth%2Fcallback"}`。
+   - CAS 认证完成后回调 `GET /api/auth/callback?ticket=ST-...` → 服务端签发已认证会话 Cookie 并 HTTP `302` 重定向至 `/login-success?redirect_uri=%2Fproduct%2Fllm`。
+2. **学生默认角色与权限边界**：
+   - 首次 CAS 登录会自动建号，调用 `POST /api/iam?Action=GetSelfInfo&Version=2024-12-25`（`{}`）返回 `Result.User.RoleName = "TenantVisitor"`、`Source = "CAS"`、`TenantID = "1000000000"`、`TenantName = "dev"`；同时 `CreatePersonalWorkspace` 会自动初始化个人空间 `personal-<userId>`。
+   - `TenantVisitor` 默认可访问智能体中心（`/product/llm/mall/application`）、个人基础信息（`/me`）与文档站点（`/platform/doc/`）；若需开发者权限或创建自定义智能体，需走平台内部角色申请审批（`GetApprovalTodoCount`）。
+3. **AI Gateway 短期 JWT 签发**：
+   - `POST /api/bypass/app/aigw/v1/token?provider=volc`（Body `{"AppKey":""}`）→ 返回 `{"Token":"<HS256-JWT>"}`（负载含 `tenant_id`、`iat`、`exp`，有效期 1 小时）。
+4. **智能体广场 7 大实测 Action（`POST /api/app?Action=...&Version=2023-08-01`）**：
+   - `ListAppCenterCategory`：返回 4 类官方分类（`ywwd` 专项业务智能体、`jxfw` 教学服务智能体、`jgfw` 机构智能体、`test` 其他类别）。
+   - `ListAttribute`：筛选属性标签字典。
+   - `ListAppCenter`：Body `{"ListOpt":{"PageNumber":1,"PageSize":30},"Filter":{"CategoryCode"?,"Search"?}}`，实测全校已发布 16 个官方智能体，底层已接入大模型包括 **`DeepSeek-V3-2`**、**`Doubao-1-5-pro-32k`** 与 **`Doubao-Seed-2-0-mini`**。
+   - `ListFavoriteAppCenter`：我的收藏智能体列表。
+   - `GetAppCenterDetail`（`{"AppID":"..."}`）：返回 `ChatConfigInfo`（含开场白 `OpenMessage`、推荐提问 `OpenQuery[]`、`ModelName`、`HTTPRunnable`/`APIRunnable`/`WebsdkRunnable`/`MCPRunnable`、上传/语音/反馈标签配置）。
+   - `GetAppCenterLastConversation`（`{"AppID":"..."}`）：恢复最近一次会话及消息列表。
+   - `GetAppHTTPURL`（`{"AppID":"...","Update":false}`）：获取智能体独立访问 URL Slug。

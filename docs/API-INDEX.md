@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**338 条唯一路径**、**346 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**342 条唯一路径**、**350 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 94 | 98 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 98 | 102 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
@@ -440,8 +440,12 @@
 | `GET` | `/api/platform/config` | 公开 / 见文档 | 已确认 | 获取哈工大智能体平台环境开关、SSO 强制标志与站点配置（需 CSRF 头） |
 | `GET` | `/api/auth/checkLogin` | 公开 / 见文档 | 已确认 | 检查哈工大智能体平台当前登录态（未登录返回空 Result，需 CSRF 头） |
 | `POST` | `/api/iam/GetSystemLoginScheme` | 公开 / 见文档 | 已确认 | 获取哈工大智能体平台密码策略与 24h 会话过期配置（Action=GetScheme，需 CSRF 头） |
-| `POST` | `/api/iam` | 公开 / 见文档 | 已确认 | 调用 HiAgent IAM TOP-RPC 动作（CheckForceSSO / ListTenantIDP / GetSelfInfo / GetQuota 等） |
+| `POST` | `/api/iam` | 公开 / 见文档 | 已确认 | 调用 HiAgent IAM TOP-RPC（CheckForceSSO / ListTenantIDP / GetSelfInfo / CreatePersonalWorkspace / GetIamConfig 等） |
 | `POST` | `/api/auth/logout` | 公开 / 见文档 | 静态分析（待验证） | 注销哈工大智能体平台当前会话（需 CSRF 头） |
+| `POST` | `/api/auth/login` | 公开 / 见文档 | 已确认 | 发起哈工大智能体平台 CAS 单点登录（返回 ids.hit.edu.cn redirect_uri） |
+| `GET` | `/api/auth/callback` | 公开 / 见文档 | 已确认 | 用 CAS ticket 换取哈工大智能体平台已认证会话 Cookie 并 302 跳转 |
+| `POST` | `/api/bypass/app/aigw/v1/token` | 公开 / 见文档 | 已确认 | 签发火山引擎 AI Gateway 短期 HS256 JWT 令牌（provider=volc） |
+| `POST` | `/api/app` | 公开 / 见文档 | 已确认 | 调用 HiAgent 智能体广场 TOP-RPC（ListAppCenterCategory / ListAppCenter / GetAppCenterDetail / GetAppCenterLastConversation / GetAppHTTPURL 等） |
 
 ---
 

@@ -1446,3 +1446,66 @@ class HitAgentClient:
         res = self.invoke_iam_action("ListTenantIDP", {"TenantName": tenant_name, "Limit": limit, "Offset": offset})
         items = res.get("List", [])
         return items if isinstance(items, list) else []
+
+    def initiate_cas_login(self, idp_id: str = "1", redirect_url: str = "/product/llm") -> str:
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/api/auth/login",
+            headers=self._headers(json_body=True),
+            body=json.dumps({"SSO": "CAS", "IdpID": idp_id, "RedirectUrl": redirect_url}).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent CAS login initiation failed (HTTP {status})")
+        return str(json.loads(raw).get("redirect_uri") or "")
+
+    def fetch_self_info(self) -> Dict[str, Any]:
+        return self.invoke_iam_action("GetSelfInfo", {}).get("User", {})
+
+    def create_personal_workspace(self) -> str:
+        return str(self.invoke_iam_action("CreatePersonalWorkspace", {}).get("ID") or "")
+
+    def invoke_app_action(self, action: str, payload: Optional[Dict[str, Any]] = None, version: str = "2023-08-01") -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"Action": action, "Version": version})
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/api/app?{qs}",
+            headers=self._headers(json_body=True),
+            body=json.dumps(payload if payload is not None else {}, ensure_ascii=False).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if status == 401:
+            raise SessionExpiredError("HitAgent App request requires login (HTTP 401)")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent App {action} failed (HTTP {status})")
+        return json.loads(raw).get("Result", {})
+
+    def list_app_categories(self) -> List[Dict[str, Any]]:
+        cats = self.invoke_app_action("ListAppCenterCategory", {}).get("Categories", [])
+        return cats if isinstance(cats, list) else []
+
+    def list_app_center(self, page_number: int = 1, page_size: int = 30, category_code: str = "", search: str = "") -> Dict[str, Any]:
+        flt: Dict[str, str] = {}
+        if category_code:
+            flt["CategoryCode"] = category_code
+        if search:
+            flt["Search"] = search
+        return self.invoke_app_action("ListAppCenter", {"ListOpt": {"PageNumber": page_number, "PageSize": page_size}, "Filter": flt})
+
+    def fetch_app_detail(self, app_id: str) -> Dict[str, Any]:
+        return self.invoke_app_action("GetAppCenterDetail", {"AppID": app_id})
+
+    def fetch_aigw_token(self, provider: str = "volc") -> str:
+        qs = urllib.parse.urlencode({"provider": provider})
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/api/bypass/app/aigw/v1/token?{qs}",
+            headers=self._headers(json_body=True),
+            body=b'{"AppKey":""}',
+            timeout=self.timeout,
+        )
+        if status == 401:
+            raise SessionExpiredError("HitAgent AIGW token requires login (HTTP 401)")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent AIGW token failed (HTTP {status})")
+        return str(json.loads(raw).get("Token") or "")

@@ -68,6 +68,7 @@ const fixtures = {
   jobHitsz: loadFixture("job-hitsz-public.json"),
   campusNetSrun: loadFixture("campus-net-srun.json"),
   agentHit: loadFixture("agent-hit-public.json"),
+  agentHitAuth: loadFixture("agent-hit-authenticated.json"),
 };
 
 function sendJson(res, status, data) {
@@ -142,6 +143,16 @@ const server = http.createServer((req, res) => {
         const act = url.searchParams.get("Action") ?? "";
         if (act === "CheckForceSSO") return sendJson(res, 200, fixtures.agentHit.checkForceSso);
         if (act === "ListTenantIDP") return sendJson(res, 200, fixtures.agentHit.listTenantIdp);
+        if (act === "GetSelfInfo") return sendJson(res, 200, fixtures.agentHitAuth.selfInfo);
+        if (act === "CreatePersonalWorkspace") return sendJson(res, 200, fixtures.agentHitAuth.personalWorkspace);
+      }
+      if (p === "/api/auth/login") return sendJson(res, 201, fixtures.agentHitAuth.authLoginCas);
+      if (p === "/api/bypass/app/aigw/v1/token") return sendJson(res, 200, fixtures.agentHitAuth.aigwToken);
+      if (p === "/api/app") {
+        const act = url.searchParams.get("Action") ?? "";
+        if (act === "ListAppCenterCategory") return sendJson(res, 200, fixtures.agentHitAuth.categories);
+        if (act === "ListAppCenter") return sendJson(res, 200, fixtures.agentHitAuth.appCenterList);
+        if (act === "GetAppCenterDetail") return sendJson(res, 200, fixtures.agentHitAuth.appCenterDetail);
       }
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
@@ -467,6 +478,13 @@ try {
   assert.deepEqual(await agent.checkLogin(), {});
   assert.equal(await agent.checkForceSso("dev"), true);
   assert.equal((await agent.listTenantIdps("dev"))[0].Name, "cas-sso");
+  assert.match(await agent.initiateCasLogin(), /ids\.hit\.edu\.cn/);
+  assert.equal((await agent.fetchSelfInfo()).RoleName, "TenantVisitor");
+  assert.equal(await agent.createPersonalWorkspace(), "personal-user-example-0001");
+  assert.equal(await agent.fetchAigwToken(), "example-aigw-jwt-placeholder");
+  assert.equal((await agent.listAppCategories()).length, 4);
+  assert.equal((await agent.listAppCenter()).Total, 2);
+  assert.equal((await agent.fetchAppDetail("app-example-001")).ChatConfigInfo.ModelName, "Doubao-Seed-2-0-mini");
 
   for (const tc of fixtures.timetableEdges.weekCases) {
     assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);

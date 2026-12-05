@@ -327,8 +327,12 @@ ZH_SUMMARIES: Dict[Tuple[str, str], str] = {
     ("GET", "/api/env.js"): "获取哈工大智能体平台 (HiAgent) 运行时基础路径脚本（公开免登录）",
     ("GET", "/api/platform/config"): "获取哈工大智能体平台环境开关、SSO 强制标志与站点配置（需 CSRF 头）",
     ("GET", "/api/auth/checkLogin"): "检查哈工大智能体平台当前登录态（未登录返回空 Result，需 CSRF 头）",
+    ("POST", "/api/auth/login"): "发起哈工大智能体平台 CAS 单点登录（返回 ids.hit.edu.cn redirect_uri）",
+    ("GET", "/api/auth/callback"): "用 CAS ticket 换取哈工大智能体平台已认证会话 Cookie 并 302 跳转",
     ("POST", "/api/iam/GetSystemLoginScheme"): "获取哈工大智能体平台密码策略与 24h 会话过期配置（Action=GetScheme，需 CSRF 头）",
-    ("POST", "/api/iam"): "调用 HiAgent IAM TOP-RPC 动作（CheckForceSSO / ListTenantIDP / GetSelfInfo / GetQuota 等）",
+    ("POST", "/api/iam"): "调用 HiAgent IAM TOP-RPC（CheckForceSSO / ListTenantIDP / GetSelfInfo / CreatePersonalWorkspace / GetIamConfig 等）",
+    ("POST", "/api/app"): "调用 HiAgent 智能体广场 TOP-RPC（ListAppCenterCategory / ListAppCenter / GetAppCenterDetail / GetAppCenterLastConversation / GetAppHTTPURL 等）",
+    ("POST", "/api/bypass/app/aigw/v1/token"): "签发火山引擎 AI Gateway 短期 HS256 JWT 令牌（provider=volc）",
     ("POST", "/api/auth/logout"): "注销哈工大智能体平台当前会话（需 CSRF 头）",
     # homework.openapi.json
     ("GET", "/api/login/sso"): "触发 Grader 校内直连 CAS SSO 登录重定向",

@@ -515,6 +515,53 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun invokeHiAgentAppAction(
+        agentBaseUrl: String = "https://agent.hit.edu.cn",
+        action: String,
+        jsonBody: String = "{}",
+        cookieHeader: String,
+        csrfToken: String,
+        version: String = "2023-08-01",
+    ): String {
+        val actEnc = URLEncoder.encode(action, StandardCharsets.UTF_8)
+        val verEnc = URLEncoder.encode(version, StandardCharsets.UTF_8)
+        val resp = postJson(
+            url = "${agentBaseUrl.trimEnd('/')}/api/app?Action=$actEnc&Version=$verEnc",
+            jsonBody = jsonBody,
+            headers = mapOf(
+                "Accept" to "application/json",
+                "x-csrf-token" to csrfToken.trim(),
+                "x-top-region" to "cn-north-1",
+                "accept-language" to "zh",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "HitAgent")
+        return resp.body
+    }
+
+    fun fetchHiAgentAigwToken(
+        agentBaseUrl: String = "https://agent.hit.edu.cn",
+        cookieHeader: String,
+        csrfToken: String,
+        provider: String = "volc",
+    ): String {
+        val provEnc = URLEncoder.encode(provider, StandardCharsets.UTF_8)
+        val resp = postJson(
+            url = "${agentBaseUrl.trimEnd('/')}/api/bypass/app/aigw/v1/token?provider=$provEnc",
+            jsonBody = """{"AppKey":""}""",
+            headers = mapOf(
+                "Accept" to "application/json",
+                "x-csrf-token" to csrfToken.trim(),
+                "x-top-region" to "cn-north-1",
+                "accept-language" to "zh",
+                "Cookie" to sanitizeCookie(cookieHeader),
+            ),
+        )
+        ensureAuthenticated(resp, "HitAgent")
+        return resp.body
+    }
+
     fun fetchEasExams(baseUrl: String, cookieHeader: String, yearCode: String = "", termCode: String = ""): String {
         val form = linkedMapOf<String, String>()
         if (yearCode.isNotBlank()) form["xn"] = yearCode

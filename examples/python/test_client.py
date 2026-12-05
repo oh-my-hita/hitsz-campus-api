@@ -384,6 +384,30 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             if act == "ListTenantIDP":
                 self._send_json(200, self.fixtures["agent_hit"]["listTenantIdp"])
                 return
+            if act == "GetSelfInfo":
+                self._send_json(200, self.fixtures["agent_hit_auth"]["selfInfo"])
+                return
+            if act == "CreatePersonalWorkspace":
+                self._send_json(200, self.fixtures["agent_hit_auth"]["personalWorkspace"])
+                return
+        if path == "/api/auth/login":
+            self._send_json(201, self.fixtures["agent_hit_auth"]["authLoginCas"])
+            return
+        if path == "/api/bypass/app/aigw/v1/token":
+            self._send_json(200, self.fixtures["agent_hit_auth"]["aigwToken"])
+            return
+        if path == "/api/app":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            act = (qs.get("Action") or [""])[0]
+            if act == "ListAppCenterCategory":
+                self._send_json(200, self.fixtures["agent_hit_auth"]["categories"])
+                return
+            if act == "ListAppCenter":
+                self._send_json(200, self.fixtures["agent_hit_auth"]["appCenterList"])
+                return
+            if act == "GetAppCenterDetail":
+                self._send_json(200, self.fixtures["agent_hit_auth"]["appCenterDetail"])
+                return
 
         self._send_json(404, {"error": "not found"})
 
@@ -424,6 +448,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "job_hitsz": load_fixture("job-hitsz-public.json"),
             "campus_net_srun": load_fixture("campus-net-srun.json"),
             "agent_hit": load_fixture("agent-hit-public.json"),
+            "agent_hit_auth": load_fixture("agent-hit-authenticated.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -671,6 +696,13 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(agent.check_login(), {})
         self.assertTrue(agent.check_force_sso("dev"))
         self.assertEqual(agent.list_tenant_idps("dev")[0]["Name"], "cas-sso")
+        self.assertIn("ids.hit.edu.cn", agent.initiate_cas_login())
+        self.assertEqual(agent.fetch_self_info()["RoleName"], "TenantVisitor")
+        self.assertEqual(agent.create_personal_workspace(), "personal-user-example-0001")
+        self.assertEqual(agent.fetch_aigw_token(), "example-aigw-jwt-placeholder")
+        self.assertEqual(len(agent.list_app_categories()), 4)
+        self.assertEqual(agent.list_app_center()["Total"], 2)
+        self.assertEqual(agent.fetch_app_detail("app-example-001")["ChatConfigInfo"]["ModelName"], "Doubao-Seed-2-0-mini")
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):
