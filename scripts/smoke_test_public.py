@@ -378,6 +378,64 @@ def build_checks(timeout: float = 10.0, no_proxy: bool = False) -> List[Tuple[st
 
     checks.append(("agent", "HiAgent IAM ForceSSO check (CheckForceSSO)", "https://agent.hit.edu.cn/api/iam?Action=CheckForceSSO", check_agent_sso))
 
+    ykt_headers = {
+        "Accept": "application/json, text/plain, */*",
+        "university-id": "2734",
+        "platform-id": "3",
+        "xtbz": "cloud",
+        "terminal-type": "web",
+        "x-client": "web",
+    }
+
+    def check_course_university_info() -> Tuple[str, Optional[int], str]:
+        code, _, raw = fetch(
+            "GET",
+            "https://course.hitsz.edu.cn/edu_admin/get_custom_university_info/?host_name=course.hitsz.edu.cn&no_loading=true&term=latest&uv_id=2734",
+            headers=ykt_headers,
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        info = data.get("data") if isinstance(data, dict) else None
+        if data.get("success") is True and isinstance(info, dict) and info.get("university_id") == 2734:
+            return "PASS", code, f"uv_id={info.get('university_id')} term={info.get('current_year_term')} host={info.get('ykt_host')}"
+        return "WARN", code, f"success={data.get('success')} msg={data.get('msg')}"
+
+    checks.append(("course", "Rain Classroom Pro tenant info (uv_id=2734)", "https://course.hitsz.edu.cn/edu_admin/get_custom_university_info/", check_course_university_info))
+
+    def check_course_classify_list() -> Tuple[str, Optional[int], str]:
+        code, _, raw = fetch(
+            "GET",
+            "https://course.hitsz.edu.cn/mooc-api/v1/lms/get_classify_list/?micro_id=250&has_product_classify=1&term=latest&uv_id=2734",
+            headers=ykt_headers,
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        body = data.get("data") if isinstance(data, dict) else None
+        if data.get("success") is True and isinstance(body, dict) and isinstance(body.get("classify_list"), list):
+            return "PASS", code, f"classifies={len(body['classify_list'])} terms={len(body.get('term_list') or [])}"
+        return "WARN", code, f"success={data.get('success')} msg={data.get('msg')}"
+
+    checks.append(("course", "Rain Classroom Pro catalog filters", "https://course.hitsz.edu.cn/mooc-api/v1/lms/get_classify_list/", check_course_classify_list))
+
+    def check_course_product_list() -> Tuple[str, Optional[int], str]:
+        code, _, raw = fetch(
+            "POST",
+            "https://course.hitsz.edu.cn/mooc-api/v1/lms/get_product_list/?term=latest&uv_id=2734",
+            headers={**ykt_headers, "Content-Type": "application/json"},
+            body=json.dumps({"page": 1, "page_size": 5, "appid": 10000, "query": ""}).encode("utf-8"),
+        )
+        if code != 200:
+            return "FAIL", code, f"Unexpected HTTP {code}"
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        body = data.get("data") if isinstance(data, dict) else None
+        if data.get("success") is True and isinstance(body, dict) and isinstance(body.get("product_list"), list):
+            return "PASS", code, f"total_courses={body.get('count')} page_items={len(body['product_list'])}"
+        return "WARN", code, f"success={data.get('success')} msg={data.get('msg')}"
+
+    checks.append(("course", "Rain Classroom Pro public course catalog", "https://course.hitsz.edu.cn/mooc-api/v1/lms/get_product_list/", check_course_product_list))
+
     return checks
 
 
@@ -386,7 +444,7 @@ def main() -> int:
     parser.add_argument(
         "--only",
         default="",
-        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage,job,agent).",
+        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage,job,agent,course).",
     )
     parser.add_argument("--delay", type=float, default=0.6, help="Delay in seconds between requests (min 0.5).")
     parser.add_argument("--timeout", type=float, default=10.0, help="Per-request timeout in seconds.")

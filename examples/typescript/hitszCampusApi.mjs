@@ -1348,3 +1348,103 @@ export class HitAgentClient {
     return String((await resp.json())?.Token ?? "");
   }
 }
+
+export class RainClassroomClient {
+  constructor(
+    baseUrl = "https://course.hitsz.edu.cn",
+    cookieHeader = "",
+    csrfToken = "",
+    universityId = 2734,
+    platformId = 3,
+  ) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = cookieHeader.trim() ? sanitizeCookieHeader(cookieHeader) : "";
+    this.csrfToken = csrfToken.trim();
+    this.universityId = universityId;
+    this.platformId = platformId;
+  }
+
+  _headers(isJson = false) {
+    const h = {
+      Accept: "application/json, text/plain, */*",
+      "university-id": String(this.universityId),
+      "platform-id": String(this.platformId),
+      xtbz: "cloud",
+      "terminal-type": "web",
+      "x-client": "web",
+    };
+    if (this.csrfToken) h["X-CSRFToken"] = this.csrfToken;
+    if (isJson) h["Content-Type"] = "application/json; charset=UTF-8";
+    if (this.cookieHeader) h.Cookie = this.cookieHeader;
+    return h;
+  }
+
+  async _get(path, query = {}) {
+    const params = new URLSearchParams({ term: "latest", uv_id: String(this.universityId) });
+    for (const [k, v] of Object.entries(query)) {
+      if (v !== undefined && v !== null) params.set(k, String(v));
+    }
+    const resp = await fetch(`${this.baseUrl}${path}?${params.toString()}`, { headers: this._headers() });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new SessionExpiredError(`RainClassroomPro auth required (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`RainClassroomPro GET ${path} failed (HTTP ${resp.status})`);
+    return resp.json();
+  }
+
+  async fetchUniversityInfo(hostName = "course.hitsz.edu.cn") {
+    return (await this._get("/edu_admin/get_custom_university_info/", { host_name: hostName, no_loading: "true" }))?.data ?? {};
+  }
+
+  async fetchUserBasicInfo() {
+    return this._get("/edu_admin/get_user_basic_info/");
+  }
+
+  async listMicroPages() {
+    const data = (await this._get("/c27/api/v1/home_page_management/micro_page/lists/"))?.data;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async fetchClassifyList(microId = 250) {
+    return (await this._get("/mooc-api/v1/lms/get_classify_list/", { micro_id: microId, has_product_classify: 1 }))?.data ?? {};
+  }
+
+  async listProducts({ page = 1, pageSize = 10, query = "", appid = 10000 } = {}) {
+    const qs = new URLSearchParams({ term: "latest", uv_id: String(this.universityId) }).toString();
+    const resp = await fetch(`${this.baseUrl}/mooc-api/v1/lms/get_product_list/?${qs}`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify({ page, page_size: pageSize, appid, query }),
+    });
+    if (!resp.ok) throw new CampusApiError(`RainClassroomPro get_product_list failed (HTTP ${resp.status})`);
+    return (await resp.json())?.data ?? {};
+  }
+
+  async fetchProductBasicInfo(sign) {
+    return (await this._get("/mooc-api/v1/lms/product/get_product_basic_info/", { sign }))?.data ?? {};
+  }
+
+  async listProductClassrooms(sign) {
+    const data = (await this._get("/mooc-api/v1/lms/product/classroom_list/", { sign }))?.data;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async fetchCourseDetail(classroomId) {
+    return (await this._get("/mooc-api/v1/lms/product/get_course_detail/", { cid: classroomId }))?.data ?? {};
+  }
+
+  async fetchSkuPayDetail(classroomId, sign) {
+    return (await this._get("/mooc-api/v1/lms/product/sku_pay_detail/", { cid: classroomId, sign }))?.data ?? {};
+  }
+
+  async fetchOpenVideoPlayurl(videoId, provider = "cc") {
+    return (
+      await this._get("/api/open/audiovideo/playurl", {
+        video_id: videoId,
+        provider,
+        file_type: 1,
+        is_single: 0,
+      })
+    )?.data ?? {};
+  }
+}

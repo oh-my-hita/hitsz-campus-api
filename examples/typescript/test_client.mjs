@@ -18,6 +18,7 @@ import {
   LibrarySmartWallClient,
   LibrarySmartWallSigner,
   PublicCampusClient,
+  RainClassroomClient,
   ServiceHallClient,
   SessionExpiredError,
   SilentPodSigner,
@@ -69,6 +70,7 @@ const fixtures = {
   campusNetSrun: loadFixture("campus-net-srun.json"),
   agentHit: loadFixture("agent-hit-public.json"),
   agentHitAuth: loadFixture("agent-hit-authenticated.json"),
+  courseYkt: loadFixture("course-yuketang-snapshot.json"),
 };
 
 function sendJson(res, status, data) {
@@ -154,6 +156,7 @@ const server = http.createServer((req, res) => {
         if (act === "ListAppCenter") return sendJson(res, 200, fixtures.agentHitAuth.appCenterList);
         if (act === "GetAppCenterDetail") return sendJson(res, 200, fixtures.agentHitAuth.appCenterDetail);
       }
+      if (p === "/mooc-api/v1/lms/get_product_list/") return sendJson(res, 200, fixtures.courseYkt.product_list);
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -275,6 +278,15 @@ const server = http.createServer((req, res) => {
   if (p === "/userportal/downloadshare_info") {
     return sendJson(res, 200, { code: 0, entName: "示例校区", serverInfo: { host: "youdu.example.edu.cn" } });
   }
+  if (p === "/edu_admin/get_custom_university_info/") return sendJson(res, 200, fixtures.courseYkt.university_info);
+  if (p === "/edu_admin/get_user_basic_info/") return sendJson(res, 200, fixtures.courseYkt.user_basic_info_unauthenticated);
+  if (p === "/c27/api/v1/home_page_management/micro_page/lists/") return sendJson(res, 200, fixtures.courseYkt.micro_pages);
+  if (p === "/mooc-api/v1/lms/get_classify_list/") return sendJson(res, 200, fixtures.courseYkt.classify_list);
+  if (p === "/mooc-api/v1/lms/product/get_product_basic_info/") return sendJson(res, 200, fixtures.courseYkt.product_basic_info);
+  if (p === "/mooc-api/v1/lms/product/classroom_list/") return sendJson(res, 200, fixtures.courseYkt.classroom_list);
+  if (p === "/mooc-api/v1/lms/product/get_course_detail/") return sendJson(res, 200, fixtures.courseYkt.course_detail);
+  if (p === "/mooc-api/v1/lms/product/sku_pay_detail/") return sendJson(res, 200, fixtures.courseYkt.sku_pay_detail);
+  if (p === "/api/open/audiovideo/playurl") return sendJson(res, 200, fixtures.courseYkt.video_playurl);
   return sendJson(res, 404, { error: "not found" });
 });
 
@@ -486,11 +498,26 @@ try {
   assert.equal((await agent.listAppCenter()).Total, 2);
   assert.equal((await agent.fetchAppDetail("app-example-001")).ChatConfigInfo.ModelName, "Doubao-Seed-2-0-mini");
 
+  const ykt = new RainClassroomClient(baseUrl);
+  assert.equal((await ykt.fetchUniversityInfo()).university_id, 2734);
+  assert.equal((await ykt.fetchUserBasicInfo()).login_status, false);
+  assert.equal((await ykt.listMicroPages()).length, 2);
+  assert.equal((await ykt.fetchClassifyList()).term_list.length, 3);
+  assert.equal((await ykt.listProducts()).count, 87);
+  assert.equal((await ykt.fetchProductBasicInfo("hitsz-EXAMPLE0000001")).course_id, 1000001);
+  assert.equal((await ykt.listProductClassrooms("hitsz-EXAMPLE0000001"))[0].classroom_id, 4000001);
+  const yktDetail = await ykt.fetchCourseDetail(4000001);
+  assert.equal(yktDetail.basic_data.credit, 5.0);
+  assert.equal((await ykt.fetchSkuPayDetail(4000001, "hitsz-EXAMPLE0000001")).sku_info[0].price, 0);
+  const yktPlay = await ykt.fetchOpenVideoPlayurl(yktDetail.basic_data.trailer);
+  assert.equal(yktPlay.group, "ali");
+  assert.match(yktPlay.playurl.sources.quality20[0], /^https:\/\//);
+
   for (const tc of fixtures.timetableEdges.weekCases) {
     assert.deepEqual(parseEasWeeks(tc.raw), tc.expected, `Golden week case failed: ${tc.name}`);
   }
 
-  console.log("PASS: TypeScript/ESM client mock integration tests (all 13 domains + 10 golden week cases verified)");
+  console.log("PASS: TypeScript/ESM client mock integration tests (all 14 domains + 10 golden week cases verified)");
 } finally {
   server.close();
 }

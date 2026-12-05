@@ -25,6 +25,7 @@ from hitsz_campus_api import (
     LibrarySmartWallClient,
     LibrarySmartWallSigner,
     PublicCampusClient,
+    RainClassroomClient,
     ServiceHallClient,
     SessionExpiredError,
     SilentPodSigner,
@@ -222,6 +223,33 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/api/auth/checkLogin":
             self._send_json(200, self.fixtures["agent_hit"]["checkLoginAnonymous"])
             return
+        if path == "/edu_admin/get_custom_university_info/":
+            self._send_json(200, self.fixtures["course_ykt"]["university_info"])
+            return
+        if path == "/edu_admin/get_user_basic_info/":
+            self._send_json(200, self.fixtures["course_ykt"]["user_basic_info_unauthenticated"])
+            return
+        if path == "/c27/api/v1/home_page_management/micro_page/lists/":
+            self._send_json(200, self.fixtures["course_ykt"]["micro_pages"])
+            return
+        if path == "/mooc-api/v1/lms/get_classify_list/":
+            self._send_json(200, self.fixtures["course_ykt"]["classify_list"])
+            return
+        if path == "/mooc-api/v1/lms/product/get_product_basic_info/":
+            self._send_json(200, self.fixtures["course_ykt"]["product_basic_info"])
+            return
+        if path == "/mooc-api/v1/lms/product/classroom_list/":
+            self._send_json(200, self.fixtures["course_ykt"]["classroom_list"])
+            return
+        if path == "/mooc-api/v1/lms/product/get_course_detail/":
+            self._send_json(200, self.fixtures["course_ykt"]["course_detail"])
+            return
+        if path == "/mooc-api/v1/lms/product/sku_pay_detail/":
+            self._send_json(200, self.fixtures["course_ykt"]["sku_pay_detail"])
+            return
+        if path == "/api/open/audiovideo/playurl":
+            self._send_json(200, self.fixtures["course_ykt"]["video_playurl"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -408,6 +436,9 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             if act == "GetAppCenterDetail":
                 self._send_json(200, self.fixtures["agent_hit_auth"]["appCenterDetail"])
                 return
+        if path == "/mooc-api/v1/lms/get_product_list/":
+            self._send_json(200, self.fixtures["course_ykt"]["product_list"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -449,6 +480,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "campus_net_srun": load_fixture("campus-net-srun.json"),
             "agent_hit": load_fixture("agent-hit-public.json"),
             "agent_hit_auth": load_fixture("agent-hit-authenticated.json"),
+            "course_ykt": load_fixture("course-yuketang-snapshot.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -703,6 +735,21 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(len(agent.list_app_categories()), 4)
         self.assertEqual(agent.list_app_center()["Total"], 2)
         self.assertEqual(agent.fetch_app_detail("app-example-001")["ChatConfigInfo"]["ModelName"], "Doubao-Seed-2-0-mini")
+
+        ykt = RainClassroomClient(self.base_url)
+        self.assertEqual(ykt.fetch_university_info()["university_id"], 2734)
+        self.assertFalse(ykt.fetch_user_basic_info()["login_status"])
+        self.assertEqual(len(ykt.list_micro_pages()), 2)
+        self.assertEqual(len(ykt.fetch_classify_list()["term_list"]), 3)
+        self.assertEqual(ykt.list_products()["count"], 87)
+        self.assertEqual(ykt.fetch_product_basic_info("hitsz-EXAMPLE0000001")["course_id"], 1000001)
+        self.assertEqual(ykt.list_product_classrooms("hitsz-EXAMPLE0000001")[0]["classroom_id"], 4000001)
+        detail = ykt.fetch_course_detail(4000001)
+        self.assertEqual(detail["basic_data"]["credit"], 5.0)
+        self.assertEqual(ykt.fetch_sku_pay_detail(4000001, "hitsz-EXAMPLE0000001")["sku_info"][0]["price"], 0)
+        play = ykt.fetch_open_video_playurl(detail["basic_data"]["trailer"])
+        self.assertEqual(play["group"], "ali")
+        self.assertTrue(play["playurl"]["sources"]["quality20"][0].startswith("https://"))
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):

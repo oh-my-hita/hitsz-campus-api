@@ -268,3 +268,41 @@
    - `GetAppCenterDetail`（`{"AppID":"..."}`）：返回 `ChatConfigInfo`（含开场白 `OpenMessage`、推荐提问 `OpenQuery[]`、`ModelName`、`HTTPRunnable`/`APIRunnable`/`WebsdkRunnable`/`MCPRunnable`、上传/语音/反馈标签配置）。
    - `GetAppCenterLastConversation`（`{"AppID":"..."}`）：恢复最近一次会话及消息列表。
    - `GetAppHTTPURL`（`{"AppID":"...","Update":false}`）：获取智能体独立访问 URL Slug。
+
+---
+
+## 12. 机构定制版雨课堂 Pro / 学堂云 (`https://course.hitsz.edu.cn`)
+
+`https://course.hitsz.edu.cn/` 是哈尔滨工业大学（深圳）定制版**长江雨课堂 Pro / 学堂云**（`site_name: "yangtse"`、`ykt_host: "changjiang.yuketang.cn"`、租户 `university_id = 2734`、`platform_id = 3`、`xtbz = "cloud"`），规范收录在 [`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json) 的 `RainClassroomPro` 分组，100% 合成脱敏样本见 [`fixtures/course-yuketang-snapshot.json`](../fixtures/course-yuketang-snapshot.json)。
+
+> **合规边界**：仅收录公开课程目录浏览与本人合法登录态下的只读教学元数据，严禁编写自动刷课、代签到或答题脚本。
+
+### 12.1 后端 4 大 Envoy 微服务与通用请求约定
+
+所有公开与已登录接口共享以下请求约定（未登录时 `X-CSRFToken` 可为 `undefined` 或省略）：
+
+- **通用请求头**：`university-id: 2734`、`platform-id: 3`、`xtbz: cloud`、`terminal-type: web`、`x-client: web`（写操作/已登录态附带 `X-CSRFToken: <csrftoken>` 与 `sessionid` Cookie）。
+- **通用查询参数**：`term=latest&uv_id=2734`。
+- **统一响应信封**：`{"msg": "...", "data": ..., "success": true}`（未登录探测 `get_user_basic_info` 返回 HTTP `200`，`success: false`、`login_status: false`）。
+- **Envoy 路由前缀**：
+  1. `blended-learning-rain-django-http.yangtse`：`/edu_admin/*`、`/train_platform/*`、`/api/open/audiovideo/*`
+  2. `courseware27-gunicorn-http.yangtse`：`/c27/api/v1/home_page_management/*`
+  3. `new-xuetangx-http.yangtse`：`/mooc-api/v1/lms/*`
+  4. `video-log-http.yangtse`：`/video-log/log/track/`
+
+### 12.2 Phase 1 已实测公开与会话探测端点（21 条 `live-verified`）
+
+| 分组 | 方法与路径 | 核心参数 | 说明 |
+| --- | --- | --- | --- |
+| 租户配置 | `GET /edu_admin/get_custom_university_info/` | `host_name=course.hitsz.edu.cn&no_loading=true` | 返回 `university_id=2734`、`current_year_term="202601"`、`ykt_host="changjiang.yuketang.cn"`、`login_type_list=[1,3]`、`bind_type_list=[1]`、AI 与知识图谱开关 |
+| 登录态探测 | `GET /edu_admin/get_user_basic_info/` | `term=latest&uv_id=2734` | 未登录返回 `login_status: false`；已登录返回基础身份信息 |
+| AI 横幅配置 | `GET /edu_admin/platform/ai_config/deepseek_banner/is_deepseek_integrated/`<br>`GET .../is_deepseek_banner_show/` | `term=latest&uv_id=2734` | DeepSeek 接入状态与横幅展示开关 |
+| 门户 CMS | `GET /c27/api/v1/home_page_management/portal_style/`<br>`GET .../micro_page/lists/`<br>`GET .../micro_page/{micro_page_id}/details/`<br>`GET .../navigation/configuration/`<br>`GET .../module_management/modules/`<br>`GET .../banner/info/`<br>`GET .../pro_recommend_course_classification/info/`<br>`GET .../pro_recommended_classification_product/info/` | `micro_page`（`29`=首页、`250`=全部课程、`3104`=教师发展）、`position=1\|2`、`module_id=303`、`module_management=688\|2483` | 门户主题、微页面与筛选开关、顶部/底部导航、轮播图与推荐课程卡片 |
+| 公开课程目录 | `GET /mooc-api/v1/lms/get_classify_list/`<br>`POST /mooc-api/v1/lms/get_product_list/` | `micro_id=250&has_product_classify=1`<br>JSON `{"page":1,"page_size":10,"appid":10000,"query":""}` | 9 类课程分类、开课状态枚举、22 个历史学期（`201901`–`202601`）与全校 **87 门** 公开 MOOC/SPOC 检索 |
+| 课程与班次详情 | `GET /mooc-api/v1/lms/product/get_product_basic_info/`<br>`GET /mooc-api/v1/lms/product/classroom_list/`<br>`GET /mooc-api/v1/lms/product/get_course_detail/`<br>`GET /mooc-api/v1/lms/product/sku_pay_detail/`<br>`GET /train_platform/v1/classroom/train_classes/` | `sign=hitsz-...`、`cid=<classroom_id>` | 课程介绍、主讲教师、学分/学时、班次列表、SKU 免费/报名状态与关联培训班 |
+| 公开导学片解析 | `GET /api/open/audiovideo/playurl` | `video_id=<32位HEX>&provider=cc&file_type=1&is_single=0` | 根据 `get_course_detail.data.basic_data.trailer` 解析带签名 `auth_key` 的阿里云 CDN MP4 播放地址（`quality20` / `quality10`） |
+| 页面访问埋点 | `POST /video-log/log/track/` | JSON `{"uip":"","data":{"platform":3,"event":"page_view",...},"ts_ms":...}` | 前端路由切换埋点（只读业务客户端无需调用） |
+
+### 12.3 Phase 2 待登录态补充范围（Issue #60）
+
+上述 21 条端点为未登录公开门户与会话探测实测结果。学生个人**已选学期课程列表**、**章节/PPT 课件与回放列表**以及**课后作业/测验 DDL 端点**（`sessionid` + `csrftoken` 登录态）仍在 Issue `#60` 跟踪中，待后续登录态只读抓包后补齐并关闭 `#60`。
