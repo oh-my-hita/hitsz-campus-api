@@ -1,0 +1,198 @@
+{
+  "authLoginCas": {
+    "redirect_uri": "https://ids.hit.edu.cn/authserver/login?service=https%3A%2F%2Fagent.hit.edu.cn%2Fapi%2Fauth%2Fcallback"
+  },
+  "aigwToken": {
+    "Token": "example-aigw-jwt-placeholder"
+  },
+  "selfInfo": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-auth-001",
+      "Action": "GetSelfInfo",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "User": {
+        "ID": "user-example-0001",
+        "TenantID": "1000000000",
+        "TenantName": "dev",
+        "UserName": "2026000001",
+        "DisplayName": "示例同学",
+        "Email": "",
+        "Mobile": "",
+        "Source": "CAS",
+        "Status": 1,
+        "RoleName": "TenantVisitor",
+        "HasPassword": false
+      }
+    }
+  },
+  "personalWorkspace": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-auth-002",
+      "Action": "CreatePersonalWorkspace",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "ID": "personal-user-example-0001"
+    }
+  },
+  "approvalTodoCount": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-auth-003",
+      "Action": "GetApprovalTodoCount",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "TodoCount": 0,
+      "MyApplicationTodoCount": 0,
+      "MyApprovalTodoCount": 0
+    }
+  },
+  "iamConfig": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-auth-004",
+      "Action": "GetIamConfig",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "OrgMaxDepth": 7,
+      "WebConversationTimeout": 0,
+      "EnableSSOPasswordLogin": false
+    }
+  },
+  "categories": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-app-001",
+      "Action": "ListAppCenterCategory",
+      "Version": "2023-08-01",
+      "Service": "app",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "Categories": [
+        { "CategoryCode": "ywwd", "CategoryName": "专项业务智能体" },
+        { "CategoryCode": "jxfw", "CategoryName": "教学服务智能体" },
+        { "CategoryCode": "jgfw", "CategoryName": "机构智能体" },
+        { "CategoryCode": "test", "CategoryName": "其他类别" }
+      ],
+      "BaseResp": null
+    }
+  },
+  "appCenterList": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-app-002",
+      "Action": "ListAppCenter",
+      "Version": "2023-08-01",
+      "Service": "app",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "Total": 2,
+      "Items": [
+        {
+          "AppID": "app-example-001",
+          "AuthType": "Private",
+          "Name": "校园信息化示例助手",
+          "AppType": "Chat",
+          "Description": "面向全校师生提供校园信息化咨询服务的示例智能体",
+          "SubmitUserName": "示例管理员",
+          "SubmitTime": "2026-11-25 08:13:48",
+          "CategoryList": [{ "CategoryCode": "jgfw", "CategoryName": "机构智能体" }],
+          "ModelID": "model-example-001",
+          "ModelName": "Doubao-Seed-2-0-mini",
+          "IsFavorite": false,
+          "WorkspaceID": "ws-example-001",
+          "AgentMode": "Single",
+          "UseCount": 59,
+          "ChatCount": 129
+        },
+        {
+          "AppID": "app-example-002",
+          "AuthType": "Private",
+          "Name": "学术研究示例助手",
+          "AppType": "Chat",
+          "Description": "辅助检索与论文思路整理的示例智能体",
+          "SubmitUserName": "示例管理员",
+          "SubmitTime": "2026-11-20 10:00:00",
+          "CategoryList": [{ "CategoryCode": "ywwd", "CategoryName": "专项业务智能体" }],
+          "ModelID": "model-example-002",
+          "ModelName": "DeepSeek-V3-2",
+          "IsFavorite": false,
+          "WorkspaceID": "ws-example-002",
+          "AgentMode": "Single",
+          "UseCount": 42,
+          "ChatCount": 88
+        }
+      ],
+      "BaseResp": null
+    }
+  },
+  "appCenterDetail": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-app-003",
+      "Action": "GetAppCenterDetail",
+      "Version": "2023-08-01",
+      "Service": "app",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "AgentMode": "Single",
+      "AppWorkspaceID": "ws-example-001",
+      "AppType": "Chat",
+      "ChatConfigInfo": {
+        "AppID": "app-example-001",
+        "Name": "校园信息化示例助手",
+        "OpenMessage": "你好，我是校园信息化示例助手。",
+        "OpenQuery": ["如何办理校园卡？", "如何办理网络开户？"],
+        "SuggestEnabled": true,
+        "ModelName": "Doubao-Seed-2-0-mini",
+        "HTTPRunnable": true,
+        "APIRunnable": true,
+        "WebsdkRunnable": true,
+        "MCPRunnable": true
+      },
+      "BaseResp": null
+    }
+  },
+  "lastConversation": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-app-004",
+      "Action": "GetAppCenterLastConversation",
+      "Version": "2023-08-01",
+      "Service": "app",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "Inputs": null,
+      "Messages": [],
+      "AppInfo": {
+        "AppID": "app-example-001",
+        "Name": "校园信息化示例助手",
+        "ModelName": "Doubao-Seed-2-0-mini"
+      },
+      "BaseResp": null
+    }
+  },
+  "appHttpUrl": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-app-005",
+      "Action": "GetAppHTTPURL",
+      "Version": "2023-08-01",
+      "Service": "app",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "URL": "example-share-slug-001",
+      "BaseResp": null
+    }
+  }
+}

@@ -887,6 +887,77 @@
             "type": "object"
           }
         }
+      },
+      "HiAgentAppSummary": {
+        "type": "object",
+        "properties": {
+          "AppID": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "AppType": {
+            "type": "string",
+            "example": "Chat"
+          },
+          "AuthType": {
+            "type": "string",
+            "example": "Private"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "ModelID": {
+            "type": "string"
+          },
+          "ModelName": {
+            "type": "string",
+            "description": "Live observed models: DeepSeek-V3-2, Doubao-1-5-pro-32k, Doubao-Seed-2-0-mini"
+          },
+          "AgentMode": {
+            "type": "string",
+            "example": "Single"
+          },
+          "WorkspaceID": {
+            "type": "string"
+          },
+          "IsFavorite": {
+            "type": "boolean"
+          },
+          "FavoriteCount": {
+            "type": "integer"
+          },
+          "UseCount": {
+            "type": "integer"
+          },
+          "ChatCount": {
+            "type": "integer"
+          },
+          "CategoryList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "CategoryCode": {
+                  "type": "string"
+                },
+                "CategoryName": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "HiAgentAigwTokenResponse": {
+        "type": "object",
+        "properties": {
+          "Token": {
+            "type": "string",
+            "description": "Short-lived HS256 JWT (1h TTL) scoped to tenant_id for Volcengine AI Gateway"
+          }
+        }
       }
     },
     "responses": {
@@ -5305,8 +5376,8 @@
         "tags": [
           "HitAgent"
         ],
-        "summary": "Invoke HiAgent IAM TOP RPC actions (CheckForceSSO, ListTenantIDP, GetSelfInfo, GetQuota)",
-        "description": "Volcengine TOP RPC gateway (`Version=2024-12-25`). Publicly verified actions with `TenantName=\"dev\"`: `CheckForceSSO` (`{\"TenantName\":\"dev\"}` -> `ForceSSO: true`) and `ListTenantIDP` (`{\"TenantName\":\"dev\",\"Limit\":10,\"Offset\":0}` -> `cas-sso` IDP). Authenticated actions include `GetSelfInfo`, `GetWorkspace`, `GetQuota`, and `GetPresetTokenPackageUsage`.",
+        "summary": "Invoke HiAgent IAM TOP RPC actions (CheckForceSSO, ListTenantIDP, GetSelfInfo, CreatePersonalWorkspace, GetApprovalTodoCount, GetIamConfig, etc.)",
+        "description": "Volcengine TOP RPC gateway (`Version=2024-12-25`). Live-verified actions: `CheckForceSSO`, `ListTenantIDP`, `GetCaptcha` (returns `image/png` + header `id`), `GetSelfInfo` (student default role `TenantVisitor`), `CreatePersonalWorkspace` (`personal-<userId>`), `GetApprovalTodoCount`, `GetLatestAnnouncement` (`{\"Count\":3}`), `GetTenantLicenseExpire`, `GetUserMetricInfo`, `GetIamConfig`, `GetTenantSupportProducts`, `GetDocSiteConfig`, and `ReportPageView`.",
         "x-verification-status": "live-verified",
         "parameters": [
           {
@@ -5336,10 +5407,19 @@
               "enum": [
                 "CheckForceSSO",
                 "ListTenantIDP",
+                "GetCaptcha",
                 "GetSelfInfo",
+                "CreatePersonalWorkspace",
+                "GetApprovalTodoCount",
+                "GetLatestAnnouncement",
+                "GetTenantLicenseExpire",
+                "GetUserMetricInfo",
+                "GetIamConfig",
+                "GetTenantSupportProducts",
+                "GetDocSiteConfig",
+                "ReportPageView",
                 "GetWorkspace",
-                "GetQuota",
-                "GetCaptcha"
+                "GetQuota"
               ]
             }
           },
@@ -5441,6 +5521,326 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HiAgentTopRpcResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Initiate CAS SSO login redirect on agent.hit.edu.cn",
+        "description": "Live-verified Step 1 of CAS SSO on HiAgent. Sending `{\"SSO\":\"CAS\",\"IdpID\":\"1\",\"RedirectUrl\":\"/product/llm\"}` returns HTTP 201 with `{\"redirect_uri\":\"https://ids.hit.edu.cn/authserver/login?service=https%3A%2F%2Fagent.hit.edu.cn%2Fapi%2Fauth%2Fcallback\"}`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "SSO": {
+                    "type": "string",
+                    "example": "CAS"
+                  },
+                  "IdpID": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "RedirectUrl": {
+                    "type": "string",
+                    "example": "/product/llm"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "CAS SSO authorize redirect URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirect_uri": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/auth/callback": {
+      "get": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Exchange CAS service ticket for authenticated HiAgent session cookies",
+        "description": "Live-verified Step 2 of CAS SSO on HiAgent. Validates `ticket=ST-...` from `ids.hit.edu.cn`, sets session cookies, and responds with HTTP 302 to `/login-success?redirect_uri=%2Fproduct%2Fllm`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "ticket",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ST-example-ticket-placeholder"
+          }
+        ],
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/CasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/api/bypass/app/aigw/v1/token": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Issue short-lived Volcengine AI Gateway JWT token on agent.hit.edu.cn",
+        "description": "Live-verified with query `provider=volc` and body `{\"AppKey\":\"\"}`. Returns `{\"Token\":\"<HS256-JWT>\"}` scoped to tenant_id with 1-hour expiry.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "volc"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "AppKey": {
+                    "type": "string",
+                    "example": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Short-lived AI Gateway JWT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentAigwTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/app": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Invoke HiAgent App Center TOP RPC actions (ListAppCenterCategory, ListAppCenter, GetAppCenterDetail, GetAppCenterLastConversation, GetAppHTTPURL)",
+        "description": "Volcengine TOP RPC gateway (`Version=2023-08-01`) for the Agent Marketplace (`/product/llm/mall/application`). Live-verified actions: `ListAppCenterCategory` (4 categories: `ywwd`, `jxfw`, `jgfw`, `test`), `ListAttribute`, `ListAppCenter` (`{\"ListOpt\":{\"PageNumber\":1,\"PageSize\":30},\"Filter\":{\"CategoryCode\"?,\"Search\"?}}`; 16 published campus agents across `DeepSeek-V3-2`, `Doubao-1-5-pro-32k`, `Doubao-Seed-2-0-mini`), `ListFavoriteAppCenter`, `GetAppCenterDetail` (`{\"AppID\":\"...\"}`), `GetAppCenterLastConversation` (`{\"AppID\":\"...\"}`), and `GetAppHTTPURL` (`{\"AppID\":\"...\",\"Update\":false}`).",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          },
+          {
+            "name": "Action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ListAppCenterCategory",
+                "ListAttribute",
+                "ListAppCenter",
+                "ListFavoriteAppCenter",
+                "GetAppCenterDetail",
+                "GetAppCenterLastConversation",
+                "GetAppHTTPURL"
+              ]
+            }
+          },
+          {
+            "name": "Version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2023-08-01"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "AppID": {
+                    "type": "string"
+                  },
+                  "Update": {
+                    "type": "boolean"
+                  },
+                  "ListOpt": {
+                    "type": "object",
+                    "properties": {
+                      "PageNumber": {
+                        "type": "integer",
+                        "default": 1
+                      },
+                      "PageSize": {
+                        "type": "integer",
+                        "default": 30
+                      }
+                    }
+                  },
+                  "Filter": {
+                    "type": "object",
+                    "properties": {
+                      "CategoryCode": {
+                        "type": "string"
+                      },
+                      "Search": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "App Center TOP RPC response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ResponseMetadata": {
+                      "$ref": "#/components/schemas/HiAgentResponseMetadata"
+                    },
+                    "Result": {
+                      "type": "object",
+                      "properties": {
+                        "Total": {
+                          "type": "integer"
+                        },
+                        "Items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/HiAgentAppSummary"
+                          }
+                        },
+                        "Categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "ChatConfigInfo": {
+                          "type": "object"
+                        },
+                        "Messages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "URL": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }

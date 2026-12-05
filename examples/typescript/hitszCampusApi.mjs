@@ -1286,4 +1286,65 @@ export class HitAgentClient {
     const res = await this.invokeIamAction("ListTenantIDP", { TenantName: tenantName, Limit: limit, Offset: offset });
     return Array.isArray(res.List) ? res.List : [];
   }
+
+  async initiateCasLogin(idpId = "1", redirectUrl = "/product/llm") {
+    const resp = await fetch(`${this.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify({ SSO: "CAS", IdpID: String(idpId), RedirectUrl: redirectUrl }),
+    });
+    if (!resp.ok) throw new CampusApiError(`HitAgent CAS login initiation failed (HTTP ${resp.status})`);
+    return String((await resp.json())?.redirect_uri ?? "");
+  }
+
+  async fetchSelfInfo() {
+    return (await this.invokeIamAction("GetSelfInfo", {}))?.User ?? {};
+  }
+
+  async createPersonalWorkspace() {
+    return String((await this.invokeIamAction("CreatePersonalWorkspace", {}))?.ID ?? "");
+  }
+
+  async invokeAppAction(action, payload = {}, version = "2023-08-01") {
+    const qs = new URLSearchParams({ Action: action, Version: version }).toString();
+    const resp = await fetch(`${this.baseUrl}/api/app?${qs}`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify(payload),
+    });
+    if (resp.status === 401) throw new SessionExpiredError("HitAgent App request requires login (HTTP 401)");
+    if (!resp.ok) throw new CampusApiError(`HitAgent App ${action} failed (HTTP ${resp.status})`);
+    return (await resp.json())?.Result ?? {};
+  }
+
+  async listAppCategories() {
+    const cats = (await this.invokeAppAction("ListAppCenterCategory", {}))?.Categories;
+    return Array.isArray(cats) ? cats : [];
+  }
+
+  async listAppCenter({ pageNumber = 1, pageSize = 30, categoryCode = "", search = "" } = {}) {
+    const filter = {};
+    if (categoryCode) filter.CategoryCode = categoryCode;
+    if (search) filter.Search = search;
+    return this.invokeAppAction("ListAppCenter", {
+      ListOpt: { PageNumber: pageNumber, PageSize: pageSize },
+      Filter: filter,
+    });
+  }
+
+  async fetchAppDetail(appId) {
+    return this.invokeAppAction("GetAppCenterDetail", { AppID: String(appId) });
+  }
+
+  async fetchAigwToken(provider = "volc") {
+    const qs = new URLSearchParams({ provider }).toString();
+    const resp = await fetch(`${this.baseUrl}/api/bypass/app/aigw/v1/token?${qs}`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify({ AppKey: "" }),
+    });
+    if (resp.status === 401) throw new SessionExpiredError("HitAgent AIGW token requires login (HTTP 401)");
+    if (!resp.ok) throw new CampusApiError(`HitAgent AIGW token failed (HTTP ${resp.status})`);
+    return String((await resp.json())?.Token ?? "");
+  }
 }
