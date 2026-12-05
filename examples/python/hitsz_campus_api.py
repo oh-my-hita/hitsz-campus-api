@@ -1509,3 +1509,103 @@ class HitAgentClient:
         if not (200 <= status < 300):
             raise CampusApiError(f"HitAgent AIGW token failed (HTTP {status})")
         return str(json.loads(raw).get("Token") or "")
+
+
+class RainClassroomClient:
+    """Reference client for HITSZ institutional Rain Classroom Pro / Xuetang Cloud (course.hitsz.edu.cn)."""
+
+    def __init__(
+        self,
+        base_url: str = "https://course.hitsz.edu.cn",
+        cookie_header: str = "",
+        csrf_token: str = "",
+        university_id: int = 2734,
+        platform_id: int = 3,
+        timeout: float = 15.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header) if cookie_header.strip() else ""
+        self.csrf_token = csrf_token.strip()
+        self.university_id = university_id
+        self.platform_id = platform_id
+        self.timeout = timeout
+
+    def _headers(self, json_body: bool = False) -> Dict[str, str]:
+        hdrs = {
+            "Accept": "application/json, text/plain, */*",
+            "university-id": str(self.university_id),
+            "platform-id": str(self.platform_id),
+            "xtbz": "cloud",
+            "terminal-type": "web",
+            "x-client": "web",
+        }
+        if self.csrf_token:
+            hdrs["X-CSRFToken"] = self.csrf_token
+        if json_body:
+            hdrs["Content-Type"] = "application/json; charset=UTF-8"
+        if self.cookie_header:
+            hdrs["Cookie"] = self.cookie_header
+        return hdrs
+
+    def _get(self, path: str, query: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        params: Dict[str, Any] = {"term": "latest", "uv_id": self.university_id}
+        if query:
+            params.update({k: v for k, v in query.items() if v is not None})
+        qs = urllib.parse.urlencode(params)
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.base_url}{path}?{qs}",
+            headers=self._headers(),
+            timeout=self.timeout,
+        )
+        if status in (401, 403):
+            raise SessionExpiredError(f"RainClassroomPro auth required (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"RainClassroomPro GET {path} failed (HTTP {status})")
+        return json.loads(raw)
+
+    def fetch_university_info(self, host_name: str = "course.hitsz.edu.cn") -> Dict[str, Any]:
+        return self._get("/edu_admin/get_custom_university_info/", {"host_name": host_name, "no_loading": "true"}).get("data", {})
+
+    def fetch_user_basic_info(self) -> Dict[str, Any]:
+        return self._get("/edu_admin/get_user_basic_info/")
+
+    def list_micro_pages(self) -> List[Dict[str, Any]]:
+        data = self._get("/c27/api/v1/home_page_management/micro_page/lists/").get("data", [])
+        return data if isinstance(data, list) else []
+
+    def fetch_classify_list(self, micro_id: int = 250) -> Dict[str, Any]:
+        return self._get("/mooc-api/v1/lms/get_classify_list/", {"micro_id": micro_id, "has_product_classify": 1}).get("data", {})
+
+    def list_products(self, page: int = 1, page_size: int = 10, query: str = "", appid: int = 10000) -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"term": "latest", "uv_id": self.university_id})
+        payload = {"page": page, "page_size": page_size, "appid": appid, "query": query}
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/mooc-api/v1/lms/get_product_list/?{qs}",
+            headers=self._headers(json_body=True),
+            body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"RainClassroomPro get_product_list failed (HTTP {status})")
+        return json.loads(raw).get("data", {})
+
+    def fetch_product_basic_info(self, sign: str) -> Dict[str, Any]:
+        return self._get("/mooc-api/v1/lms/product/get_product_basic_info/", {"sign": sign}).get("data", {})
+
+    def list_product_classrooms(self, sign: str) -> List[Dict[str, Any]]:
+        data = self._get("/mooc-api/v1/lms/product/classroom_list/", {"sign": sign}).get("data", [])
+        return data if isinstance(data, list) else []
+
+    def fetch_course_detail(self, classroom_id: int) -> Dict[str, Any]:
+        return self._get("/mooc-api/v1/lms/product/get_course_detail/", {"cid": classroom_id}).get("data", {})
+
+    def fetch_sku_pay_detail(self, classroom_id: int, sign: str) -> Dict[str, Any]:
+        return self._get("/mooc-api/v1/lms/product/sku_pay_detail/", {"cid": classroom_id, "sign": sign}).get("data", {})
+
+    def fetch_open_video_playurl(self, video_id: str, provider: str = "cc") -> Dict[str, Any]:
+        return self._get(
+            "/api/open/audiovideo/playurl",
+            {"video_id": video_id, "provider": provider, "file_type": 1, "is_single": 0},
+        ).get("data", {})

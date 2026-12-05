@@ -1,0 +1,487 @@
+{
+  "_meta": {
+    "description": "100% synthetic redacted snapshot for HITSZ institutional Rain Classroom Pro / Xuetang Cloud (course.hitsz.edu.cn, uv_id=2734, platform_id=3, xtbz=cloud).",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-05",
+    "phase": "phase-1-public-and-session-probe"
+  },
+  "university_info": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "site_name": "yangtse",
+      "university_id": 2734,
+      "university_name": "哈尔滨工业大学(深圳)",
+      "customized_hostname": "https://course.hitsz.edu.cn",
+      "ykt_host": "changjiang.yuketang.cn",
+      "official_website": "http://www.hitsz.edu.cn/index.html",
+      "current_year_term": "202601",
+      "platform_id": 3,
+      "platform_type": 1,
+      "appid_list": ["xfk", "xbk", "yktpro", "xty"],
+      "login_type_list": [1, 3],
+      "bind_type_list": [1],
+      "register_type": [1],
+      "bind_hint_username": "请输入校内工号/学号",
+      "bind_hint_pwd": "默认密码为工号/学号的后六位。",
+      "download_leaf_attachment": true,
+      "is_continue_study_of_classend": true,
+      "is_forum": true,
+      "is_data_center_open": true,
+      "ai_opened": true,
+      "ai_assistant": false,
+      "knowledge_graph_on": true,
+      "live_cut": true,
+      "self_registered": false,
+      "self_activation": true,
+      "show_app_download": true
+    }
+  },
+  "user_basic_info_unauthenticated": {
+    "msg": "没有获取到任何已登录的用户信息",
+    "login_status": false,
+    "data": "",
+    "success": false
+  },
+  "deepseek_integrated": {
+    "msg": "",
+    "data": {
+      "is_deepseek_integrated": false
+    },
+    "success": true
+  },
+  "deepseek_banner_show": {
+    "msg": "",
+    "data": {
+      "is_deepseek_banner_show": true
+    },
+    "success": true
+  },
+  "portal_style": {
+    "msg": "成功",
+    "data": {
+      "portal_style": 1,
+      "portal_style_theme_color": ""
+    },
+    "success": true
+  },
+  "micro_pages": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "id": 29,
+        "name": "首页",
+        "level": "1",
+        "level_name": "父页面",
+        "platform": 3,
+        "platform_name": "学堂云",
+        "hyperlinks": null,
+        "disable": false,
+        "is_home": true,
+        "is_navigation": true,
+        "page_type": "2",
+        "owner": {
+          "name": "示例管理员",
+          "number": "2026000000"
+        },
+        "top_text_cn": "AI 赋能高等教育，驱动教学变革",
+        "top_text_en": "AI EMPOWERS HIGHER EDUCATION, DRIVES TEACHING INNOVATION"
+      },
+      {
+        "id": 250,
+        "name": "全部课程",
+        "level": "1",
+        "level_name": "父页面",
+        "platform": 3,
+        "platform_name": "学堂云",
+        "hyperlinks": "qbkc",
+        "disable": false,
+        "is_home": false,
+        "is_navigation": true,
+        "page_type": "1",
+        "owner": {
+          "name": "示例管理员",
+          "number": "2026000000"
+        }
+      }
+    ]
+  },
+  "micro_page_details": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "id": 250,
+      "name": "全部课程",
+      "hyperlinks": "qbkc",
+      "is_navigation": true,
+      "template_type": "1",
+      "screening_items": {
+        "id": 30,
+        "is_term": true,
+        "is_classify": true,
+        "is_state_course": true,
+        "is_course_level": true,
+        "is_department": true,
+        "is_class_open": true
+      }
+    }
+  },
+  "navigation_footer": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "id": 137,
+      "is_show_bottom_platform_name": true,
+      "is_show_search_box": true,
+      "is_show_login_button": true,
+      "home_page_is_show": true,
+      "all_courses_is_show": true,
+      "university_info": {
+        "name": "哈尔滨工业大学(深圳)",
+        "address": "深圳市南山区桃源街道深圳大学城哈尔滨工业大学校区"
+      },
+      "customer": [
+        {
+          "id": 10,
+          "order": 1,
+          "title": "咨询电话",
+          "content": "0755-00000000"
+        }
+      ]
+    }
+  },
+  "homepage_modules": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "id": 303,
+        "module_type": 2,
+        "order": 2,
+        "goods_number": 0,
+        "title": "",
+        "title_is_show": false,
+        "status": 1
+      },
+      {
+        "id": 688,
+        "module_type": 4,
+        "order": 4,
+        "goods_number": 8,
+        "title": "推荐课程",
+        "title_is_show": true,
+        "is_all": true,
+        "status": 1
+      }
+    ]
+  },
+  "banners": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "id": 353,
+        "owner": "示例管理员",
+        "banner_type": 0,
+        "cover": "https://qn-next.xuetangx.com/example-banner.jpg",
+        "title": "",
+        "desc": "",
+        "link_type": 2,
+        "hyperlinks": "",
+        "display_time": "2026-09-01 09:00:00",
+        "order": 1,
+        "is_show": true,
+        "module_management": 303
+      }
+    ]
+  },
+  "recommend_classifications": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "id": 746,
+        "name": "课程思政建设与教学设计",
+        "order": 1,
+        "course_count": 0,
+        "course_classification_id": 6625
+      },
+      {
+        "id": 750,
+        "name": "信息技术工具的教学应用",
+        "order": 1,
+        "course_count": 4,
+        "course_classification_id": 6629
+      }
+    ]
+  },
+  "recommended_products": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "id": 292,
+        "product_info": {
+          "id": 700001,
+          "sign": "hitsz-EXAMPLE0000001",
+          "course_sign": "hitsz-EXAMPLE0000001",
+          "course_id": 1000001,
+          "classroom_id": 4000001,
+          "sku_id": 1800001,
+          "name": "高等数学（示例课程）",
+          "course_name": "高等数学（示例课程）",
+          "short_intro": "示例公开课程简介：涵盖函数、极限、导数与积分基础。",
+          "status": "ing",
+          "price": 0.0,
+          "current_price": 0.0,
+          "currency": "RMB",
+          "hits": "2718",
+          "selling_type_sign": 1,
+          "signup_start": "2026-09-01 00:00:00",
+          "cover": "https://qn-next.xuetangx.com/example-course-cover.png",
+          "classify": [
+            {
+              "id": 6196,
+              "name": "数学课"
+            }
+          ],
+          "teacher": {
+            "id": 30001,
+            "name": "王示例",
+            "job_title": "副教授",
+            "intro": "示例教师研究方向说明",
+            "picture": "https://qn-next.xuetangx.com/example-teacher.png"
+          }
+        }
+      }
+    ]
+  },
+  "classify_list": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "classify_list": [
+        { "id": 6355, "order": 1, "name": "信息化平台" },
+        { "id": 6051, "order": 2, "name": "文理通识课" },
+        { "id": 6196, "order": 7, "name": "数学课" },
+        { "id": 6204, "order": 8, "name": "讲座" }
+      ],
+      "status": [
+        { "id": 1, "name": "即将开课" },
+        { "id": 2, "name": "开课中" },
+        { "id": 3, "name": "已结课" }
+      ],
+      "term_list": [
+        { "id": 202601, "name": "2026-2027学年 第一学期" },
+        { "id": 202503, "name": "2025-2026学年 第三学期" },
+        { "id": 202502, "name": "2025-2026学年 第二学期" }
+      ]
+    }
+  },
+  "product_list": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "count": 87,
+      "product_list": [
+        {
+          "id": 700001,
+          "course_id": 1000001,
+          "university_id": 2734,
+          "sign": "hitsz-EXAMPLE0000001",
+          "course_sign": "hitsz-EXAMPLE0000001",
+          "name": "高等数学（示例课程）",
+          "short_intro": "示例公开课程简介：涵盖函数、极限、导数与积分基础。",
+          "sell_type_name": "自主学慕课",
+          "selling_type": 1,
+          "selling_status": 9,
+          "course_platform": 3,
+          "status": 2,
+          "halt": false,
+          "sale": true,
+          "classroom_id": [4000001],
+          "classify": [6196],
+          "classify_name": ["数学课"],
+          "enroll_num_v4": 120,
+          "hits": "2718",
+          "cover": "https://qn-next.xuetangx.com/example-course-cover.png",
+          "teacher": [
+            {
+              "id": 30001,
+              "name": "王示例",
+              "job_title": "副教授"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "product_basic_info": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "id": 700001,
+      "course_id": 1000001,
+      "sign": "hitsz-EXAMPLE0000001",
+      "course_sign": "hitsz-EXAMPLE0000001",
+      "name": "高等数学（示例课程）",
+      "course_name": "高等数学（示例课程）",
+      "short_intro": "示例公开课程简介：涵盖函数、极限、导数与积分基础。",
+      "long_intro": "",
+      "sell_type": "1",
+      "sell_type_name": "自主学慕课",
+      "halt": false,
+      "hits": "2718",
+      "count": 0,
+      "first_classify": "数学课",
+      "classifys": ["数学课"],
+      "hyperlinks": "https://xt-yangtse.rainclassroom.com",
+      "cover": "https://qn-next.xuetangx.com/example-course-cover.png",
+      "trailer": "",
+      "trailer_cover": "https://qn-next.xuetangx.com/example-trailer-cover.png",
+      "org": {
+        "id": 362,
+        "name": "哈尔滨工业大学（深圳）",
+        "name_en": "Harbin Institute of Technology, Shenzhen"
+      },
+      "teacher": {
+        "id": 30001,
+        "name": "王示例",
+        "job_title": "副教授",
+        "intro": "示例教师简介"
+      },
+      "teacher_list": [
+        {
+          "id": 30001,
+          "name": "王示例",
+          "job_title": "副教授",
+          "intro": "示例教师简介"
+        }
+      ]
+    }
+  },
+  "classroom_list": {
+    "msg": "",
+    "success": true,
+    "data": [
+      {
+        "classroom_id": 4000001,
+        "sku_id": 1800001,
+        "classroom_name": "高等数学（示例课程）",
+        "classroom_credit": 5.0,
+        "classroom_hours": 80.0,
+        "course_status": 1,
+        "status": 0,
+        "count": 0,
+        "limit_student_count": 0,
+        "is_train_course": 0,
+        "is_agreement": true,
+        "classroom_enroll_type": false,
+        "enroll_num_status": false,
+        "class_start": 1756656000000.0,
+        "class_end": null,
+        "signup_start": 1756656000000.0,
+        "signup_end": null
+      }
+    ]
+  },
+  "course_detail": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "basic_data": {
+        "id": 1600001,
+        "maker_id": 362,
+        "name": "高等数学（示例课程）",
+        "short_intro": "考试课",
+        "long_intro": "<p>示例课程详细介绍文本。</p>",
+        "credit": 5.0,
+        "hours": 80.0,
+        "trailer": "0123456789ABCDEF0123456789ABCDEF",
+        "extra_info": {
+          "trailer_size": 104857600,
+          "trailer_name": "示例课程导学片.mp4"
+        },
+        "teacher": {
+          "id": 30001,
+          "name": "王示例",
+          "job_title": "副教授",
+          "intro": "示例教师简介"
+        },
+        "teacher_list": [
+          {
+            "id": 30001,
+            "name": "王示例",
+            "job_title": "副教授",
+            "intro": "示例教师简介"
+          }
+        ]
+      },
+      "content_data": []
+    }
+  },
+  "sku_pay_detail": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "product_id": 700001,
+      "class_room": "高等数学（示例课程）",
+      "is_audition": false,
+      "class_start": 1756656000000.0,
+      "class_end": null,
+      "current_sku_id": null,
+      "sku_info": [
+        {
+          "sku_id": 1800001,
+          "name": "免费",
+          "price": 0,
+          "current_price": 0,
+          "status": 12,
+          "leaf_count": 0,
+          "max_study_days": 0,
+          "is_user_joined_sku": false,
+          "serivce_tag": 5,
+          "class_start": 1756656000000.0,
+          "signup_start": 1756656000000.0,
+          "point_discount_info": {
+            "point_discount": false,
+            "has_setting": false
+          }
+        }
+      ],
+      "price_system_info": {
+        "is_audition": false,
+        "is_new_price_system": false,
+        "audition_sku_id": null
+      }
+    }
+  },
+  "train_classes": {
+    "msg": "",
+    "data": [],
+    "success": true
+  },
+  "video_playurl": {
+    "msg": "",
+    "success": true,
+    "data": {
+      "group": "ali",
+      "playurl": {
+        "sources": {
+          "quality20": [
+            "https://ali-cdn.xuetangx.com/example-video-20.mp4?auth_key=example-auth-placeholder"
+          ],
+          "quality10": [
+            "https://ali-cdn.xuetangx.com/example-video-10.mp4?auth_key=example-auth-placeholder"
+          ]
+        }
+      }
+    }
+  },
+  "video_log_track_response": {
+    "message": "success",
+    "code": 0,
+    "success": true
+  }
+}

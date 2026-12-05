@@ -562,6 +562,62 @@ class HitszCampusClient(
         return resp.body
     }
 
+    private fun rainClassroomHeaders(cookieHeader: String = "", csrfToken: String = "", universityId: Int = 2734): Map<String, String> {
+        val headers = linkedMapOf(
+            "Accept" to "application/json, text/plain, */*",
+            "university-id" to universityId.toString(),
+            "platform-id" to "3",
+            "xtbz" to "cloud",
+            "terminal-type" to "web",
+            "x-client" to "web",
+        )
+        if (csrfToken.isNotBlank()) headers["X-CSRFToken"] = csrfToken.trim()
+        if (cookieHeader.isNotBlank()) headers["Cookie"] = sanitizeCookie(cookieHeader)
+        return headers
+    }
+
+    fun fetchRainClassroomUniversityInfo(
+        courseBaseUrl: String = "https://course.hitsz.edu.cn",
+        universityId: Int = 2734,
+    ): String {
+        val resp = get(
+            url = "${courseBaseUrl.trimEnd('/')}/edu_admin/get_custom_university_info/?host_name=course.hitsz.edu.cn&no_loading=true&term=latest&uv_id=$universityId",
+            headers = rainClassroomHeaders(universityId = universityId),
+        )
+        ensureAuthenticated(resp, "RainClassroomPro")
+        return resp.body
+    }
+
+    fun fetchRainClassroomCatalog(
+        courseBaseUrl: String = "https://course.hitsz.edu.cn",
+        page: Int = 1,
+        pageSize: Int = 10,
+        query: String = "",
+        universityId: Int = 2734,
+    ): String {
+        val escaped = query.replace("\\", "\\\\").replace("\"", "\\\"")
+        val resp = postJson(
+            url = "${courseBaseUrl.trimEnd('/')}/mooc-api/v1/lms/get_product_list/?term=latest&uv_id=$universityId",
+            jsonBody = """{"page":$page,"page_size":$pageSize,"appid":10000,"query":"$escaped"}""",
+            headers = rainClassroomHeaders(universityId = universityId),
+        )
+        ensureAuthenticated(resp, "RainClassroomPro")
+        return resp.body
+    }
+
+    fun fetchRainClassroomCourseDetail(
+        courseBaseUrl: String = "https://course.hitsz.edu.cn",
+        classroomId: Long,
+        universityId: Int = 2734,
+    ): String {
+        val resp = get(
+            url = "${courseBaseUrl.trimEnd('/')}/mooc-api/v1/lms/product/get_course_detail/?cid=$classroomId&term=latest&uv_id=$universityId",
+            headers = rainClassroomHeaders(universityId = universityId),
+        )
+        ensureAuthenticated(resp, "RainClassroomPro")
+        return resp.body
+    }
+
     fun fetchEasExams(baseUrl: String, cookieHeader: String, yearCode: String = "", termCode: String = ""): String {
         val form = linkedMapOf<String, String>()
         if (yearCode.isNotBlank()) form["xn"] = yearCode

@@ -89,6 +89,10 @@
     {
       "url": "https://agent.hit.edu.cn",
       "description": "HIT Intelligent Agent Platform (HiAgent / Volcengine TOP RPC-over-HTTP + NestJS BFF)"
+    },
+    {
+      "url": "https://course.hitsz.edu.cn",
+      "description": "HITSZ Institutional Rain Classroom Pro / Xuetang Cloud (university_id=2734, platform_id=3, xtbz=cloud)"
     }
   ],
   "tags": [
@@ -151,6 +155,10 @@
     {
       "name": "HitAgent",
       "description": "HIT Intelligent Agent Platform (agent.hit.edu.cn / HiAgent public config, CSRF bootstrap & CAS SSO discovery)"
+    },
+    {
+      "name": "RainClassroomPro",
+      "description": "HITSZ institutional Rain Classroom Pro / Xuetang Cloud (course.hitsz.edu.cn) public portal, course catalog, classroom detail, open video playurl & session check APIs"
     }
   ],
   "components": {
@@ -165,6 +173,12 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Token issued by POST /prod-api/cas/auth/callback alongside clientid."
+      },
+      "RainClassroomSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid",
+        "description": "Optional Django sessionid + csrftoken cookies on course.hitsz.edu.cn (paired with X-CSRFToken, university-id: 2734, platform-id: 3, xtbz: cloud headers)."
       }
     },
     "schemas": {
@@ -958,6 +972,212 @@
             "description": "Short-lived HS256 JWT (1h TTL) scoped to tenant_id for Volcengine AI Gateway"
           }
         }
+      },
+      "YktEnvelopeBase": {
+        "type": "object",
+        "properties": {
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "YktTeacherSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "org_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "department_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "YktCourseProductSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "university_id": {
+            "type": "integer"
+          },
+          "sign": {
+            "type": "string"
+          },
+          "course_sign": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_intro": {
+            "type": "string"
+          },
+          "sell_type_name": {
+            "type": "string"
+          },
+          "selling_type": {
+            "type": "integer"
+          },
+          "selling_status": {
+            "type": "integer"
+          },
+          "course_platform": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "halt": {
+            "type": "boolean"
+          },
+          "sale": {
+            "type": "boolean"
+          },
+          "classroom_id": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "classify": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "classify_name": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enroll_num_v4": {
+            "type": "integer"
+          },
+          "hits": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string"
+          },
+          "teacher": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YktTeacherSummary"
+            }
+          }
+        }
+      },
+      "YktClassroomItem": {
+        "type": "object",
+        "properties": {
+          "classroom_id": {
+            "type": "integer"
+          },
+          "sku_id": {
+            "type": "integer"
+          },
+          "classroom_name": {
+            "type": "string"
+          },
+          "classroom_short_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classroom_credit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "classroom_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "course_status": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "limit_student_count": {
+            "type": "integer"
+          },
+          "is_train_course": {
+            "type": "integer"
+          },
+          "is_agreement": {
+            "type": "boolean"
+          },
+          "classroom_enroll_type": {
+            "type": "boolean"
+          },
+          "enroll_num_status": {
+            "type": "boolean"
+          },
+          "class_start": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "class_end": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "signup_start": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "signup_end": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -1009,6 +1229,55 @@
               }
             }
           }
+        }
+      }
+    },
+    "parameters": {
+      "YktTermQuery": {
+        "name": "term",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "latest"
+        },
+        "description": "Term selector (default: latest)."
+      },
+      "YktUvIdQuery": {
+        "name": "uv_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 2734
+        },
+        "description": "University tenant ID (2734 = Harbin Institute of Technology, Shenzhen)."
+      },
+      "YktUniversityHeader": {
+        "name": "university-id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "2734"
+        }
+      },
+      "YktPlatformHeader": {
+        "name": "platform-id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "3"
+        }
+      },
+      "YktXtbzHeader": {
+        "name": "xtbz",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "cloud"
         }
       }
     }
@@ -5850,6 +6119,2332 @@
           },
           "403": {
             "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/edu_admin/get_custom_university_info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetCustomUniversityInfo",
+        "summary": "Fetch HITSZ institutional Rain Classroom Pro tenant metadata",
+        "x-summary-zh": "获取哈工大（深圳）机构版雨课堂 Pro 租户配置与登录方式（uv_id=2734）",
+        "x-verification-status": "live-verified",
+        "description": "Backed by blended-learning-rain-django-http.yangtse. Returns university_id=2734, ykt_host=changjiang.yuketang.cn, current_year_term, login_type_list, bind_type_list, AI and knowledge-graph feature flags.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "host_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "course.hitsz.edu.cn"
+            }
+          },
+          {
+            "name": "no_loading",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "site_name": {
+                          "type": "string"
+                        },
+                        "university_id": {
+                          "type": "integer"
+                        },
+                        "university_name": {
+                          "type": "string"
+                        },
+                        "customized_hostname": {
+                          "type": "string"
+                        },
+                        "ykt_host": {
+                          "type": "string"
+                        },
+                        "official_website": {
+                          "type": "string"
+                        },
+                        "current_year_term": {
+                          "type": "string"
+                        },
+                        "platform_id": {
+                          "type": "integer"
+                        },
+                        "platform_type": {
+                          "type": "integer"
+                        },
+                        "appid_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "login_type_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "bind_type_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "register_type": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "bind_hint_username": {
+                          "type": "string"
+                        },
+                        "bind_hint_pwd": {
+                          "type": "string"
+                        },
+                        "download_leaf_attachment": {
+                          "type": "boolean"
+                        },
+                        "is_continue_study_of_classend": {
+                          "type": "boolean"
+                        },
+                        "is_forum": {
+                          "type": "boolean"
+                        },
+                        "is_data_center_open": {
+                          "type": "boolean"
+                        },
+                        "ai_opened": {
+                          "type": "boolean"
+                        },
+                        "ai_assistant": {
+                          "type": "boolean"
+                        },
+                        "knowledge_graph_on": {
+                          "type": "boolean"
+                        },
+                        "live_cut": {
+                          "type": "boolean"
+                        },
+                        "self_registered": {
+                          "type": "boolean"
+                        },
+                        "self_activation": {
+                          "type": "boolean"
+                        },
+                        "show_app_download": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/edu_admin/get_user_basic_info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetUserBasicInfo",
+        "summary": "Check Rain Classroom Pro session status and basic user profile",
+        "x-summary-zh": "检查雨课堂 Pro 当前登录态与用户基础信息（未登录返回 login_status=false）",
+        "x-verification-status": "live-verified",
+        "description": "Unauthenticated requests return HTTP 200 with success=false, login_status=false, data=''. Authenticated sessions return login_status=true with user identity fields.",
+        "security": [
+          {},
+          {
+            "RainClassroomSessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "user_id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "school_number": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "login_status": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/edu_admin/platform/ai_config/deepseek_banner/is_deepseek_integrated/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktIsDeepseekIntegrated",
+        "summary": "Check whether DeepSeek AI integration is enabled for this university",
+        "x-summary-zh": "查询机构版雨课堂是否已接入 DeepSeek AI 能力",
+        "x-verification-status": "live-verified",
+        "description": "Returns boolean flag data.is_deepseek_integrated for tenant uv_id=2734.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "is_deepseek_integrated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/edu_admin/platform/ai_config/deepseek_banner/is_deepseek_banner_show/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktIsDeepseekBannerShow",
+        "summary": "Check whether DeepSeek AI promotional banner should be displayed",
+        "x-summary-zh": "查询雨课堂门户是否展示 DeepSeek 推广横幅",
+        "x-verification-status": "live-verified",
+        "description": "Returns boolean flag data.is_deepseek_banner_show for tenant uv_id=2734.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "is_deepseek_banner_show": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/train_platform/v1/classroom/train_classes/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetClassroomTrainClasses",
+        "summary": "List training classes attached to a Rain Classroom course session",
+        "x-summary-zh": "查询指定雨课堂班次关联的培训班列表",
+        "x-verification-status": "live-verified",
+        "description": "Returns associated training classes (often an empty array for regular academic MOOCs).",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "classroom_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Classroom / course run ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/api/open/audiovideo/playurl": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetOpenAudioVideoPlayUrl",
+        "summary": "Resolve signed CDN MP4 playback URLs for open course trailer/preview videos",
+        "x-summary-zh": "解析公开课程导学片/预告视频的签名 CDN 播放地址（quality20 / quality10）",
+        "x-verification-status": "live-verified",
+        "description": "Backed by blended-learning-rain-django-http.yangtse. Takes a trailer/video hash (e.g. from get_course_detail.data.basic_data.trailer) and returns time-limited Alibaba CDN MP4 URLs.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "video_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32-char uppercase hex video ID (CC/XuetangX)."
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cc"
+            }
+          },
+          {
+            "name": "file_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "is_single",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Client epoch timestamp in milliseconds."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "type": "string",
+                          "description": "CDN provider group (e.g. ali)."
+                        },
+                        "playurl": {
+                          "type": "object",
+                          "properties": {
+                            "sources": {
+                              "type": "object",
+                              "properties": {
+                                "quality20": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "quality10": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/portal_style/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetPortalStyle",
+        "summary": "Fetch Rain Classroom Pro portal theme and style settings",
+        "x-summary-zh": "获取雨课堂 Pro 机构门户主题样式配置",
+        "x-verification-status": "live-verified",
+        "description": "Backed by courseware27-gunicorn-http.yangtse.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "portal_style": {
+                          "type": "integer"
+                        },
+                        "portal_style_theme_color": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/micro_page/lists/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktListMicroPages",
+        "summary": "List configured portal micro-pages (home, all courses, faculty dev, etc.)",
+        "x-summary-zh": "获取门户微页面列表（首页、全部课程、教师发展、一流课程申报）",
+        "x-verification-status": "live-verified",
+        "description": "Returns all CMS micro-pages for uv_id=2734 (e.g., 29=首页, 250=全部课程, 3104=教师发展, 3748=一流课程申报).",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "level": {
+                            "type": "string"
+                          },
+                          "level_name": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "integer"
+                          },
+                          "platform_name": {
+                            "type": "string"
+                          },
+                          "hyperlinks": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "disable": {
+                            "type": "boolean"
+                          },
+                          "is_home": {
+                            "type": "boolean"
+                          },
+                          "is_navigation": {
+                            "type": "boolean"
+                          },
+                          "page_type": {
+                            "type": "string"
+                          },
+                          "template_type": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "top_text_cn": {
+                            "type": "string"
+                          },
+                          "top_text_en": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/micro_page/{micro_page_id}/details/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetMicroPageDetails",
+        "summary": "Fetch micro-page details and enabled course screening filter toggles",
+        "x-summary-zh": "获取指定微页面详情与课程列表筛选开关配置",
+        "x-verification-status": "live-verified",
+        "description": "Returns micro-page metadata and screening_items flags (is_term, is_classify, is_course_level, is_department, is_class_open).",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "micro_page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Micro-page ID (e.g. 250 for all courses)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "hyperlinks": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_navigation": {
+                          "type": "boolean"
+                        },
+                        "template_type": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "screening_items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "is_term": {
+                              "type": "boolean"
+                            },
+                            "is_classify": {
+                              "type": "boolean"
+                            },
+                            "is_state_course": {
+                              "type": "boolean"
+                            },
+                            "is_course_level": {
+                              "type": "boolean"
+                            },
+                            "is_department": {
+                              "type": "boolean"
+                            },
+                            "is_class_open": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/navigation/configuration/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetNavigationConfiguration",
+        "summary": "Fetch portal header or footer navigation configuration",
+        "x-summary-zh": "获取门户顶部（position=1）或底部（position=2）导航与校方联系配置",
+        "x-verification-status": "live-verified",
+        "description": "position=1 returns top navigation bar settings; position=2 returns footer logo, campus address and contact entries.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "micro_page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "default": 29
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "style": {
+                          "type": "string"
+                        },
+                        "is_show_login_button": {
+                          "type": "boolean"
+                        },
+                        "is_show_search_box": {
+                          "type": "boolean"
+                        },
+                        "home_page_is_show": {
+                          "type": "boolean"
+                        },
+                        "all_courses_is_show": {
+                          "type": "boolean"
+                        },
+                        "logo": {
+                          "type": "string"
+                        },
+                        "university_info": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "address": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "customer": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "content": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/module_management/modules/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktListMicroPageModules",
+        "summary": "List ordered content modules for a portal micro-page",
+        "x-summary-zh": "获取指定微页面的模块编排列表（轮播图、推荐课程、教师发展栏目等）",
+        "x-verification-status": "live-verified",
+        "description": "For micro_page=29 returns banner module 303 and recommended courses module 688; for micro_page=3104 returns module 2483.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "micro_page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "module_type": {
+                            "type": "integer"
+                          },
+                          "order": {
+                            "type": "integer"
+                          },
+                          "goods_number": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "title_is_show": {
+                            "type": "boolean"
+                          },
+                          "is_all": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/banner/info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetPortalBanners",
+        "summary": "Fetch carousel banners for a portal banner module",
+        "x-summary-zh": "获取门户首页轮播图配置列表",
+        "x-verification-status": "live-verified",
+        "description": "Returns ordered banner images and link metadata for module_id (e.g. 303).",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "platform_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "module_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "banner_type": {
+                            "type": "integer"
+                          },
+                          "cover": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "desc": {
+                            "type": "string"
+                          },
+                          "link_type": {
+                            "type": "integer"
+                          },
+                          "hyperlinks": {
+                            "type": "string"
+                          },
+                          "display_time": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "type": "integer"
+                          },
+                          "is_show": {
+                            "type": "boolean"
+                          },
+                          "module_management": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/pro_recommend_course_classification/info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetRecommendCourseClassifications",
+        "summary": "List recommended course sub-classifications under a portal module",
+        "x-summary-zh": "获取指定推荐模块下的课程子分类列表（如教师教学能力提升分类）",
+        "x-verification-status": "live-verified",
+        "description": "Returns classification tabs (id, name, course_count, course_classification_id) for module_management.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "module_management",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "type": "integer"
+                          },
+                          "course_count": {
+                            "type": "integer"
+                          },
+                          "course_classification_id": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/c27/api/v1/home_page_management/pro_recommended_classification_product/info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetRecommendedProducts",
+        "summary": "List recommended course cards for a homepage module or classification tab",
+        "x-summary-zh": "获取首页推荐课程卡片或指定分类下的推荐课程列表",
+        "x-verification-status": "live-verified",
+        "description": "Accepts either module_management (e.g. 688 on homepage) or recommended_course_classification (e.g. 746 on faculty-dev page).",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "module_management",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "recommended_course_classification",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "product_info": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "sign": {
+                                "type": "string"
+                              },
+                              "course_sign": {
+                                "type": "string"
+                              },
+                              "course_id": {
+                                "type": "integer"
+                              },
+                              "classroom_id": {
+                                "type": "integer"
+                              },
+                              "sku_id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "course_name": {
+                                "type": "string"
+                              },
+                              "short_intro": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "current_price": {
+                                "type": "number"
+                              },
+                              "currency": {
+                                "type": "string"
+                              },
+                              "hits": {
+                                "type": "string"
+                              },
+                              "cover": {
+                                "type": "string"
+                              },
+                              "teacher": {
+                                "$ref": "#/components/schemas/YktTeacherSummary"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/get_classify_list/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetClassifyList",
+        "summary": "Fetch course catalog classifications, status enums, and 22 academic terms",
+        "x-summary-zh": "获取全部课程页分类字典、开课状态枚举与历史学期列表（201901–202601）",
+        "x-verification-status": "live-verified",
+        "description": "Backed by new-xuetangx-http.yangtse. Returns classify_list, status (1/2/3), and term_list for micro_id=250.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "micro_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 250
+            }
+          },
+          {
+            "name": "has_product_classify",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "classify_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "term_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/get_product_list/": {
+      "post": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktListProducts",
+        "summary": "Search and paginate the institutional MOOC/SPOC public course catalog",
+        "x-summary-zh": "分页检索哈工大（深圳）机构版雨课堂公开课程目录（共 87 门课）",
+        "x-verification-status": "live-verified",
+        "description": "Backed by new-xuetangx-http.yangtse. Accepts JSON body {page, page_size, appid: 10000, query} and optional classification/status/term filters.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "product_list": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/YktCourseProductSummary"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "default": 10
+                  },
+                  "appid": {
+                    "type": "integer",
+                    "default": 10000
+                  },
+                  "query": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "classify_id": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "integer"
+                  },
+                  "term_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "page",
+                  "page_size",
+                  "appid"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/product/get_product_basic_info/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetProductBasicInfo",
+        "summary": "Fetch basic metadata for a public course product by sign",
+        "x-summary-zh": "按课程标识 sign 获取公开课程基础元数据、主讲教师与浏览量",
+        "x-verification-status": "live-verified",
+        "description": "Returns course_id, product id, sign, short_intro, sell_type_name, org, teacher, teacher_list, classifys, hits and cover.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "sign",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Course product sign (e.g. hitsz-EXAMPLE0000001)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "course_id": {
+                          "type": "integer"
+                        },
+                        "sign": {
+                          "type": "string"
+                        },
+                        "course_sign": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "course_name": {
+                          "type": "string"
+                        },
+                        "short_intro": {
+                          "type": "string"
+                        },
+                        "long_intro": {
+                          "type": "string"
+                        },
+                        "sell_type": {
+                          "type": "string"
+                        },
+                        "sell_type_name": {
+                          "type": "string"
+                        },
+                        "halt": {
+                          "type": "boolean"
+                        },
+                        "hits": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "first_classify": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "classifys": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "hyperlinks": {
+                          "type": "string"
+                        },
+                        "cover": {
+                          "type": "string"
+                        },
+                        "trailer": {
+                          "type": "string"
+                        },
+                        "trailer_cover": {
+                          "type": "string"
+                        },
+                        "org": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "name_en": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "teacher": {
+                          "$ref": "#/components/schemas/YktTeacherSummary"
+                        },
+                        "teacher_list": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/YktTeacherSummary"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/product/classroom_list/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetProductClassroomList",
+        "summary": "List available classroom runs for a course sign",
+        "x-summary-zh": "按课程标识 sign 获取该课程下的开课班次（classroom_id / sku_id / 学分学时）",
+        "x-verification-status": "live-verified",
+        "description": "Returns classroom_id, sku_id, classroom_credit, classroom_hours, course_status, class_start and signup_start.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "sign",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/YktClassroomItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/product/get_course_detail/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetCourseDetail",
+        "summary": "Fetch detailed course syllabus HTML, credits, hours, and trailer video ID by classroom ID",
+        "x-summary-zh": "按班次 ID (cid) 获取课程详细介绍 HTML、学分学时与导学片视频 ID",
+        "x-verification-status": "live-verified",
+        "description": "Returns basic_data (including trailer video_id used by /api/open/audiovideo/playurl) and content_data.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "cid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Classroom ID returned by classroom_list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "basic_data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "maker_id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "short_intro": {
+                              "type": "string"
+                            },
+                            "long_intro": {
+                              "type": "string"
+                            },
+                            "credit": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "hours": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "trailer": {
+                              "type": "string"
+                            },
+                            "extra_info": {
+                              "type": "object",
+                              "properties": {
+                                "trailer_size": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "trailer_name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            },
+                            "teacher": {
+                              "$ref": "#/components/schemas/YktTeacherSummary"
+                            },
+                            "teacher_list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/YktTeacherSummary"
+                              }
+                            }
+                          }
+                        },
+                        "content_data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/mooc-api/v1/lms/product/sku_pay_detail/": {
+      "get": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktGetSkuPayDetail",
+        "summary": "Fetch SKU enrollment pricing, status, and join state for a classroom",
+        "x-summary-zh": "查询指定班次与课程的 SKU 报名状态、价格（免费/付费）与开放时间",
+        "x-verification-status": "live-verified",
+        "description": "Returns product_id, class_room, is_audition, current_sku_id and sku_info items including is_user_joined_sku.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/YktTermQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUvIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/YktUniversityHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktPlatformHeader"
+          },
+          {
+            "$ref": "#/components/parameters/YktXtbzHeader"
+          },
+          {
+            "name": "cid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sign",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rain Classroom Pro JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "product_id": {
+                          "type": "integer"
+                        },
+                        "class_room": {
+                          "type": "string"
+                        },
+                        "is_audition": {
+                          "type": "boolean"
+                        },
+                        "class_start": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "class_end": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "current_sku_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "sku_info": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sku_id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "current_price": {
+                                "type": "number"
+                              },
+                              "status": {
+                                "type": "integer"
+                              },
+                              "leaf_count": {
+                                "type": "integer"
+                              },
+                              "is_user_joined_sku": {
+                                "type": "boolean"
+                              },
+                              "class_start": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "signup_start": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/video-log/log/track/": {
+      "post": {
+        "tags": [
+          "RainClassroomPro"
+        ],
+        "operationId": "yktPostVideoLogTrack",
+        "summary": "Submit frontend page_view analytics telemetry event",
+        "x-summary-zh": "上报雨课堂门户前端页面访问埋点事件（仅记录协议，非业务查询必需）",
+        "x-verification-status": "live-verified",
+        "description": "Backed by video-log-http.yangtse. Frontend telemetry endpoint called on route changes. Read-only API clients do not need to call this endpoint.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uip": {
+                    "type": "string"
+                  },
+                  "ts_ms": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "platform": {
+                        "type": "integer",
+                        "default": 3
+                      },
+                      "terminal_type": {
+                        "type": "string",
+                        "default": "Web"
+                      },
+                      "time": {
+                        "type": "integer"
+                      },
+                      "language": {
+                        "type": "string",
+                        "default": "zh_CN"
+                      },
+                      "original_id": {
+                        "type": "string"
+                      },
+                      "distinct_id": {
+                        "type": "string"
+                      },
+                      "event": {
+                        "type": "string",
+                        "default": "page_view"
+                      },
+                      "properties": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "data",
+                  "ts_ms"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Telemetry accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
           }
         }
       }

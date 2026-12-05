@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**342 条唯一路径**、**350 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**363 条唯一路径**、**371 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 98 | 102 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 119 | 123 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
@@ -268,7 +268,7 @@
 
 - **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn` / `https://net.hitsz.edu.cn` / `https://net.hitsz.edu.cn:8800` / `http://10.248.98.2` / `https://agent.hit.edu.cn`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn` / `https://net.hitsz.edu.cn` / `https://net.hitsz.edu.cn:8800` / `http://10.248.98.2` / `https://agent.hit.edu.cn` / `https://course.hitsz.edu.cn`
 
 ### 统一身份认证个人中心 (`ids.hit.edu.cn/personalInfo`)
 
@@ -391,7 +391,7 @@
 | --- | --- | --- | --- | --- |
 | `POST` | `/hgdrcm/a/casStu/payList` | `CasServiceCookie` | 已确认 | 查询学费系统历史缴费记录 HTML（严格只读） |
 
-### CareerEmployment
+### 就业信息网公开接口 (`job.hitsz.edu.cn`)
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
@@ -403,7 +403,7 @@
 | `POST` | `/zhxy-szxszyfzpt/listTwxx` | 公开 / 见文档 | 已确认 | 获取就业网首页图文资讯列表（公开免登录） |
 | `POST` | `/zhxy-szxszyfzpt/getLbtxx` | 公开 / 见文档 | 已确认 | 获取就业网首页轮播图配置列表（lmlxdm=0，公开免登录） |
 
-### CampusNetworkSrun
+### 深澜校园网认证与 8800 自助服务台 (`net.hitsz.edu.cn`)
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
@@ -432,7 +432,7 @@
 | `GET` | `/faults` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台校园网故障报修记录列表 HTML |
 | `GET` | `/user/mac-auth` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台无感知/MAC 认证设备管理页 HTML |
 
-### HitAgent
+### 哈工大智能体开发平台 (`agent.hit.edu.cn` / HiAgent)
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
@@ -446,6 +446,32 @@
 | `GET` | `/api/auth/callback` | 公开 / 见文档 | 已确认 | 用 CAS ticket 换取哈工大智能体平台已认证会话 Cookie 并 302 跳转 |
 | `POST` | `/api/bypass/app/aigw/v1/token` | 公开 / 见文档 | 已确认 | 签发火山引擎 AI Gateway 短期 HS256 JWT 令牌（provider=volc） |
 | `POST` | `/api/app` | 公开 / 见文档 | 已确认 | 调用 HiAgent 智能体广场 TOP-RPC（ListAppCenterCategory / ListAppCenter / GetAppCenterDetail / GetAppCenterLastConversation / GetAppHTTPURL 等） |
+
+### 机构定制版雨课堂 Pro / 学堂云 (`course.hitsz.edu.cn`)
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/edu_admin/get_custom_university_info/` | 公开 / 见文档 | 已确认 | 获取哈工大（深圳）机构版雨课堂 Pro 租户配置与登录方式（uv_id=2734） |
+| `GET` | `/edu_admin/get_user_basic_info/` | `RainClassroomSessionCookie` | 已确认 | 检查雨课堂 Pro 当前登录态与用户基础信息（未登录返回 login_status=false） |
+| `GET` | `/edu_admin/platform/ai_config/deepseek_banner/is_deepseek_integrated/` | 公开 / 见文档 | 已确认 | 查询机构版雨课堂是否已接入 DeepSeek AI 能力 |
+| `GET` | `/edu_admin/platform/ai_config/deepseek_banner/is_deepseek_banner_show/` | 公开 / 见文档 | 已确认 | 查询雨课堂门户是否展示 DeepSeek 推广横幅 |
+| `GET` | `/train_platform/v1/classroom/train_classes/` | 公开 / 见文档 | 已确认 | 查询指定雨课堂班次关联的培训班列表 |
+| `GET` | `/api/open/audiovideo/playurl` | 公开 / 见文档 | 已确认 | 解析公开课程导学片/预告视频的签名 CDN 播放地址（quality20 / quality10） |
+| `GET` | `/c27/api/v1/home_page_management/portal_style/` | 公开 / 见文档 | 已确认 | 获取雨课堂 Pro 机构门户主题样式配置 |
+| `GET` | `/c27/api/v1/home_page_management/micro_page/lists/` | 公开 / 见文档 | 已确认 | 获取门户微页面列表（首页、全部课程、教师发展、一流课程申报） |
+| `GET` | `/c27/api/v1/home_page_management/micro_page/{micro_page_id}/details/` | 公开 / 见文档 | 已确认 | 获取指定微页面详情与课程列表筛选开关配置 |
+| `GET` | `/c27/api/v1/home_page_management/navigation/configuration/` | 公开 / 见文档 | 已确认 | 获取门户顶部（position=1）或底部（position=2）导航与校方联系配置 |
+| `GET` | `/c27/api/v1/home_page_management/module_management/modules/` | 公开 / 见文档 | 已确认 | 获取指定微页面的模块编排列表（轮播图、推荐课程、教师发展栏目等） |
+| `GET` | `/c27/api/v1/home_page_management/banner/info/` | 公开 / 见文档 | 已确认 | 获取门户首页轮播图配置列表 |
+| `GET` | `/c27/api/v1/home_page_management/pro_recommend_course_classification/info/` | 公开 / 见文档 | 已确认 | 获取指定推荐模块下的课程子分类列表（如教师教学能力提升分类） |
+| `GET` | `/c27/api/v1/home_page_management/pro_recommended_classification_product/info/` | 公开 / 见文档 | 已确认 | 获取首页推荐课程卡片或指定分类下的推荐课程列表 |
+| `GET` | `/mooc-api/v1/lms/get_classify_list/` | 公开 / 见文档 | 已确认 | 获取全部课程页分类字典、开课状态枚举与历史学期列表（201901–202601） |
+| `POST` | `/mooc-api/v1/lms/get_product_list/` | 公开 / 见文档 | 已确认 | 分页检索哈工大（深圳）机构版雨课堂公开课程目录（共 87 门课） |
+| `GET` | `/mooc-api/v1/lms/product/get_product_basic_info/` | 公开 / 见文档 | 已确认 | 按课程标识 sign 获取公开课程基础元数据、主讲教师与浏览量 |
+| `GET` | `/mooc-api/v1/lms/product/classroom_list/` | 公开 / 见文档 | 已确认 | 按课程标识 sign 获取该课程下的开课班次（classroom_id / sku_id / 学分学时） |
+| `GET` | `/mooc-api/v1/lms/product/get_course_detail/` | 公开 / 见文档 | 已确认 | 按班次 ID (cid) 获取课程详细介绍 HTML、学分学时与导学片视频 ID |
+| `GET` | `/mooc-api/v1/lms/product/sku_pay_detail/` | 公开 / 见文档 | 已确认 | 查询指定班次与课程的 SKU 报名状态、价格（免费/付费）与开放时间 |
+| `POST` | `/video-log/log/track/` | 公开 / 见文档 | 已确认 | 上报雨课堂门户前端页面访问埋点事件（仅记录协议，非业务查询必需） |
 
 ---
 

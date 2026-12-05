@@ -176,3 +176,51 @@ export class PublicCampusClient {
   fetchAcademicLectures(): Promise<Array<{ path: string; title: string }>>;
   fetchYouduDownloadInfo(): Promise<Record<string, unknown>>;
 }
+
+export class JobHitszClient {
+  constructor(baseUrl?: string);
+  fetchNotices(): Promise<Array<Record<string, unknown>>>;
+  fetchRecruitments(jobType?: string): Promise<Array<Record<string, unknown>>>;
+  fetchCampusTalksByMonth(yearMonth: string): Promise<Record<string, unknown>>;
+}
+
+export class CampusNetSrunClient {
+  constructor(portalBaseUrl?: string, selfServiceBaseUrl?: string, cookieHeader?: string);
+  static unwrapJsonp(raw: string): Record<string, unknown>;
+  static parseHomeOnlineDevices(html: string): { csrfToken: string; devices: Array<Record<string, string>> };
+  fetchOnlineStatus(callback?: string): Promise<Record<string, unknown>>;
+  fetchChallenge(username: string, ip?: string, callback?: string): Promise<Record<string, unknown>>;
+  fetchSelfServiceDevices(): Promise<{ csrfToken: string; devices: Array<Record<string, string>> }>;
+  kickDevice(onlineId: string, userMac: string, csrfToken: string): Promise<number>;
+}
+
+export class HitAgentClient {
+  constructor(baseUrl?: string, cookieHeader?: string, csrfToken?: string);
+  fetchPlatformConfig(): Promise<Record<string, unknown>>;
+  checkLogin(): Promise<Record<string, unknown>>;
+  invokeIamAction(action: string, payload?: Record<string, unknown>, version?: string): Promise<Record<string, unknown>>;
+  checkForceSso(tenantName?: string): Promise<boolean>;
+  listTenantIdps(tenantName?: string, limit?: number, offset?: number): Promise<Array<Record<string, unknown>>>;
+  initiateCasLogin(idpId?: string, redirectUrl?: string): Promise<string>;
+  fetchSelfInfo(): Promise<Record<string, unknown>>;
+  createPersonalWorkspace(): Promise<string>;
+  invokeAppAction(action: string, payload?: Record<string, unknown>, version?: string): Promise<Record<string, unknown>>;
+  listAppCategories(): Promise<Array<Record<string, unknown>>>;
+  listAppCenter(opts?: { pageNumber?: number; pageSize?: number; categoryCode?: string; search?: string }): Promise<Record<string, unknown>>;
+  fetchAppDetail(appId: string): Promise<Record<string, unknown>>;
+  fetchAigwToken(provider?: string): Promise<string>;
+}
+
+export class RainClassroomClient {
+  constructor(baseUrl?: string, cookieHeader?: string, csrfToken?: string, universityId?: number, platformId?: number);
+  fetchUniversityInfo(hostName?: string): Promise<Record<string, unknown>>;
+  fetchUserBasicInfo(): Promise<Record<string, unknown>>;
+  listMicroPages(): Promise<Array<Record<string, unknown>>>;
+  fetchClassifyList(microId?: number): Promise<Record<string, unknown>>;
+  listProducts(opts?: { page?: number; pageSize?: number; query?: string; appid?: number }): Promise<Record<string, unknown>>;
+  fetchProductBasicInfo(sign: string): Promise<Record<string, unknown>>;
+  listProductClassrooms(sign: string): Promise<Array<Record<string, unknown>>>;
+  fetchCourseDetail(classroomId: number): Promise<Record<string, unknown>>;
+  fetchSkuPayDetail(classroomId: number, sign: string): Promise<Record<string, unknown>>;
+  fetchOpenVideoPlayurl(videoId: string, provider?: string): Promise<Record<string, unknown>>;
+}
