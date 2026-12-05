@@ -1,0 +1,94 @@
+{
+  "envJs": "window.__HIA_ENV__={};\nwindow.__HIA_ENV__.BASENAME=\"\";\n",
+  "platformConfig": {
+    "ResponseMetadata": {
+      "Service": "",
+      "Version": ""
+    },
+    "Result": {
+      "Config": {
+        "INDEX_DB_TTL": "604800000",
+        "IS_GM": "false",
+        "SLOTS": []
+      },
+      "Env": {
+        "BASENAME": "",
+        "OPEN_SANDBOX": true,
+        "TIMEOUT": 100000,
+        "USE_SSO": true,
+        "TENANT_MODE": "single",
+        "DEFAULT_TENANT": "dev",
+        "IS_FORCE_SSO": true,
+        "PLATFORM": "tenant",
+        "REDIRECT_URL": "/product/llm",
+        "CAPTCHA_ENABLED": true,
+        "TOOL_MAX_DOWNLOAD_SIZE": 52428800,
+        "MAX_TRACE_SPAN_COUNT": 20000,
+        "ENABLE_IS_ANONYMOUS": true
+      },
+      "Setting": {
+        "name": "custom_tenant",
+        "tab_title": "哈尔滨工业大学智能体开发平台",
+        "en_tab_title": "HiAgent",
+        "slogan_title": "HiAgent",
+        "about_text": ""
+      }
+    }
+  },
+  "checkLoginAnonymous": {
+    "ResponseMetadata": {
+      "Service": "",
+      "Version": ""
+    },
+    "Result": {}
+  },
+  "checkForceSso": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-id-0001",
+      "Action": "CheckForceSSO",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "ForceSSO": true
+    }
+  },
+  "listTenantIdp": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-id-0002",
+      "Action": "ListTenantIDP",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "Limit": 10,
+      "Offset": 0,
+      "Total": 1,
+      "List": [
+        {
+          "Id": "idp-example-001",
+          "Name": "cas-sso",
+          "IDPType": "cas",
+          "TenantName": "dev",
+          "Status": 1,
+          "URL": "https://ids.hit.edu.cn/authserver/login"
+        }
+      ]
+    }
+  },
+  "loginScheme": {
+    "ResponseMetadata": {
+      "RequestId": "example-req-id-0003",
+      "Action": "GetConfigValue",
+      "Version": "2024-12-25",
+      "Service": "iam",
+      "Region": "cn-north-1"
+    },
+    "Result": {
+      "Value": "{\"PasswordLengthLowBound\":8,\"ExpiredDurationTime\":86400,\"LoginFailedCount\":3,\"LoginLockoutTime\":30}",
+      "Version": 20260901110453696
+    }
+  }
+}

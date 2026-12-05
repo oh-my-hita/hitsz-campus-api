@@ -85,6 +85,10 @@
     {
       "url": "http://10.248.98.2",
       "description": "HITSZ Campus Network Srun SSO Redirect Gateway (on-campus only)"
+    },
+    {
+      "url": "https://agent.hit.edu.cn",
+      "description": "HIT Intelligent Agent Platform (HiAgent / Volcengine TOP RPC-over-HTTP + NestJS BFF)"
     }
   ],
   "tags": [
@@ -143,6 +147,10 @@
     {
       "name": "CampusNetworkSrun",
       "description": "HITSZ Srun Campus Network Auth (net.hitsz.edu.cn) and 8800 Self-Service Portal (net.hitsz.edu.cn:8800)"
+    },
+    {
+      "name": "HitAgent",
+      "description": "HIT Intelligent Agent Platform (agent.hit.edu.cn / HiAgent public config, CSRF bootstrap & CAS SSO discovery)"
     }
   ],
   "components": {
@@ -756,6 +764,129 @@
             "type": "string"
           }
         }
+      },
+      "HiAgentResponseMetadata": {
+        "type": "object",
+        "properties": {
+          "RequestId": {
+            "type": "string"
+          },
+          "Action": {
+            "type": "string"
+          },
+          "Version": {
+            "type": "string"
+          },
+          "Service": {
+            "type": "string"
+          },
+          "Region": {
+            "type": "string",
+            "example": "cn-north-1"
+          },
+          "Error": {
+            "type": "object",
+            "properties": {
+              "Code": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "Message": {
+                "type": "string"
+              },
+              "HttpCode": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "HiAgentPlatformConfigResponse": {
+        "type": "object",
+        "properties": {
+          "ResponseMetadata": {
+            "$ref": "#/components/schemas/HiAgentResponseMetadata"
+          },
+          "Result": {
+            "type": "object",
+            "properties": {
+              "Config": {
+                "type": "object"
+              },
+              "Env": {
+                "type": "object",
+                "properties": {
+                  "BASENAME": {
+                    "type": "string"
+                  },
+                  "USE_SSO": {
+                    "type": "boolean"
+                  },
+                  "IS_FORCE_SSO": {
+                    "type": "boolean"
+                  },
+                  "TENANT_MODE": {
+                    "type": "string"
+                  },
+                  "DEFAULT_TENANT": {
+                    "type": "string",
+                    "example": "dev"
+                  },
+                  "PLATFORM": {
+                    "type": "string"
+                  },
+                  "REDIRECT_URL": {
+                    "type": "string",
+                    "example": "/product/llm"
+                  },
+                  "OPEN_SANDBOX": {
+                    "type": "boolean"
+                  },
+                  "CAPTCHA_ENABLED": {
+                    "type": "boolean"
+                  },
+                  "TOOL_MAX_DOWNLOAD_SIZE": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "Setting": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "tab_title": {
+                    "type": "string"
+                  },
+                  "en_tab_title": {
+                    "type": "string"
+                  },
+                  "slogan_title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "HiAgentTopRpcResponse": {
+        "type": "object",
+        "properties": {
+          "ResponseMetadata": {
+            "$ref": "#/components/schemas/HiAgentResponseMetadata"
+          },
+          "Result": {
+            "type": "object"
+          }
+        }
       }
     },
     "responses": {
@@ -783,6 +914,26 @@
                 },
                 "msg": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "HiAgentCsrfError403": {
+        "description": "Missing or invalid double-submit CSRF token (`x-csrf-token` header must match the `x-csrf-token` cookie issued by `GET /`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "example": "EBADCSRFTOKEN"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "invalid csrf token"
                 }
               }
             }
@@ -4936,6 +5087,369 @@
           },
           "401": {
             "$ref": "#/components/responses/ServiceUnauthorized401"
+          }
+        }
+      }
+    },
+    "/api/env.js": {
+      "get": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Fetch HiAgent runtime basename bootstrap script on agent.hit.edu.cn (public)",
+        "description": "Unauthenticated JS bootstrap setting `window.__HIA_ENV__.BASENAME`.",
+        "x-verification-status": "live-verified",
+        "responses": {
+          "200": {
+            "description": "JavaScript runtime env definition",
+            "content": {
+              "application/javascript": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "script": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/platform/config": {
+      "get": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Fetch HiAgent platform environment flags, SSO switches, and branding config (public with CSRF)",
+        "description": "Requires `_csrf` & `x-csrf-token` cookies from `GET /` plus matching `x-csrf-token` header. Confirms single-tenant mode (`DEFAULT_TENANT=dev`), `USE_SSO=true`, `IS_FORCE_SSO=true`, and `REDIRECT_URL=/product/llm`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          },
+          {
+            "name": "returnEnvs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "returnSetting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Platform Config, Env, and Setting metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentPlatformConfigResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/auth/checkLogin": {
+      "get": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Check current HiAgent authentication session state on agent.hit.edu.cn (public with CSRF)",
+        "description": "Returns HTTP 200 with empty `Result: {}` when unauthenticated, or current user session object when logged in via CAS SSO.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login state envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentTopRpcResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/iam/GetSystemLoginScheme": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Fetch HiAgent password policy and session TTL scheme (public with CSRF)",
+        "description": "Requires query params `Action=GetScheme&Version=2024-12-25` and CSRF header. Returns JSON-encoded policy string in `Result.Value` (e.g. `ExpiredDurationTime: 86400`).",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          },
+          {
+            "name": "Action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "GetScheme"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2024-12-25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "System login policy payload (NestJS POST default 201)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentTopRpcResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/iam": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Invoke HiAgent IAM TOP RPC actions (CheckForceSSO, ListTenantIDP, GetSelfInfo, GetQuota)",
+        "description": "Volcengine TOP RPC gateway (`Version=2024-12-25`). Publicly verified actions with `TenantName=\"dev\"`: `CheckForceSSO` (`{\"TenantName\":\"dev\"}` -> `ForceSSO: true`) and `ListTenantIDP` (`{\"TenantName\":\"dev\",\"Limit\":10,\"Offset\":0}` -> `cas-sso` IDP). Authenticated actions include `GetSelfInfo`, `GetWorkspace`, `GetQuota`, and `GetPresetTokenPackageUsage`.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          },
+          {
+            "name": "Action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CheckForceSSO",
+                "ListTenantIDP",
+                "GetSelfInfo",
+                "GetWorkspace",
+                "GetQuota",
+                "GetCaptcha"
+              ]
+            }
+          },
+          {
+            "name": "Version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2024-12-25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "TenantName": {
+                    "type": "string",
+                    "example": "dev"
+                  },
+                  "Limit": {
+                    "type": "integer",
+                    "example": 10
+                  },
+                  "Offset": {
+                    "type": "integer",
+                    "example": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "TOP RPC JSON envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentTopRpcResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "HitAgent"
+        ],
+        "summary": "Log out current HiAgent session on agent.hit.edu.cn",
+        "x-verification-status": "static-js-extracted",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Must match the `x-csrf-token` cookie issued by `GET https://agent.hit.edu.cn/`"
+          },
+          {
+            "name": "x-top-region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "cn-north-1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyJsonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiAgentTopRpcResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ServiceUnauthorized401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HiAgentCsrfError403"
           }
         }
       }

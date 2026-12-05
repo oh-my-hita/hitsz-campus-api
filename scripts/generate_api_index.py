@@ -324,6 +324,12 @@ ZH_SUMMARIES: Dict[Tuple[str, str], str] = {
     ("GET", "/statistic/flow"): "获取 8800 自助服务台月流量统计 HTML",
     ("GET", "/faults"): "获取 8800 自助服务台校园网故障报修记录列表 HTML",
     ("GET", "/user/mac-auth"): "获取 8800 自助服务台无感知/MAC 认证设备管理页 HTML",
+    ("GET", "/api/env.js"): "获取哈工大智能体平台 (HiAgent) 运行时基础路径脚本（公开免登录）",
+    ("GET", "/api/platform/config"): "获取哈工大智能体平台环境开关、SSO 强制标志与站点配置（需 CSRF 头）",
+    ("GET", "/api/auth/checkLogin"): "检查哈工大智能体平台当前登录态（未登录返回空 Result，需 CSRF 头）",
+    ("POST", "/api/iam/GetSystemLoginScheme"): "获取哈工大智能体平台密码策略与 24h 会话过期配置（Action=GetScheme，需 CSRF 头）",
+    ("POST", "/api/iam"): "调用 HiAgent IAM TOP-RPC 动作（CheckForceSSO / ListTenantIDP / GetSelfInfo / GetQuota 等）",
+    ("POST", "/api/auth/logout"): "注销哈工大智能体平台当前会话（需 CSRF 头）",
     # homework.openapi.json
     ("GET", "/api/login/sso"): "触发 Grader 校内直连 CAS SSO 登录重定向",
     ("GET", "/home"): "触发 Grader 校外 aTrust 网关（grader-hitsz-edu-cn-s）登录入口",

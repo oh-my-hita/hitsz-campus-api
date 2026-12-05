@@ -1370,3 +1370,79 @@ class CampusNetSrunClient:
         if status not in (200, 302):
             raise CampusApiError(f"Srun 8800 kick_device failed (HTTP {status})")
         return status
+
+
+class HitAgentClient:
+    """Reference client for HIT Intelligent Agent Platform (agent.hit.edu.cn / HiAgent)."""
+
+    def __init__(
+        self,
+        base_url: str = "https://agent.hit.edu.cn",
+        cookie_header: str = "",
+        csrf_token: str = "",
+        timeout: float = 15.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.cookie_header = _sanitize_cookie_header(cookie_header) if cookie_header.strip() else ""
+        self.csrf_token = csrf_token.strip()
+        self.timeout = timeout
+
+    def _headers(self, json_body: bool = False) -> Dict[str, str]:
+        hdrs = {
+            "Accept": "application/json, text/plain, */*",
+            "x-csrf-token": self.csrf_token,
+            "x-top-region": "cn-north-1",
+            "accept-language": "zh",
+        }
+        if json_body:
+            hdrs["Content-Type"] = "application/json; charset=UTF-8"
+        if self.cookie_header:
+            hdrs["Cookie"] = self.cookie_header
+        return hdrs
+
+    def fetch_platform_config(self) -> Dict[str, Any]:
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.base_url}/api/platform/config?returnEnvs=true&returnSetting=true",
+            headers=self._headers(),
+            timeout=self.timeout,
+        )
+        if status == 401:
+            raise SessionExpiredError("HitAgent session expired (HTTP 401)")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent platform/config failed (HTTP {status})")
+        return json.loads(raw).get("Result", {})
+
+    def check_login(self) -> Dict[str, Any]:
+        status, _, raw = _http_request(
+            "GET",
+            f"{self.base_url}/api/auth/checkLogin",
+            headers=self._headers(),
+            timeout=self.timeout,
+        )
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent checkLogin failed (HTTP {status})")
+        return json.loads(raw).get("Result", {})
+
+    def invoke_iam_action(self, action: str, payload: Dict[str, Any], version: str = "2024-12-25") -> Dict[str, Any]:
+        qs = urllib.parse.urlencode({"Action": action, "Version": version})
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/api/iam?{qs}",
+            headers=self._headers(json_body=True),
+            body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            timeout=self.timeout,
+        )
+        if status == 401:
+            raise SessionExpiredError("HitAgent IAM request requires login (HTTP 401)")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"HitAgent IAM {action} failed (HTTP {status})")
+        return json.loads(raw).get("Result", {})
+
+    def check_force_sso(self, tenant_name: str = "dev") -> bool:
+        return bool(self.invoke_iam_action("CheckForceSSO", {"TenantName": tenant_name}).get("ForceSSO"))
+
+    def list_tenant_idps(self, tenant_name: str = "dev", limit: int = 10, offset: int = 0) -> List[Dict[str, Any]]:
+        res = self.invoke_iam_action("ListTenantIDP", {"TenantName": tenant_name, "Limit": limit, "Offset": offset})
+        items = res.get("List", [])
+        return items if isinstance(items, list) else []

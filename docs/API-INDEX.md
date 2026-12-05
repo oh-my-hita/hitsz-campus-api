@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**332 条唯一路径**、**340 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**338 条唯一路径**、**346 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -10,7 +10,7 @@
 | [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 84 | 84 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 35 | 35 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 28 | 30 | [`03-campus-portal.md`](03-campus-portal.md) |
-| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 88 | 92 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
+| [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 94 | 98 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
@@ -268,7 +268,7 @@
 
 - **OpenAPI 规范**：[`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json)（v1.3.0）
 - **协议与避坑文档**：[`docs/06-student-affairs-and-services.md`](06-student-affairs-and-services.md)
-- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn` / `https://net.hitsz.edu.cn` / `https://net.hitsz.edu.cn:8800` / `http://10.248.98.2`
+- **典型基址**：`https://xuegong.hitsz.edu.cn` / `https://i.hitsz.edu.cn` / `http://info.hitsz.edu.cn` / `https://jxypt.hitsz.edu.cn` / `https://gongyu.hitsz.edu.cn` / `https://xuefei.hitsz.edu.cn:8333` / `http://www.hitsz.edu.cn` / `https://fuwu.hit.edu.cn` / `https://labsafe.hitsz.edu.cn` / `https://zb.hit.edu.cn` / `https://ids.hit.edu.cn` / `https://zsb.hitsz.edu.cn` / `https://yzb.hitsz.edu.cn` / `https://yx.hitsz.edu.cn` / `http://youdu.hitsz.edu.cn:7081` / `https://job.hitsz.edu.cn` / `https://net.hitsz.edu.cn` / `https://net.hitsz.edu.cn:8800` / `http://10.248.98.2` / `https://agent.hit.edu.cn`
 
 ### 统一身份认证个人中心 (`ids.hit.edu.cn/personalInfo`)
 
@@ -431,6 +431,17 @@
 | `GET` | `/statistic/flow` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台月流量统计 HTML |
 | `GET` | `/faults` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台校园网故障报修记录列表 HTML |
 | `GET` | `/user/mac-auth` | 公开 / 见文档 | 已确认 | 获取 8800 自助服务台无感知/MAC 认证设备管理页 HTML |
+
+### HitAgent
+
+| 方法 | 路径 | 认证 | 状态 | 用途说明 |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/env.js` | 公开 / 见文档 | 已确认 | 获取哈工大智能体平台 (HiAgent) 运行时基础路径脚本（公开免登录） |
+| `GET` | `/api/platform/config` | 公开 / 见文档 | 已确认 | 获取哈工大智能体平台环境开关、SSO 强制标志与站点配置（需 CSRF 头） |
+| `GET` | `/api/auth/checkLogin` | 公开 / 见文档 | 已确认 | 检查哈工大智能体平台当前登录态（未登录返回空 Result，需 CSRF 头） |
+| `POST` | `/api/iam/GetSystemLoginScheme` | 公开 / 见文档 | 已确认 | 获取哈工大智能体平台密码策略与 24h 会话过期配置（Action=GetScheme，需 CSRF 头） |
+| `POST` | `/api/iam` | 公开 / 见文档 | 已确认 | 调用 HiAgent IAM TOP-RPC 动作（CheckForceSSO / ListTenantIDP / GetSelfInfo / GetQuota 等） |
+| `POST` | `/api/auth/logout` | 公开 / 见文档 | 静态分析（待验证） | 注销哈工大智能体平台当前会话（需 CSRF 头） |
 
 ---
 

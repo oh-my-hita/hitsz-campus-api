@@ -321,6 +321,63 @@ def build_checks(timeout: float = 10.0, no_proxy: bool = False) -> List[Tuple[st
 
     checks.append(("job", "Career portal monthly talks (listZczphxx)", "https://job.hitsz.edu.cn/zhxy-szxszyfzpt/listZczphxx", check_job_campus_talks))
 
+    def _agent_csrf_opener() -> Tuple[Any, str]:
+        import http.cookiejar
+
+        cj = http.cookiejar.CookieJar()
+        ctx = ssl.create_default_context()
+        handlers: List[Any] = [urllib.request.HTTPSHandler(context=ctx), urllib.request.HTTPCookieProcessor(cj)]
+        if no_proxy:
+            handlers.insert(0, urllib.request.ProxyHandler({}))
+        op = urllib.request.build_opener(*handlers)
+        with op.open(urllib.request.Request("https://agent.hit.edu.cn/", headers={"User-Agent": USER_AGENT}), timeout=timeout) as r:
+            _ = r.read(128)
+        csrf = next((c.value for c in cj if c.name == "x-csrf-token"), "")
+        return op, csrf
+
+    def check_agent_config() -> Tuple[str, Optional[int], str]:
+        op, csrf = _agent_csrf_opener()
+        state["agent_opener"] = op
+        state["agent_csrf"] = csrf
+        req = urllib.request.Request(
+            "https://agent.hit.edu.cn/api/platform/config?returnEnvs=true&returnSetting=true",
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json", "x-csrf-token": csrf, "x-top-region": "cn-north-1"},
+        )
+        with op.open(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+            env = (data.get("Result") or {}).get("Env") or {}
+            if env.get("DEFAULT_TENANT") and env.get("USE_SSO") is not None:
+                return "PASS", r.status, f"tenant={env.get('DEFAULT_TENANT')} force_sso={env.get('IS_FORCE_SSO')}"
+            return "WARN", r.status, f"keys={list((data.get('Result') or {}).keys())}"
+
+    checks.append(("agent", "HiAgent platform config (/api/platform/config)", "https://agent.hit.edu.cn/api/platform/config", check_agent_config))
+
+    def check_agent_sso() -> Tuple[str, Optional[int], str]:
+        op = state.get("agent_opener")
+        csrf = state.get("agent_csrf")
+        if not op or not csrf:
+            op, csrf = _agent_csrf_opener()
+        req = urllib.request.Request(
+            "https://agent.hit.edu.cn/api/iam?Action=CheckForceSSO&Version=2024-12-25",
+            data=json.dumps({"TenantName": "dev"}).encode("utf-8"),
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "x-csrf-token": csrf,
+                "x-top-region": "cn-north-1",
+            },
+            method="POST",
+        )
+        with op.open(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+            force = (data.get("Result") or {}).get("ForceSSO")
+            if isinstance(force, bool):
+                return "PASS", r.status, f"ForceSSO={force}"
+            return "WARN", r.status, f"result={data.get('Result')}"
+
+    checks.append(("agent", "HiAgent IAM ForceSSO check (CheckForceSSO)", "https://agent.hit.edu.cn/api/iam?Action=CheckForceSSO", check_agent_sso))
+
     return checks
 
 
@@ -329,7 +386,7 @@ def main() -> int:
     parser.add_argument(
         "--only",
         default="",
-        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage,job).",
+        help="Comma-separated module filter (zsb,yzb,yx,www,zb,youdu,utszlib,homepage,job,agent).",
     )
     parser.add_argument("--delay", type=float, default=0.6, help="Delay in seconds between requests (min 0.5).")
     parser.add_argument("--timeout", type=float, default=10.0, help="Per-request timeout in seconds.")

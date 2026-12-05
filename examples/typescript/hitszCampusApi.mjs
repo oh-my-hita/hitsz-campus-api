@@ -1231,3 +1231,59 @@ export class CampusNetSrunClient {
     return resp.status;
   }
 }
+
+export class HitAgentClient {
+  constructor(baseUrl = "https://agent.hit.edu.cn", cookieHeader = "", csrfToken = "") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.cookieHeader = cookieHeader.trim() ? sanitizeCookieHeader(cookieHeader) : "";
+    this.csrfToken = csrfToken.trim();
+  }
+
+  _headers(isJson = false) {
+    const h = {
+      Accept: "application/json, text/plain, */*",
+      "x-csrf-token": this.csrfToken,
+      "x-top-region": "cn-north-1",
+      "accept-language": "zh",
+    };
+    if (isJson) h["Content-Type"] = "application/json; charset=UTF-8";
+    if (this.cookieHeader) h.Cookie = this.cookieHeader;
+    return h;
+  }
+
+  async fetchPlatformConfig() {
+    const resp = await fetch(`${this.baseUrl}/api/platform/config?returnEnvs=true&returnSetting=true`, {
+      headers: this._headers(),
+    });
+    if (resp.status === 401) throw new SessionExpiredError("HitAgent session expired (HTTP 401)");
+    if (!resp.ok) throw new CampusApiError(`HitAgent platform/config failed (HTTP ${resp.status})`);
+    return (await resp.json())?.Result ?? {};
+  }
+
+  async checkLogin() {
+    const resp = await fetch(`${this.baseUrl}/api/auth/checkLogin`, { headers: this._headers() });
+    if (!resp.ok) throw new CampusApiError(`HitAgent checkLogin failed (HTTP ${resp.status})`);
+    return (await resp.json())?.Result ?? {};
+  }
+
+  async invokeIamAction(action, payload = {}, version = "2024-12-25") {
+    const qs = new URLSearchParams({ Action: action, Version: version }).toString();
+    const resp = await fetch(`${this.baseUrl}/api/iam?${qs}`, {
+      method: "POST",
+      headers: this._headers(true),
+      body: JSON.stringify(payload),
+    });
+    if (resp.status === 401) throw new SessionExpiredError("HitAgent IAM request requires login (HTTP 401)");
+    if (!resp.ok) throw new CampusApiError(`HitAgent IAM ${action} failed (HTTP ${resp.status})`);
+    return (await resp.json())?.Result ?? {};
+  }
+
+  async checkForceSso(tenantName = "dev") {
+    return Boolean((await this.invokeIamAction("CheckForceSSO", { TenantName: tenantName })).ForceSSO);
+  }
+
+  async listTenantIdps(tenantName = "dev", limit = 10, offset = 0) {
+    const res = await this.invokeIamAction("ListTenantIDP", { TenantName: tenantName, Limit: limit, Offset: offset });
+    return Array.isArray(res.List) ? res.List : [];
+  }
+}

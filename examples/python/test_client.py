@@ -18,6 +18,7 @@ from hitsz_campus_api import (
     GeniusTaClient,
     GeniusTaSessionRef,
     GraderClient,
+    HitAgentClient,
     HitszEasMobileClient,
     HitszEasWebClient,
     JobHitszClient,
@@ -212,6 +213,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw)
             return
+        if path == "/api/platform/config":
+            if self.headers.get("x-csrf-token") != "example-hiagent-csrf-placeholder":
+                self._send_json(403, {"code": "EBADCSRFTOKEN", "message": "invalid csrf token"})
+                return
+            self._send_json(200, self.fixtures["agent_hit"]["platformConfig"])
+            return
+        if path == "/api/auth/checkLogin":
+            self._send_json(200, self.fixtures["agent_hit"]["checkLoginAnonymous"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -365,6 +375,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             self.send_header("Location", "/home")
             self.end_headers()
             return
+        if path == "/api/iam":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            act = (qs.get("Action") or [""])[0]
+            if act == "CheckForceSSO":
+                self._send_json(200, self.fixtures["agent_hit"]["checkForceSso"])
+                return
+            if act == "ListTenantIDP":
+                self._send_json(200, self.fixtures["agent_hit"]["listTenantIdp"])
+                return
 
         self._send_json(404, {"error": "not found"})
 
@@ -404,6 +423,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "timetable_edges": load_fixture("eas-timetable-edge-cases.json"),
             "job_hitsz": load_fixture("job-hitsz-public.json"),
             "campus_net_srun": load_fixture("campus-net-srun.json"),
+            "agent_hit": load_fixture("agent-hit-public.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -640,6 +660,17 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(home_info["devices"][0]["id"], "990001")
         self.assertEqual(home_info["devices"][0]["user_mac"], "00:11:22:33:44:55")
         self.assertEqual(srun.kick_device("990001", "00:11:22:33:44:55", home_info["csrf_token"]), 302)
+
+        agent = HitAgentClient(
+            self.base_url,
+            cookie_header="_csrf=example-csrf; x-csrf-token=example-hiagent-csrf-placeholder",
+            csrf_token="example-hiagent-csrf-placeholder",
+        )
+        cfg = agent.fetch_platform_config()
+        self.assertEqual(cfg["Env"]["DEFAULT_TENANT"], "dev")
+        self.assertEqual(agent.check_login(), {})
+        self.assertTrue(agent.check_force_sso("dev"))
+        self.assertEqual(agent.list_tenant_idps("dev")[0]["Name"], "cas-sso")
 
         for case in _MockCampusHandler.fixtures["timetable_edges"]["weekCases"]:
             with self.subTest(case=case["name"]):
