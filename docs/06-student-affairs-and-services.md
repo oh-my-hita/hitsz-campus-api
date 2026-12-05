@@ -143,3 +143,27 @@
    - `POST /zs_common/bkzn/szsDmxBylnfs` 需传 `application/x-www-form-urlencoded` 字段 `info={"ndm":"<年度id>"}`；
    - `POST /zs_common/bkzn/listLnfsTc` 需传 `info={"nddm":"<年度id>","sm":"<省份代码或空串>"}`；
    - `POST https://yx.hitsz.edu.cn/common/mxxzgl/getMxxzList` 需传 `info={"xxfl":"1","fbzt":"1","page":1,"pageSize":10,"take":10,"skip":0}`；若直接发送空表单体，上游会返回 `HTTP 500` 系统提示页。
+
+---
+
+## 9. 哈尔滨工业大学（深圳）就业网 (`https://job.hitsz.edu.cn/zhxy-szxszyfzpt`)
+
+就业网与学工系统同属 `zhxy` 框架，首页大量招聘、宣讲与通知数据以**公开免登录 `POST` JSON 接口**形式暴露，统一返回信封 `{"isSuccess": true, "module": ..., "msg": ""}`，规范收录在 [`openapi/campus-services.openapi.json`](../openapi/campus-services.openapi.json) 的 `CareerEmployment` 分组，脱敏样例见 [`fixtures/job-hitsz-public.json`](../fixtures/job-hitsz-public.json)。
+
+### 9.1 实测公开 JSON 端点清单
+
+| 功能 | 方法与路径 | `application/x-www-form-urlencoded` 参数 | 返回 `module` 结构 |
+| --- | --- | --- | --- |
+| 就业通知公告 | `POST /zhxy-szxszyfzpt/listTzgg` | 空表单体（可选分页） | 数组 `[{id, fbxxbt, fbsj, nf, yf, sfzd, llcs, tzurl}]` |
+| 招聘信息列表 | `POST /zhxy-szxszyfzpt/listZpxx` | `info={"zplx":"0"}`（校园招聘）或 `{"zplx":"1"}`（实习/社会招聘） | 数组 `[{id, dwmc, zpxxmc, dwhy, dwgm, dwxz, gzddmc, bkxlyq, ssxlyq, bsxlyq, zpksrq, zpjsrq, jltdfs, fbsj}]` |
+| 按月专场宣讲会日历与清单 | `POST /zhxy-szxszyfzpt/listZczphxx` | `info={"zphrq":"YYYY-MM"}` | 对象 `{date: ["YYYY-MM-DD", ...], zczph: [{id, zczphmc, dwmc, zphrq, kssj, jssj, zphcd, rnrs, jbxs}]}` |
+| 按日专场宣讲会列表 | `POST /zhxy-szxszyfzpt/listZczph` | `info={"zphrq":"YYYY-MM-DD"}` | 数组 `[{id, zczphmc, dwmc, zphrq, kssj, jssj, zphcd, jbxs}]` |
+| 首页要闻聚焦 | `POST /zhxy-szxszyfzpt/listYwjj` | `info={"lmflbs":"ywjj_sy_htgf"}` | 单对象 `{id, bt, jj, lmflbs, tpdz}` |
+| 首页图文信息 | `POST /zhxy-szxszyfzpt/listTwxx` | `info={"lmlxdm":"4"}` | 数组（无数据时返回 `[]`） |
+| 首页轮播图 | `POST /zhxy-szxszyfzpt/getLbtxx` | `info={"lmlxdm":0}` | 数组 `[{id, bt, lmlxdm, lbxh, fbsj, pcdurl}]` |
+
+### 9.2 解析坑点与隐私红线
+
+1. **必须走 `POST` + `info=JSON.stringify(...)`**：对上述端点直接发 `GET` 会返回 `HTTP 405 Method Not Allowed`；除 `listTzgg` 外，若直接发普通 JSON 体或扁平表单而非 `info=<JSON字符串>`，服务端会返回 `{"isSuccess":false,"module":null,"msg":"参数数据格式错误;"}`。
+2. **日期粒度区分**：`listZczphxx` 接收月粒度 `YYYY-MM`，而 `listZczph` 必须传日粒度 `YYYY-MM-DD`（或 `YYYY/MM/DD`），传 `YYYY-MM` 会报格式错误。
+3. **企业联系人隐私过滤**：宣讲会与招聘响应中可能包含企业联系人/申请人字段（`lxr`、`lxdh`、`lxrsj`、`sqr`、`sqrsjh`）；客户端与开源样例应严格采用白名单字段映射，严禁抓取、缓存或公开此类个人联系方式。

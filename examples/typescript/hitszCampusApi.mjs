@@ -1103,3 +1103,43 @@ export class PublicCampusClient {
     return resp.json();
   }
 }
+
+export class JobHitszClient {
+  constructor(baseUrl = "https://job.hitsz.edu.cn") {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  async _postInfo(path, infoObj = null) {
+    const body = infoObj === null ? "" : new URLSearchParams({ info: JSON.stringify(infoObj) }).toString();
+    const resp = await fetch(`${this.baseUrl}${path}`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      body,
+    });
+    if (!resp.ok) throw new CampusApiError(`JobHitsz request failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    if (parsed && parsed.isSuccess === false) {
+      throw new CampusApiError(String(parsed.msg || "JobHitsz error"));
+    }
+    return parsed?.module ?? parsed;
+  }
+
+  async fetchNotices() {
+    const res = await this._postInfo("/zhxy-szxszyfzpt/listTzgg", null);
+    return Array.isArray(res) ? res : [];
+  }
+
+  async fetchRecruitments(jobType = "0") {
+    const res = await this._postInfo("/zhxy-szxszyfzpt/listZpxx", { zplx: String(jobType) });
+    return Array.isArray(res) ? res : [];
+  }
+
+  async fetchCampusTalksByMonth(yearMonth) {
+    const res = await this._postInfo("/zhxy-szxszyfzpt/listZczphxx", { zphrq: String(yearMonth) });
+    return res && typeof res === "object" ? res : { date: [], zczph: [] };
+  }
+}
