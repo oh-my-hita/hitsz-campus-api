@@ -93,22 +93,29 @@ def parse_eas_weeks(zc_raw: str) -> List[int]:
 class HitszEasWebClient:
     """Reference client for HITSZ Web EAS (jw.hitsz.edu.cn / jw-hitsz-edu-cn.hitsz.edu.cn)."""
 
-    def __init__(self, base_url: str, cookie_header: str, timeout: float = 15.0) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        cookie_header: str,
+        timeout: float = 15.0,
+        fallback_base_url: Optional[str] = None,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
+        self.fallback_base_url = fallback_base_url.rstrip("/") if fallback_base_url else None
         self.cookie_header = _sanitize_cookie_header(cookie_header)
         self.timeout = timeout
 
-    def _post_form(self, path: str, form: Dict[str, str], referer_path: str = "/authentication/main") -> Any:
+    def _post_form_once(self, target_base: str, path: str, form: Dict[str, str], referer_path: str) -> Any:
         encoded = urllib.parse.urlencode(form).encode("utf-8")
         status, _, body = _http_request(
             "POST",
-            f"{self.base_url}{path}",
+            f"{target_base}{path}",
             headers={
                 "Accept": "application/json, text/javascript, */*; q=0.01",
                 "Accept-Language": "zh-CN,zh;q=0.9",
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-                "Origin": self.base_url,
-                "Referer": f"{self.base_url}{referer_path}",
+                "Origin": target_base,
+                "Referer": f"{target_base}{referer_path}",
                 "RoleCode": "01",
                 "X-Requested-With": "XMLHttpRequest",
                 "Cookie": self.cookie_header,
@@ -123,6 +130,18 @@ class HitszEasWebClient:
         if body.lstrip().lower().startswith(("<!doctype", "<html")):
             raise SessionExpiredError("EAS returned login HTML page")
         return json.loads(body)
+
+    def _post_form(self, path: str, form: Dict[str, str], referer_path: str = "/authentication/main") -> Any:
+        # Respect the cookie's origin / user-selected channel first (direct jw.hitsz.edu.cn now also
+        # issues Spring Session SESSION cookies). Only on session redirect, retry once across DIRECT <-> PROXY.
+        try:
+            return self._post_form_once(self.base_url, path, form, referer_path)
+        except SessionExpiredError:
+            if self.fallback_base_url and self.fallback_base_url != self.base_url:
+                res = self._post_form_once(self.fallback_base_url, path, form, referer_path)
+                self.base_url = self.fallback_base_url
+                return res
+            raise
 
     def fetch_profile(self) -> Dict[str, Any]:
         payload = self._post_form("/UserManager/queryxsxx", {})
@@ -590,6 +609,17 @@ class GraderClient:
             raise CampusApiError(f"Grader request failed (HTTP {status})")
         return json.loads(body)
 
+    @staticmethod
+    def normalize_status(raw_status: Any) -> str:
+        """Map live Grader integer status enum (0=ungraded, 1=graded) or legacy strings."""
+        if raw_status == 0 or raw_status == "0":
+            return "ungraded"
+        if raw_status == 1 or raw_status == "1":
+            return "graded"
+        if raw_status is None:
+            return "unknown"
+        return str(raw_status)
+
     def fetch_snapshot(self) -> Dict[str, Any]:
         user = self._get_json("/api/auth/current_user/")
         courses = self._get_json("/api/courses/?all=true")
@@ -598,9 +628,13 @@ class GraderClient:
             cid = int(course["id"])
             assignments.extend(self._get_json(f"/api/assignments/?course={cid}"))
         submissions = self._get_json("/api/submissions/")
-        submitted_ids = {int(s["assignment"]) for s in submissions}
+        latest_by_assignment: Dict[int, Dict[str, Any]] = {}
+        for sub in submissions:
+            latest_by_assignment[int(sub["assignment"])] = sub
         for item in assignments:
-            item["submitted"] = int(item["id"]) in submitted_ids
+            sub = latest_by_assignment.get(int(item["id"]))
+            item["submitted"] = sub is not None
+            item["submission_status"] = self.normalize_status(sub.get("status")) if sub is not None else "not_submitted"
         return {"user": user, "courses": courses, "assignments": assignments}
 
 

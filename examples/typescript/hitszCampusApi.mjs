@@ -69,22 +69,23 @@ export function parseEasWeeks(zcRaw) {
 }
 
 export class HitszEasWebClient {
-  constructor(baseUrl, cookieHeader) {
+  constructor(baseUrl, cookieHeader, fallbackBaseUrl = null) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.fallbackBaseUrl = fallbackBaseUrl ? fallbackBaseUrl.replace(/\/+$/, "") : null;
     this.cookieHeader = sanitizeCookieHeader(cookieHeader);
   }
 
-  async _postForm(path, form, refererPath = "/authentication/main") {
+  async _postFormOnce(targetBase, path, form, refererPath) {
     const body = new URLSearchParams(form).toString();
-    const resp = await fetch(`${this.baseUrl}${path}`, {
+    const resp = await fetch(`${targetBase}${path}`, {
       method: "POST",
       redirect: "manual",
       headers: {
         Accept: "application/json, text/javascript, */*; q=0.01",
         "Accept-Language": "zh-CN,zh;q=0.9",
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-        Origin: this.baseUrl,
-        Referer: `${this.baseUrl}${refererPath}`,
+        Origin: targetBase,
+        Referer: `${targetBase}${refererPath}`,
         RoleCode: "01",
         "X-Requested-With": "XMLHttpRequest",
         Cookie: this.cookieHeader,
@@ -102,6 +103,19 @@ export class HitszEasWebClient {
       throw new SessionExpiredError("EAS returned login HTML page");
     }
     return JSON.parse(text);
+  }
+
+  async _postForm(path, form, refererPath = "/authentication/main") {
+    try {
+      return await this._postFormOnce(this.baseUrl, path, form, refererPath);
+    } catch (err) {
+      if (err instanceof SessionExpiredError && this.fallbackBaseUrl && this.fallbackBaseUrl !== this.baseUrl) {
+        const res = await this._postFormOnce(this.fallbackBaseUrl, path, form, refererPath);
+        this.baseUrl = this.fallbackBaseUrl;
+        return res;
+      }
+      throw err;
+    }
   }
 
   async fetchProfile() {
@@ -516,6 +530,13 @@ export class GraderClient {
     return resp.json();
   }
 
+  static normalizeStatus(rawStatus) {
+    if (rawStatus === 0 || rawStatus === "0") return "ungraded";
+    if (rawStatus === 1 || rawStatus === "1") return "graded";
+    if (rawStatus === null || rawStatus === undefined) return "unknown";
+    return String(rawStatus);
+  }
+
   async fetchSnapshot() {
     const user = await this._getJson("/api/auth/current_user/");
     const courses = await this._getJson("/api/courses/?all=true");
@@ -525,14 +546,21 @@ export class GraderClient {
       assignments.push(...items);
     }
     const submissions = await this._getJson("/api/submissions/");
-    const submittedIds = new Set(submissions.map((s) => Number(s.assignment)));
+    const latestByAssignment = new Map();
+    for (const sub of submissions) {
+      latestByAssignment.set(Number(sub.assignment), sub);
+    }
     return {
       user,
       courses,
-      assignments: assignments.map((item) => ({
-        ...item,
-        submitted: submittedIds.has(Number(item.id)),
-      })),
+      assignments: assignments.map((item) => {
+        const sub = latestByAssignment.get(Number(item.id));
+        return {
+          ...item,
+          submitted: Boolean(sub),
+          submissionStatus: sub ? GraderClient.normalizeStatus(sub.status) : "not_submitted",
+        };
+      }),
     };
   }
 }

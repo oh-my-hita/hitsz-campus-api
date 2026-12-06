@@ -32,6 +32,36 @@ class HitszCampusClient(
 
     class SessionExpiredException(message: String) : RuntimeException(message)
 
+    fun fetchEasProfileWithFallback(
+        primaryBaseUrl: String,
+        cookieHeader: String,
+        fallbackBaseUrl: String? = null,
+    ): Pair<String, String> {
+        // Respect cookie origin / selected channel first (direct jw.hitsz.edu.cn now also issues
+        // Spring Session SESSION cookies). On 302/303 session redirect, retry once across DIRECT <-> PROXY.
+        val primary = primaryBaseUrl.trimEnd('/')
+        val resp = postForm(
+            url = "$primary/UserManager/queryxsxx",
+            form = emptyMap(),
+            headers = easWebHeaders(primary, cookieHeader, "/authentication/main"),
+        )
+        if (resp.statusCode in 200..299 && !resp.body.trimStart().startsWith("<")) {
+            return primary to resp.body
+        }
+        val alt = fallbackBaseUrl?.trimEnd('/')
+        if (!alt.isNullOrBlank() && alt != primary && resp.statusCode in setOf(301, 302, 303, 307, 308)) {
+            val altResp = postForm(
+                url = "$alt/UserManager/queryxsxx",
+                form = emptyMap(),
+                headers = easWebHeaders(alt, cookieHeader, "/authentication/main"),
+            )
+            ensureAuthenticated(altResp, "EAS")
+            return alt to altResp.body
+        }
+        ensureAuthenticated(resp, "EAS")
+        return primary to resp.body
+    }
+
     fun fetchEasTerms(baseUrl: String, cookieHeader: String): String {
         // Live jw.hitsz.edu.cn returns HTTP 404 on legacy /component/queryxnxqlist.
         // Use Web-native /component/queryxnxqdata and fall back only to Web /component/queryXnxq

@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 统一身份认证 CAS | `https://ids.hit.edu.cn` | `https://ids-hit-edu-cn-s.hitsz.edu.cn` | `/authserver/login?service=<URL编码回调>` |
 | 信任中转页 | `https://trust.hitsz.edu.cn` | — | 停留在此时视为**未完成登录**，不得转发业务 Cookie |
-| 深圳教务 Web | `https://jw.hitsz.edu.cn` | `https://jw-hitsz-edu-cn.hitsz.edu.cn` | 直连用 `JSESSIONID` + `route`；代理用 `SESSION` |
+| 深圳教务 Web | `https://jw.hitsz.edu.cn` | `https://jw-hitsz-edu-cn.hitsz.edu.cn` | 直连与代理现网均可能下发 Spring Session 的 `SESSION`（或 `JSESSIONID` + `route`），**禁止仅凭 Cookie 名强判通道** |
 | 综合信息门户（校园卡） | `https://dxcdp.hitsz.edu.cn` | `https://dxcdp-hitsz-edu-cn-s.hitsz.edu.cn` | CAS 回调 `/portal-api/login_cas` 后在 `/portal/?t=...` 落地 |
 | 大学城图书馆 | `https://www.utszlib.edu.cn` | `https://www-utszlib-edu-cn-s.hitsz.edu.cn` | 图书馆独立认证中心 `cas.utszlib.edu.cn` / `cas-utszlib-edu-cn-s.hitsz.edu.cn` |
 | 实验中心 LIMS | `https://lab.hitsz.edu.cn` | — | 入口 `/hitszlims/test?PROJECT_NAME=hitszlims`，经 CAS 放行 |
@@ -40,10 +40,12 @@
 
 > **重要**：校外代理域拿到的会话 Cookie **不能**发送给校内直连域名，反之亦然！
 
-以深圳教务 Web (`jw.hitsz.edu.cn`) 为例（对应 `HitszEasPolicy.resolveBaseUrl` 与 `EASource.jwBase`）：
+以深圳教务 Web (`jw.hitsz.edu.cn`) 为例（**2026-12 现网实测纠错**）：
 
-- 当 Cookie 中存在非空 `SESSION` 且**不含** `JSESSIONID` 时，必须请求校外代理域 `https://jw-hitsz-edu-cn.hitsz.edu.cn`；
-- 当 Cookie 中存在 `JSESSIONID`（通常伴随负载均衡 Cookie `route`）时，请求直连域 `https://jw.hitsz.edu.cn`；
+- 校内直连 `https://jw.hitsz.edu.cn` 现已改用 Spring Session，登录 `/authentication/main` 后**直接下发 `SESSION=...`**（不再必然附带 `JSESSIONID`）。因此**不得**再按旧经验写死「存在 `SESSION` 且不含 `JSESSIONID` 就强制切到代理域 `jw-hitsz-edu-cn.hitsz.edu.cn`」，否则会把有效直连会话立刻打成 302 跳回统一身份认证！
+- **正确路由策略**：
+  1. **优先尊重 Cookie 来源域 / 用户选定的访问通道**（直连 `https://jw.hitsz.edu.cn` 或校外代理 `https://jw-hitsz-edu-cn.hitsz.edu.cn`）；
+  2. 当首跳会话探针（如 `POST /UserManager/queryxsxx`）返回 `302`/`303` 时，可在 `DIRECT ↔ PROXY` 之间**自动回退重试一次**，仍失败再判定会话过期；
 - 图书馆静音仓同理：在 `www-utszlib-edu-cn-s.hitsz.edu.cn` 取得的 `pima.space-reservation-fg.sid` 必须发往该代理域的 `/space-reservation-fg/x-space-reservation-api`。
 
 ---
