@@ -47,14 +47,14 @@
       "id": 8801,
       "assignment": 3001,
       "created_at": "2026-04-08T15:20:00+08:00",
-      "status": "submitted"
+      "status": 1
     }
   ],
   "submitReceipt": {
     "id": 8802,
     "assignment": 3002,
     "created_at": "2026-04-20T18:30:00+08:00",
-    "status": "submitted",
+    "status": 0,
     "message": "已接收实验报告"
   },
   "assignmentDetail": {

@@ -14,7 +14,7 @@ export interface ParsedEasCourse {
 }
 
 export class HitszEasWebClient {
-  constructor(baseUrl: string, cookieHeader: string);
+  constructor(baseUrl: string, cookieHeader: string, fallbackBaseUrl?: string | null);
   fetchProfile(): Promise<Record<string, unknown>>;
   fetchTerms(): Promise<Array<Record<string, unknown>>>;
   fetchTimetable(yearCode: string, termCode: string): Promise<ParsedEasCourse[]>;

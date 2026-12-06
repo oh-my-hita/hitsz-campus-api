@@ -273,8 +273,14 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         _ = self.rfile.read(length) if length > 0 else b""
         path = urllib.parse.urlparse(self.path).path
 
+        if path == "/wrong-channel/UserManager/queryxsxx":
+            self.send_response(302)
+            self.send_header("Location", "https://ids.hit.edu.cn/authserver/login")
+            self.end_headers()
+            return
         if path == "/UserManager/queryxsxx":
-            if "JSESSIONID=example-session-placeholder" not in self.headers.get("Cookie", ""):
+            cookie_val = self.headers.get("Cookie", "")
+            if "JSESSIONID=example-session-placeholder" not in cookie_val and "SESSION=example-session-placeholder" not in cookie_val:
                 self.send_response(302)
                 self.send_header("Location", "https://ids.hit.edu.cn/authserver/login")
                 self.end_headers()
@@ -520,10 +526,18 @@ class HitszCampusApiTest(unittest.TestCase):
     def test_eas_web_profile_terms_and_timetable(self) -> None:
         client = HitszEasWebClient(
             self.base_url,
-            "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+            "SESSION=example-session-placeholder",
         )
         profile = client.fetch_profile()
         self.assertEqual(profile["XM"], "示例同学")
+        # Verify single-retry DIRECT <-> PROXY fallback when primary channel returns 302
+        channel_fallback = HitszEasWebClient(
+            f"{self.base_url}/wrong-channel",
+            "SESSION=example-session-placeholder",
+            fallback_base_url=self.base_url,
+        )
+        self.assertEqual(channel_fallback.fetch_profile()["XM"], "示例同学")
+        self.assertEqual(channel_fallback.base_url, self.base_url)
         terms = client.fetch_terms()
         self.assertEqual(len(terms), 2)
         self.assertEqual(terms[0]["SFDQXQ"], "1")
@@ -575,8 +589,13 @@ class HitszCampusApiTest(unittest.TestCase):
         snap = grader.fetch_snapshot()
         self.assertEqual(snap["user"]["real_name"], "示例同学")
         submitted_map = {a["id"]: a["submitted"] for a in snap["assignments"]}
+        status_map = {a["id"]: a["submission_status"] for a in snap["assignments"]}
         self.assertTrue(submitted_map[3001])
         self.assertFalse(submitted_map[3002])
+        self.assertEqual(status_map[3001], "graded")
+        self.assertEqual(status_map[3002], "not_submitted")
+        self.assertEqual(GraderClient.normalize_status(0), "ungraded")
+        self.assertEqual(GraderClient.normalize_status(1), "graded")
 
         gta = GeniusTaClient(
             self.base_url,

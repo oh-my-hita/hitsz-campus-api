@@ -208,8 +208,13 @@
             "example": "2026-04-08T15:20:00+08:00"
           },
           "status": {
-            "type": "string",
-            "example": "submitted"
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Live Grader returns an integer enum: 0 = ungraded (未批改), 1 = graded (已批改). String values are kept only for legacy compatibility.",
+            "example": 0
           },
           "message": {
             "type": [
@@ -614,7 +619,7 @@
         "description": "Final step of the 4-step Grader S3 upload flow (touch -> S3 direct POST -> finish -> POST /api/submissions/). Requires X-CSRFTOKEN header and empty JSON body {}.",
         "security": [
           {
-            "GraderCookie": []
+            "GraderSessionCookie": []
           }
         ],
         "x-verification-status": "live-verified",
@@ -651,10 +656,27 @@
         },
         "responses": {
           "200": {
-            "description": "Created submission record JSON"
+            "description": "Created submission record JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraderSubmission"
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created submission record JSON"
+            "description": "Created submission record JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraderSubmission"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session expired or invalid"
           }
         }
       }
@@ -969,12 +991,247 @@
         "tags": [
           "Grader"
         ],
-        "summary": "Initiate campus-direct CAS SSO login for Grader",
-        "description": "Triggers redirect to ids.hit.edu.cn CAS login and returns with Grader session cookies.",
+        "summary": "Initiate campus-direct CAS OAuth2 SSO login for Grader (HTTP 303 + sso_state cookie)",
+        "x-summary-zh": "触发 Grader 校内直连 CAS OAuth2 登录（返回 303 + sso_state Cookie 跳转 ids.hit.edu.cn）",
+        "description": "Live-verified: returns HTTP 303 See Other with Set-Cookie: sso_state=<token>; HttpOnly; SameSite=Lax; Secure; Path=/; Max-Age=600 and Location pointing to https://ids.hit.edu.cn/authserver/oauth2.0/authorize?response_type=code&client_id=1463851627464626176&redirect_uri=https%3A%2F%2Fgrader.hitsz.edu.cn%2Fapi%2Fauth%2Fcallback&state=<token>. The sso_state cookie MUST be sent back to /api/auth/callback to exchange for sessionid.",
         "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "next",
+            "in": "query",
+            "required": false,
+            "description": "Post-login redirect path (default '/').",
+            "schema": {
+              "type": "string",
+              "default": "/"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "See Other redirect to ids.hit.edu.cn OAuth2 authorize endpoint with Set-Cookie: sso_state",
+            "headers": {
+              "Location": {
+                "description": "https://ids.hit.edu.cn/authserver/oauth2.0/authorize?response_type=code&client_id=1463851627464626176&redirect_uri=...&state=...",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "description": "sso_state=<state>; HttpOnly; SameSite=Lax; Secure; Path=/; Max-Age=600",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Legacy redirect status (some proxy gateways may rewrite 303)"
+          }
+        }
+      }
+    },
+    "/api/auth/callback": {
+      "get": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Complete Grader CAS OAuth2 callback and exchange code + sso_state cookie for sessionid",
+        "x-summary-zh": "完成 Grader CAS OAuth2 回调（必须带回 sso_state Cookie 换取 sessionid）",
+        "description": "Called by browser after ids.hit.edu.cn/authserver/oauth2.0/authorize completes. Must carry the sso_state HttpOnly cookie issued by GET /api/login/sso; validates state and issues sessionid cookie before redirecting to next.",
+        "x-verification-status": "live-verified",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "OAuth2 authorization code returned by ids.hit.edu.cn.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "description": "OAuth2 state parameter that must match the sso_state cookie.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "302": {
-            "description": "Redirect to CAS SSO"
+            "description": "Session established (Set-Cookie: sessionid=...) and redirected to post-login target"
+          },
+          "303": {
+            "description": "Session established (Set-Cookie: sessionid=...) and redirected via See Other"
+          },
+          "400": {
+            "description": "Missing or mismatched sso_state cookie / invalid OAuth2 code"
+          }
+        }
+      }
+    },
+    "/api/auth/login/": {
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Local username/password login for Grader (live-verified 422 on missing params)",
+        "x-summary-zh": "Grader 本地账号密码登录（缺参实测返回 HTTP 422）",
+        "description": "Exposed by Grader frontend user-*.js for local accounts. Live-verified: empty JSON {} returns HTTP 422 {\"error\":\"bad_request\",\"message\":\"Unprocessable Entity\",\"code\":422}.",
+        "x-verification-status": "live-verified",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "example": "2026000001"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "example-password-placeholder"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated user JSON with Set-Cookie: sessionid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraderUser"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          },
+          "422": {
+            "description": "Missing or invalid request body fields ({\"error\":\"bad_request\",\"message\":\"Unprocessable Entity\",\"code\":422})",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "bad_request"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Unprocessable Entity"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 422
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout/": {
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Log out current Grader session (static-js-extracted from user-*.js)",
+        "x-summary-zh": "注销 Grader 当前登录会话（前端 user-*.js 静态提取）",
+        "description": "Invalidates current Grader sessionid cookie. Requires csrftoken cookie + X-CSRFTOKEN header.",
+        "security": [
+          {
+            "GraderSessionCookie": []
+          }
+        ],
+        "x-verification-status": "static-js-extracted",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session terminated"
+          },
+          "204": {
+            "description": "Session terminated (No Content)"
+          },
+          "401": {
+            "description": "Session expired or invalid"
+          }
+        }
+      }
+    },
+    "/api/auth/change_password/": {
+      "post": {
+        "tags": [
+          "Grader"
+        ],
+        "summary": "Change local Grader account password (static-js-extracted from user-*.js)",
+        "x-summary-zh": "修改 Grader 本地账号密码（前端 user-*.js 静态提取）",
+        "description": "Local account password change endpoint referenced in Grader frontend bundle. Requires authenticated sessionid + X-CSRFTOKEN header.",
+        "security": [
+          {
+            "GraderSessionCookie": []
+          }
+        ],
+        "x-verification-status": "static-js-extracted",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_password",
+                  "new_password"
+                ],
+                "properties": {
+                  "old_password": {
+                    "type": "string",
+                    "example": "example-old-password-placeholder"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "example": "example-new-password-placeholder"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated"
+          },
+          "400": {
+            "description": "Invalid old password or policy violation"
+          },
+          "401": {
+            "description": "Session expired or invalid"
           }
         }
       }
@@ -1010,7 +1267,7 @@
         "summary": "Fetch single Grader assignment detail (submitAllowed, maxFileSize, allowedExtensions)",
         "security": [
           {
-            "GraderCookie": []
+            "GraderSessionCookie": []
           }
         ],
         "x-verification-status": "live-verified",
@@ -1040,7 +1297,7 @@
         "description": "Requires csrftoken cookie + X-CSRFTOKEN header. Returns presigned upload target URL (typically campus-intranet https://s3.cs-lab.top/...) and signed form params for Step 2 direct multipart upload (must NOT send session cookies to S3).",
         "security": [
           {
-            "GraderCookie": []
+            "GraderSessionCookie": []
           }
         ],
         "x-verification-status": "live-verified",
@@ -1092,7 +1349,7 @@
         "description": "Called after Step 2 multipart POST to the presigned S3 URL succeeds. Requires X-CSRFTOKEN header.",
         "security": [
           {
-            "GraderCookie": []
+            "GraderSessionCookie": []
           }
         ],
         "x-verification-status": "live-verified",

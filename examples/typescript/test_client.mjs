@@ -90,8 +90,14 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST") {
     req.resume();
     req.on("end", () => {
+      if (p === "/wrong-channel/UserManager/queryxsxx") {
+        res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
+        res.end();
+        return;
+      }
       if (p === "/UserManager/queryxsxx") {
-        if (!String(req.headers.cookie ?? "").includes("JSESSIONID=example-session-placeholder")) {
+        const cookieVal = String(req.headers.cookie ?? "");
+        if (!cookieVal.includes("JSESSIONID=example-session-placeholder") && !cookieVal.includes("SESSION=example-session-placeholder")) {
           res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
           res.end();
           return;
@@ -319,10 +325,17 @@ try {
   // 1. EAS Web
   const eas = new HitszEasWebClient(
     baseUrl,
-    "JSESSIONID=example-session-placeholder; route=example-route-placeholder",
+    "SESSION=example-session-placeholder",
   );
   const profile = await eas.fetchProfile();
   assert.equal(profile.XM, "示例同学");
+  const easChannelFallback = new HitszEasWebClient(
+    `${baseUrl}/wrong-channel`,
+    "SESSION=example-session-placeholder",
+    baseUrl,
+  );
+  assert.equal((await easChannelFallback.fetchProfile()).XM, "示例同学");
+  assert.equal(easChannelFallback.baseUrl, baseUrl);
   const terms = await eas.fetchTerms();
   assert.equal(terms.length, 2);
   const easFallback = new HitszEasWebClient(baseUrl, "SESSION=example-session-placeholder; fallback-xnxq=1");
@@ -360,6 +373,10 @@ try {
   assert.equal(graderSnap.user.real_name, "示例同学");
   assert.equal(graderSnap.assignments.find((a) => a.id === 3001).submitted, true);
   assert.equal(graderSnap.assignments.find((a) => a.id === 3002).submitted, false);
+  assert.equal(graderSnap.assignments.find((a) => a.id === 3001).submissionStatus, "graded");
+  assert.equal(graderSnap.assignments.find((a) => a.id === 3002).submissionStatus, "not_submitted");
+  assert.equal(GraderClient.normalizeStatus(0), "ungraded");
+  assert.equal(GraderClient.normalizeStatus(1), "graded");
 
   const gta = new GeniusTaClient(baseUrl, "sess_example_001", "example-gta-placeholder");
   const gtaItems = await gta.fetchAssignments();

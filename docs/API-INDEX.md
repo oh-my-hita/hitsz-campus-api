@@ -1,7 +1,7 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**370 条唯一路径**、**378 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**374 条唯一路径**、**382 个 HTTP 操作**。
 
 ## 快速导航
 
@@ -12,7 +12,7 @@
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 35 | 37 | [`03-campus-portal.md`](03-campus-portal.md) |
 | [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 119 | 123 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
-| [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 15 | 16 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
+| [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 19 | 20 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
 | [`teacher-resources.openapi.json`](#teacher-resources) | 教师主页目录 & HOA/HITCS 课程攻略 | 11 | 12 | [`05-teacher-and-resources.md`](05-teacher-and-resources.md) |
 
 ---
@@ -612,13 +612,17 @@
 | `GET` | `/api/courses/` | `GraderSessionCookie` | 已确认 | 查询 Grader 课程列表 |
 | `GET` | `/api/assignments/` | `GraderSessionCookie` | 已确认 | 按课程查询 Grader 作业列表 |
 | `GET` | `/api/submissions/` | `GraderSessionCookie` | 已确认 | 查询个人全部提交记录（Grader 完成态唯一真相源） |
-| `POST` | `/api/submissions/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 4：用已完成的 file_ident 创建正式作业提交记录 |
+| `POST` | `/api/submissions/` | `GraderSessionCookie` | 已确认 | Grader 4 步上传 Step 4：用已完成的 file_ident 创建正式作业提交记录 |
 | `POST` | `/api/assignments/{assignmentId}/submissions/` | `GraderSessionCookie` | 已废弃（见替代） | 旧版单步上传参考定义（已废弃，实际请使用 4 步 S3 预签名流） |
-| `GET` | `/api/login/sso` | 公开 / 见文档 | 已确认 | 触发 Grader 校内直连 CAS SSO 登录重定向 |
+| `GET` | `/api/login/sso` | 公开 / 见文档 | 已确认 | 触发 Grader 校内直连 CAS OAuth2 登录（返回 303 + sso_state Cookie 跳转 ids.hit.edu.cn） |
+| `GET` | `/api/auth/callback` | 公开 / 见文档 | 已确认 | 完成 Grader CAS OAuth2 回调（必须带回 sso_state Cookie 换取 sessionid） |
+| `POST` | `/api/auth/login/` | 公开 / 见文档 | 已确认 | Grader 本地账号密码登录（缺参实测返回 HTTP 422） |
+| `POST` | `/api/auth/logout/` | `GraderSessionCookie` | 静态分析（待验证） | 注销 Grader 当前登录会话（前端 user-*.js 静态提取） |
+| `POST` | `/api/auth/change_password/` | `GraderSessionCookie` | 静态分析（待验证） | 修改 Grader 本地账号密码（前端 user-*.js 静态提取） |
 | `GET` | `/home` | 公开 / 见文档 | 已确认 | 触发 Grader 校外 aTrust 网关（grader-hitsz-edu-cn-s）登录入口 |
-| `GET` | `/api/assignments/{assignmentId}/` | `GraderCookie` | 已确认 | 查询单条 Grader 作业详情（允许后缀、文件大小上限与提交开关） |
-| `POST` | `/api/files/touch/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 1：申请 S3 预签名上传地址与 file_ident |
-| `POST` | `/api/files/finish/` | `GraderCookie` | 已确认 | Grader 4 步上传 Step 3：确认内网 S3 直传文件完成 |
+| `GET` | `/api/assignments/{assignmentId}/` | `GraderSessionCookie` | 已确认 | 查询单条 Grader 作业详情（允许后缀、文件大小上限与提交开关） |
+| `POST` | `/api/files/touch/` | `GraderSessionCookie` | 已确认 | Grader 4 步上传 Step 1：申请 S3 预签名上传地址与 file_ident |
+| `POST` | `/api/files/finish/` | `GraderSessionCookie` | 已确认 | Grader 4 步上传 Step 3：确认内网 S3 直传文件完成 |
 
 ### GeniusTA 实验平台 (`geniusta.hitsz.edu.cn:10086`)
 
