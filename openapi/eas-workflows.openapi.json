@@ -21,12 +21,34 @@
     }
   ],
   "tags": [
-    { "name": "CourseSelectionWorkflow", "description": "Course drop (xstxsq) and conflict/make-up selection (ctxksq/xsbxsq) workflows from xsxksq-*.js" },
-    { "name": "ScoreWorkflow", "description": "Deferred exam, exemption, and score review requests from xscjswsq-*.js" },
-    { "name": "RoomBookingWorkflow", "description": "Teaching room reservation inquiry and scheduling from /cdjy/query/1/sq" },
-    { "name": "StatusChangeWorkflow", "description": "Student status change applications from ydsqwh-*.js" },
-    { "name": "PracticeAndCompetitionWorkflow", "description": "Social practice (Cxxf_wh), innovation competition (xjcxds), and competition status (jsxj) workflows" },
-    { "name": "InternshipAndExchangeWorkflow", "description": "Internship itinerary/logs (sxgl) and international/domestic exchange & credit recognition (jljh / Wxcjrzgl)" }
+    {
+      "name": "CourseSelectionWorkflow",
+      "description": "Course drop (xstxsq) and conflict/make-up selection (ctxksq/xsbxsq) workflows from xsxksq-*.js"
+    },
+    {
+      "name": "ScoreWorkflow",
+      "description": "Deferred exam, exemption, and score review requests from xscjswsq-*.js"
+    },
+    {
+      "name": "RoomBookingWorkflow",
+      "description": "Teaching room reservation inquiry and scheduling from /cdjy/query/1/sq"
+    },
+    {
+      "name": "StatusChangeWorkflow",
+      "description": "Student status change applications from ydsqwh-*.js"
+    },
+    {
+      "name": "PracticeAndCompetitionWorkflow",
+      "description": "Social practice (Cxxf_wh), innovation competition (xjcxds), and competition status (jsxj) workflows"
+    },
+    {
+      "name": "InternshipAndExchangeWorkflow",
+      "description": "Internship itinerary/logs (sxgl) and international/domestic exchange & credit recognition (jljh / Wxcjrzgl)"
+    },
+    {
+      "name": "GraduationThesisWorkflow",
+      "description": "Graduation thesis advisor/topic selection submission, withdrawal, deletion & attachment upload workflows (/bysj/xsxdstm/*, static-js-extracted; documented for protocol reference only)."
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -42,31 +64,88 @@
         "type": "object",
         "description": "Shared queryform fields extracted from /pub/xkgl/xsxksq/xsxksq-*.js",
         "properties": {
-          "p_pylx": { "type": "string", "example": "1" },
-          "p_sqlb": { "type": "string", "enum": ["xstxsq", "ctxksq", "xsbxsq", "tsbxsq"] },
-          "p_xn": { "type": "string", "example": "2025-2026" },
-          "p_xq": { "type": "string", "example": "2" },
-          "p_xnxq": { "type": "string", "example": "2025-20262" },
-          "p_xkfsdm": { "type": "string", "example": "xksq" },
-          "p_id": { "type": "string", "example": "example-task-id" },
-          "p_sqlydm": { "type": "string" },
-          "p_sqyj": { "type": "string", "example": "个人学习计划调整" }
+          "p_pylx": {
+            "type": "string",
+            "example": "1"
+          },
+          "p_sqlb": {
+            "type": "string",
+            "enum": [
+              "xstxsq",
+              "ctxksq",
+              "xsbxsq",
+              "tsbxsq"
+            ]
+          },
+          "p_xn": {
+            "type": "string",
+            "example": "2025-2026"
+          },
+          "p_xq": {
+            "type": "string",
+            "example": "2"
+          },
+          "p_xnxq": {
+            "type": "string",
+            "example": "2025-20262"
+          },
+          "p_xkfsdm": {
+            "type": "string",
+            "example": "xksq"
+          },
+          "p_id": {
+            "type": "string",
+            "example": "example-task-id"
+          },
+          "p_sqlydm": {
+            "type": "string"
+          },
+          "p_sqyj": {
+            "type": "string",
+            "example": "个人学习计划调整"
+          }
         }
       },
       "ScoreAppealForm": {
         "type": "object",
         "description": "Shared queryform fields extracted from /pub/gly/cjgl/xscjswsq/xscjswsq-*.js",
         "properties": {
-          "p_pylx": { "type": "string", "example": "1" },
+          "p_pylx": {
+            "type": "string",
+            "example": "1"
+          },
           "p_sqlb": {
             "type": "string",
-            "enum": ["xsl_sqhk", "xsl_sqhx", "xsl_sqzx", "xsl_sqmx", "xsl_lxshymx", "xsl_sqcjfh_qm", "xsl_sqcjfh_qz", "xsl_sqcjfh_bk"]
+            "enum": [
+              "xsl_sqhk",
+              "xsl_sqhx",
+              "xsl_sqzx",
+              "xsl_sqmx",
+              "xsl_lxshymx",
+              "xsl_sqcjfh_qm",
+              "xsl_sqcjfh_qz",
+              "xsl_sqcjfh_bk"
+            ]
           },
-          "p_xn": { "type": "string", "example": "2025-2026" },
-          "p_xq": { "type": "string", "example": "2" },
-          "p_xnxq": { "type": "string", "example": "2025-2026-2" },
-          "p_cjsqid": { "type": "string" },
-          "p_kcdm": { "type": "string", "example": "COMP1001" }
+          "p_xn": {
+            "type": "string",
+            "example": "2025-2026"
+          },
+          "p_xq": {
+            "type": "string",
+            "example": "2"
+          },
+          "p_xnxq": {
+            "type": "string",
+            "example": "2025-2026-2"
+          },
+          "p_cjsqid": {
+            "type": "string"
+          },
+          "p_kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          }
         }
       }
     }
@@ -74,334 +153,1177 @@
   "paths": {
     "/Xsxksq/queryXksqList": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "List submitted course drop or conflict selection applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Submitted application records (xksqList) and rule config" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submitted application records (xksqList) and rule config"
+          }
+        }
       }
     },
     "/Xsxksq/queryXksqlyList": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Fetch predefined reason options and notice copy for a selection application type",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Reason list (sqly) and modal guidance text" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reason list (sqly) and modal guidance text"
+          }
+        }
       }
     },
     "/Xsxksq/queryYxkcList": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "List enrolled courses eligible for drop application (p_sqlb=xstxsq)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Eligible enrolled courses (yxkcList)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eligible enrolled courses (yxkcList)"
+          }
+        }
       }
     },
     "/Xsxksq/queryXsxksjsfct": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Pre-check timetable conflict before submitting a conflict course request",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Conflict pre-check result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conflict pre-check result"
+          }
+        }
       }
     },
     "/Xsxksq/addXksq_tuixuanpanduanxuefen": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Pre-check minimum credit threshold before opening course drop submission",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Credit-threshold check response" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Credit-threshold check response"
+          }
+        }
       }
     },
     "/Xsxksq/addXksq": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Submit conflict/make-up course selection application (multipart/form-data)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "requestBody": {
-          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/XsxksqForm" } } }
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/XsxksqForm"
+              }
+            }
+          }
         },
-        "responses": { "200": { "description": "Application submission result (pending community verification)" } }
+        "responses": {
+          "200": {
+            "description": "Application submission result (pending community verification)"
+          }
+        }
       }
     },
     "/Xsxksq/addXksq_tuixuan": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Submit course drop application (p_sqlb=xstxsq, multipart/form-data)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "requestBody": {
-          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/XsxksqForm" } } }
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/XsxksqForm"
+              }
+            }
+          }
         },
-        "responses": { "200": { "description": "Drop application result (pending community verification)" } }
+        "responses": {
+          "200": {
+            "description": "Drop application result (pending community verification)"
+          }
+        }
       }
     },
     "/Xsxksq/delXksq": {
       "post": {
-        "tags": ["CourseSelectionWorkflow"],
+        "tags": [
+          "CourseSelectionWorkflow"
+        ],
         "summary": "Withdraw/delete a pending course selection or drop application",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Deletion result (pending community verification)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletion result (pending community verification)"
+          }
+        }
       }
     },
     "/cjgl/xscjswsq/queryAllSqkgList": {
       "post": {
-        "tags": ["ScoreWorkflow"],
+        "tags": [
+          "ScoreWorkflow"
+        ],
         "summary": "Query open switch windows for deferred exam, exemption, and score review applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Switch status list for score-related applications" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Switch status list for score-related applications"
+          }
+        }
       }
     },
     "/cjgl/xscjswsq/queryYsqList": {
       "post": {
-        "tags": ["ScoreWorkflow"],
+        "tags": [
+          "ScoreWorkflow"
+        ],
         "summary": "List submitted score-related applications (deferred exam / exemption / score review)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Submitted score-related applications" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submitted score-related applications"
+          }
+        }
       }
     },
     "/cjgl/xscjswsq/addSq": {
       "post": {
-        "tags": ["ScoreWorkflow"],
+        "tags": [
+          "ScoreWorkflow"
+        ],
         "summary": "Submit a deferred exam, exemption, or score review application",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
         "requestBody": {
-          "content": { "application/x-www-form-urlencoded": { "schema": { "$ref": "#/components/schemas/ScoreAppealForm" } } }
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreAppealForm"
+              }
+            }
+          }
         },
-        "responses": { "200": { "description": "Submission result (pending community verification)" } }
+        "responses": {
+          "200": {
+            "description": "Submission result (pending community verification)"
+          }
+        }
       }
     },
     "/cjgl/xscjswsq/chehuiSq": {
       "post": {
-        "tags": ["ScoreWorkflow"],
+        "tags": [
+          "ScoreWorkflow"
+        ],
         "summary": "Recall a submitted score-related application by p_cjsqid",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Recall result (pending community verification)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recall result (pending community verification)"
+          }
+        }
       }
     },
     "/cjgl/xscjswsq/delSq": {
       "post": {
-        "tags": ["ScoreWorkflow"],
+        "tags": [
+          "ScoreWorkflow"
+        ],
         "summary": "Delete a draft or recalled score-related application",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Deletion result (pending community verification)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletion result (pending community verification)"
+          }
+        }
       }
     },
     "/cdjy/queryChangDiJieYong/1": {
       "post": {
-        "tags": ["RoomBookingWorkflow"],
+        "tags": [
+          "RoomBookingWorkflow"
+        ],
         "summary": "List student teaching-room booking applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated room booking list (content.list)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated room booking list (content.list)"
+          }
+        }
       }
     },
     "/cdjy/queryKgzt": {
       "post": {
-        "tags": ["RoomBookingWorkflow"],
+        "tags": [
+          "RoomBookingWorkflow"
+        ],
         "summary": "Check whether teaching-room booking is currently open",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Booking switch status (content.kgzt)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking switch status (content.kgzt)"
+          }
+        }
       }
     },
     "/cdjy/queryChangDiZhanYongShiJian": {
       "post": {
-        "tags": ["RoomBookingWorkflow"],
+        "tags": [
+          "RoomBookingWorkflow"
+        ],
         "summary": "Query occupied time slots when selecting a room reservation period",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Occupied slots list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Occupied slots list"
+          }
+        }
       }
     },
     "/gzlshywlc/queryShywlcShck": {
       "post": {
-        "tags": ["RoomBookingWorkflow"],
+        "tags": [
+          "RoomBookingWorkflow"
+        ],
         "summary": "Inspect approval workflow timeline for EAS application records",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Workflow approval steps" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workflow approval steps"
+          }
+        }
       }
     },
     "/xjgl/xsydsq/queryXsYdsqList": {
       "post": {
-        "tags": ["StatusChangeWorkflow"],
+        "tags": [
+          "StatusChangeWorkflow"
+        ],
         "summary": "List submitted student status change applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Status change application list" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status change application list"
+          }
+        }
       }
     },
     "/xjgl/xsydsq/addupdXsYdsq": {
       "post": {
-        "tags": ["StatusChangeWorkflow"],
+        "tags": [
+          "StatusChangeWorkflow"
+        ],
         "summary": "Create or update a student status change application (multipart/form-data)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Save/submit result (pending community verification)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Save/submit result (pending community verification)"
+          }
+        }
       }
     },
     "/xjgl/ydsq/deleteYdsqById": {
       "post": {
-        "tags": ["StatusChangeWorkflow"],
+        "tags": [
+          "StatusChangeWorkflow"
+        ],
         "summary": "Delete a student status change application by ids[] and ywlcdm",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Deletion result (pending community verification)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletion result (pending community verification)"
+          }
+        }
       }
     },
     "/Cxxf_wh/queryShsjSqList/sq/1": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "List submitted social practice credit applications (PageInfo)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated social practice records (list[].{id, hdmc, hdlb, xf, shztmc, sqsj})" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated social practice records (list[].{id, hdmc, hdlb, xf, shztmc, sqsj})"
+          }
+        }
       }
     },
     "/Cxxf_wh/queryShsjZxf": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "Fetch accumulated social practice credits summary (shsjxf, zxf)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Credit summary ({cjb, shsjxf, zxf})" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Credit summary ({cjb, shsjxf, zxf})"
+          }
+        }
       }
     },
     "/cxcy/xjcxds/query/{czlx}/{lcbz}": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "List China International College Students' Innovation Competition registrations",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "parameters": [
-          { "name": "czlx", "in": "path", "required": true, "schema": { "type": "string", "example": "sq" } },
-          { "name": "lcbz", "in": "path", "required": true, "schema": { "type": "string", "example": "1" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
         ],
-        "responses": { "200": { "description": "Paginated competition registration list" } }
+        "parameters": [
+          {
+            "name": "czlx",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "sq"
+            }
+          },
+          {
+            "name": "lcbz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated competition registration list"
+          }
+        }
       }
     },
     "/cxcy/xjcxds/add/{czlx}/{lcbz}": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "Submit innovation competition registration (multipart/form-data)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "parameters": [
-          { "name": "czlx", "in": "path", "required": true, "schema": { "type": "string", "example": "sq" } },
-          { "name": "lcbz", "in": "path", "required": true, "schema": { "type": "string", "example": "1" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
         ],
-        "responses": { "200": { "description": "Submission result" } }
+        "parameters": [
+          {
+            "name": "czlx",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "sq"
+            }
+          },
+          {
+            "name": "lcbz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submission result"
+          }
+        }
       }
     },
     "/jsgl/jsxj/query": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "List competition academic-status review applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated competition status applications" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated competition status applications"
+          }
+        }
       }
     },
     "/jsgl/jsxj/add": {
       "post": {
-        "tags": ["PracticeAndCompetitionWorkflow"],
+        "tags": [
+          "PracticeAndCompetitionWorkflow"
+        ],
         "summary": "Submit competition academic-status review application (FormData)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Submission result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submission result"
+          }
+        }
       }
     },
     "/sxgl/xclr/queryRwList": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "List student internship tasks and itinerary reporting windows (sbsj)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Internship tasks (rwlist) and open window timestamps (sbsj)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Internship tasks (rwlist) and open window timestamps (sbsj)"
+          }
+        }
       }
     },
     "/sxgl/xclr/addSxxc": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "Create an internship itinerary record",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Creation result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Creation result"
+          }
+        }
       }
     },
     "/sxgl/sxxsrz/queryRwList": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "List internship logbook tasks for student diary submission",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Internship logbook tasks (rwlist)" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Internship logbook tasks (rwlist)"
+          }
+        }
       }
     },
     "/sxgl/sxxsrz/addUpdRz": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "Create or update a student internship log entry (FormData)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Save/submit result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Save/submit result"
+          }
+        }
       }
     },
     "/jljh/jljhsqgl/queryJljhxmList": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "List available and applied student exchange programs",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Exchange programs payload ({jsdm, xmbList})" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exchange programs payload ({jsdm, xmbList})"
+          }
+        }
       }
     },
     "/jljh/jljhsqgl/queryJljhfxrdsq": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "List post-exchange return credit recognition applications",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated return credit recognition records" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated return credit recognition records"
+          }
+        }
       }
     },
     "/jljh/jljhsqgl/addupdFxrdsq": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "Create or update a post-exchange credit recognition application",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Save/submit result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Save/submit result"
+          }
+        }
       }
     },
     "/Jljh/Wxcjrzgl/queryxfrdsq_xin": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "List undergraduate credit recognition applications (new workflow)",
         "x-verification-status": "live-read-only",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Paginated credit recognition applications" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated credit recognition applications"
+          }
+        }
       }
     },
     "/Jljh/Wxcjrzgl/xfrdsq_xin": {
       "post": {
-        "tags": ["InternshipAndExchangeWorkflow"],
+        "tags": [
+          "InternshipAndExchangeWorkflow"
+        ],
         "summary": "Submit undergraduate credit recognition application (FormData)",
         "x-verification-status": "static-js-extracted",
-        "security": [{ "EasWebCookie": [] }],
-        "responses": { "200": { "description": "Submission result" } }
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submission result"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/addXsds": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjAddSelection",
+        "summary": "Save or submit a graduation thesis advisor/topic volunteer choice (static-js-extracted)",
+        "x-summary-zh": "暂存或提交毕业设计导师题目志愿（zyxh 志愿序号、xtlyid 题目来源 ID、zgh 导师工号）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zyxh": {
+                    "type": "string",
+                    "description": "Volunteer rank order (required)."
+                  },
+                  "xtlyid": {
+                    "type": "string",
+                    "description": "Topic source ID (XTLYID)."
+                  },
+                  "zgh": {
+                    "type": "string",
+                    "description": "Advisor staff ID."
+                  },
+                  "bcortj": {
+                    "type": "string",
+                    "description": "Save vs submit flag."
+                  },
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0"
+                  }
+                },
+                "required": [
+                  "zyxh",
+                  "xtlyid",
+                  "zgh"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/tjxssqds": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjSubmitSelection",
+        "summary": "Submit saved graduation thesis volunteer application (static-js-extracted)",
+        "x-summary-zh": "正式提交已保存的毕业设计导师题目志愿申请（页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/tjxssqdsnew": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjSubmitSelectionNew",
+        "summary": "Submit graduation thesis volunteer application v2 (static-js-extracted)",
+        "x-summary-zh": "新版毕业设计导师题目志愿批量/确认提交接口（页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  },
+                  "sffx": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/Chxssqds": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjWithdrawSelection",
+        "summary": "Withdraw a submitted graduation thesis volunteer application (static-js-extracted)",
+        "x-summary-zh": "撤回已提交的毕业设计导师题目志愿申请（页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/deletesq": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjDeleteSelectionDrafts",
+        "summary": "Delete draft graduation thesis selection records by ids[] (static-js-extracted)",
+        "x-summary-zh": "批量删除未提交的毕业设计选题草稿记录（ids[]，页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/updateLoad": {
+      "post": {
+        "tags": [
+          "GraduationThesisWorkflow"
+        ],
+        "operationId": "easBysjUploadSelectionAttachment",
+        "summary": "Upload student supporting attachment for graduation thesis selection (static-js-extracted)",
+        "x-summary-zh": "上传毕业设计选导师题目申请附件（multipart/form-data，bm=T_BYSJ_XSDSXTB）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "bm": {
+                    "type": "string",
+                    "default": "T_BYSJ_XSDSXTB"
+                  },
+                  "files": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "id",
+                  "bm",
+                  "files"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jg": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
+          }
+        }
       }
     }
   }

@@ -25,6 +25,18 @@ export class HitszEasWebClient {
   removeFavorite(permissionCode: string): Promise<Record<string, unknown>>;
   addScheduleItem(title: string, content: string, timeStr: string, categoryCode: string, visible?: string): Promise<Record<string, unknown>>;
   deleteScheduleItem(scheduleId: string): Promise<Record<string, unknown>>;
+  fetchGraduationWindows(sffx?: string, kgzt?: string, xsid?: string): Promise<Array<Record<string, unknown>>>;
+  fetchGraduationApplications(bynf: string, pch?: string, sffx?: string): Promise<Array<Record<string, unknown>>>;
+  searchGraduationTopics(opts: {
+    bynf: string;
+    pch?: string;
+    sffx?: string;
+    jsxm?: string;
+    yxdm?: string;
+    pageNum?: number;
+    pageSize?: number;
+  }): Promise<Record<string, unknown>>;
+  fetchGraduationTopicDetail(dstmsqbId: string): Promise<Record<string, unknown>>;
 }
 
 export class HitszEasMobileClient {

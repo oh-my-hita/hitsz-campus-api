@@ -75,6 +75,7 @@ const fixtures = {
   agentHitAuth: loadFixture("agent-hit-authenticated.json"),
   courseYkt: loadFixture("course-yuketang-snapshot.json"),
   dxcdpBadminton: loadFixture("dxcdp-badminton-booking.json"),
+  easBysj: loadFixture("eas-graduation-thesis.json"),
 };
 
 function sendJson(res, status, data) {
@@ -176,6 +177,10 @@ const server = http.createServer((req, res) => {
         if (act === "GetAppCenterDetail") return sendJson(res, 200, fixtures.agentHitAuth.appCenterDetail);
       }
       if (p === "/mooc-api/v1/lms/get_product_list/") return sendJson(res, 200, fixtures.courseYkt.product_list);
+      if (p === "/bysjcomponent/queryBynfxs") return sendJson(res, 200, fixtures.easBysj.batchWindows);
+      if (p === "/bysj/xsxdstm/queryXssq") return sendJson(res, 200, fixtures.easBysj.studentApplications);
+      if (p === "/bysj/xsxdstm/querydsListByyhyx") return sendJson(res, 200, fixtures.easBysj.topicSearch);
+      if (p === "/bysj/sygc/queryDssq") return sendJson(res, 200, fixtures.easBysj.topicDetail);
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -410,6 +415,15 @@ try {
   assert.equal(calendarMonths[0].yf, "2026-02");
   const exams = await eas.fetchExams("2025-2026", "2");
   assert.equal(exams.length, 2);
+
+  const bysjWindows = await eas.fetchGraduationWindows();
+  assert.equal(bysjWindows[0].bynf, "2028");
+  assert.equal(bysjWindows[0].xtsqsfkf, "1");
+  assert.deepEqual(await eas.fetchGraduationApplications("2028"), []);
+  const bysjTopics = await eas.searchGraduationTopics({ bynf: "2028", jsxm: "王示例" });
+  assert.equal(bysjTopics.total, 2);
+  const bysjDetail = await eas.fetchGraduationTopicDetail(bysjTopics.list[0].BYSJ_DSTMSQB_ID);
+  assert.equal(bysjDetail.lwyjfx1, "操作系统");
   assert.equal(exams[0].ZWH, "18");
 
   assert.equal((await card.fetchWorkNotices()).length, 2);

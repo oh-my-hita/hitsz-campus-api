@@ -698,6 +698,49 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchEasGraduationWindows(
+        baseUrl: String,
+        cookieHeader: String,
+        sffx: String = "0",
+        kgzt: String = "1",
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/bysjcomponent/queryBynfxs",
+            form = linkedMapOf("sffx" to sffx, "kgzt" to kgzt, "xsid" to ""),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun searchEasGraduationTopics(
+        baseUrl: String,
+        cookieHeader: String,
+        bynf: String,
+        pch: String = "01",
+        sffx: String = "0",
+        jsxm: String = "",
+        yxdm: String = "",
+        pageNum: Int = 1,
+        pageSize: Int = 10,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/bysj/xsxdstm/querydsListByyhyx",
+            form = linkedMapOf(
+                "jsxm" to jsxm,
+                "yxdm" to yxdm,
+                "bynf" to bynf,
+                "pch" to pch,
+                "sffx" to sffx,
+                "pageNum" to pageNum.toString(),
+                "pageSize" to pageSize.toString(),
+            ),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
     fun loginMobileEasLdap(
         mobileBaseUrl: String,
         username: String,

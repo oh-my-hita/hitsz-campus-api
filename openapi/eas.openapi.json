@@ -36,6 +36,10 @@
     {
       "name": "WebAcademic",
       "description": "Web EAS profile, full-term timetable, training plans, credits, and attachments"
+    },
+    {
+      "name": "GraduationThesis",
+      "description": "Web EAS Graduation Thesis / Design (bysj) open time windows, topic/advisor catalog, proposal detail & student selection status (jw.hitsz.edu.cn/bysj/*)"
     }
   ],
   "components": {
@@ -1306,6 +1310,361 @@
           },
           "yqxf": {
             "type": "number"
+          }
+        }
+      },
+      "BysjBatchWindow": {
+        "type": "object",
+        "properties": {
+          "bynf": {
+            "type": "string",
+            "description": "Graduation year (e.g. '2028')."
+          },
+          "pch": {
+            "type": "string",
+            "description": "Batch code (e.g. '01')."
+          },
+          "pcmc": {
+            "type": "string",
+            "description": "Batch display name (e.g. '第一批')."
+          },
+          "kgzt": {
+            "type": "string",
+            "description": "Overall switch status ('1' = active, '0' = inactive)."
+          },
+          "sfdqsqkg": {
+            "type": "string",
+            "description": "Whether current application switch is active ('1'/'0')."
+          },
+          "sshxjxtms": {
+            "type": "string",
+            "description": "Selection mode flag ('1' = advisor+topic mode 1)."
+          },
+          "xtsqsfkf": {
+            "type": "string",
+            "description": "Topic selection open flag ('1' = open, '0' = closed)."
+          },
+          "xtsqkssj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Topic selection start timestamp."
+          },
+          "xtsqjssj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Topic selection end timestamp."
+          },
+          "xdstmsh1fkf": {
+            "type": "string",
+            "description": "Round 1 volunteer review open flag."
+          },
+          "xdstmshkssj1": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Round 1 review start time."
+          },
+          "xdstmshjssj1": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Round 1 review end time."
+          },
+          "xdstmsh2fkf": {
+            "type": "string"
+          },
+          "xdstmshkssj2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xdstmshjssj2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xdstmsh3fkf": {
+            "type": "string"
+          },
+          "xdstmshkssj3": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xdstmshjssj3": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xdssqsfkf": {
+            "type": "string",
+            "description": "Advisor-only selection (mode 2) open flag."
+          },
+          "xstmsqsfkf": {
+            "type": "string",
+            "description": "Student self-proposed topic open flag."
+          },
+          "ktsqsfkf": {
+            "type": "string",
+            "description": "Proposal / opening report open flag."
+          },
+          "zqsqsfkf": {
+            "type": "string",
+            "description": "Midterm check open flag."
+          },
+          "jtsqsfkf": {
+            "type": "string",
+            "description": "Final acceptance open flag."
+          },
+          "dbsqsfkf": {
+            "type": "string",
+            "description": "Defense application open flag."
+          },
+          "ccsqsfkf": {
+            "type": "string",
+            "description": "Plagiarism check open flag."
+          }
+        }
+      },
+      "BysjTopicSummary": {
+        "type": "object",
+        "properties": {
+          "ROW_ID": {
+            "type": "integer"
+          },
+          "BYSJ_DSTMSQB_ID": {
+            "type": "string",
+            "description": "Unique advisor topic proposal ID (used as dstmsqb_id in /bysj/sygc/queryDssq)."
+          },
+          "XTLYID": {
+            "type": "string",
+            "description": "Selection source ID (passed as xtlyid when applying)."
+          },
+          "LWTM": {
+            "type": "string",
+            "description": "Thesis topic title (Chinese)."
+          },
+          "LWTM_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "JSXM": {
+            "type": "string",
+            "description": "Advisor name."
+          },
+          "JSXM_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZGH": {
+            "type": "string",
+            "description": "Advisor staff number."
+          },
+          "ZGHYC": {
+            "type": "string",
+            "description": "Masked staff number."
+          },
+          "XBMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "YXMC": {
+            "type": "string",
+            "description": "School / department name."
+          },
+          "YXMCEN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "TMLXMC": {
+            "type": "string",
+            "description": "Topic category (e.g. 综合类)."
+          },
+          "TMLYMC": {
+            "type": "string",
+            "description": "Topic source (e.g. 非立项)."
+          },
+          "XNXW": {
+            "type": "string",
+            "description": "On-campus or external ('校内'/'校外')."
+          },
+          "MXSFMZ": {
+            "type": "string",
+            "description": "Whether student major matches ('Y'/'N')."
+          },
+          "XDSZYSFKF1": {
+            "type": "string",
+            "description": "Volunteer round 1 open status ('1'/'0')."
+          },
+          "XDSZYSFKF2": {
+            "type": "string"
+          },
+          "XDSZYSFKF3": {
+            "type": "string"
+          }
+        }
+      },
+      "BysjTopicDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bynf": {
+            "type": "string"
+          },
+          "pch": {
+            "type": "string"
+          },
+          "pcmc": {
+            "type": "string"
+          },
+          "sffx": {
+            "type": "string"
+          },
+          "zgh": {
+            "type": "string"
+          },
+          "jsxm": {
+            "type": "string"
+          },
+          "yxdm": {
+            "type": "string"
+          },
+          "yxmc": {
+            "type": "string"
+          },
+          "lwtm": {
+            "type": "string"
+          },
+          "lwtm_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lwyjfx1": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Primary research area."
+          },
+          "lwyjfx2": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Secondary research area."
+          },
+          "lwgjz": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Topic keywords."
+          },
+          "gdbb_lwbalxmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Thesis type (e.g. 毕业论文 / 毕业设计)."
+          },
+          "gdbb_lwzxyzmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Writing language (e.g. 中文)."
+          },
+          "xklbmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Discipline category."
+          },
+          "tmlxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tmlxmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tmlym": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tmlymc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcjj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Topic introduction HTML."
+          },
+          "ktyq": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Topic requirements HTML."
+          },
+          "sqtjsj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Advisor submission date."
+          },
+          "shzt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shztmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zt": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }
@@ -5585,21 +5944,78 @@
     "/bysjcomponent/queryBynfxs": {
       "post": {
         "tags": [
-          "WebAcademic"
+          "GraduationThesis"
         ],
-        "summary": "Query graduation thesis / design stage open time windows",
+        "operationId": "easBysjQueryBatchWindows",
+        "summary": "Query graduation thesis batch schedule windows & stage switches (open/closed)",
+        "x-summary-zh": "查询毕业设计学年批次与各环节开放开关/时间窗（选题、三轮志愿审核、开题/中期/结题/答辩）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified during open topic-selection window (xtsqsfkf='1', xdstmsh1fkf..3fkf='0' prior to volunteer review start). Accepts form params sffx ('0'=major, '1'=minor), kgzt ('1'=active), optional xsid.",
         "security": [
           {
             "EasWebCookie": []
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sffx": {
+                    "type": "string",
+                    "default": "0",
+                    "description": "0 = major track, 1 = minor track."
+                  },
+                  "kgzt": {
+                    "type": "string",
+                    "default": "1",
+                    "description": "1 = enabled switches only."
+                  },
+                  "xsid": {
+                    "type": "string",
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Graduation project schedule windows for major/minor tracks",
+            "description": "Graduation project schedule windows envelope ({code: 200, content: [BysjBatchWindow]}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BysjBatchWindow"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "content"
+                  ]
                 }
               }
             }
@@ -5610,8 +6026,7 @@
           "401": {
             "$ref": "#/components/responses/EasUnauthorized401"
           }
-        },
-        "x-verification-status": "live-verified"
+        }
       }
     },
     "/authentication/main": {
@@ -6374,6 +6789,638 @@
                 }
               }
             }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/user/mknode/{nodeId}": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "operationId": "easGetModuleMenuNodes",
+        "summary": "List sub-menu items & FineReport paths for a top-level EAS module (e.g. 54 = Graduation Thesis)",
+        "x-summary-zh": "按模块编号查询 Web 教务二级子菜单与帆软报表入口（如 nodeId=54 毕业设计 25 项菜单）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified with nodeId=54 (Graduation Thesis): returns 25 child entries including /bysj/sygc/queryKgxx, /bysj/xsxdstm/queryXsxdsxx/XSDSXTB, /bysj/xsxds/queryXsxdsxx/XSDSB, /bysj/sygc/sqyemian, /bysj/rws/query/sq/LWTMBGSQB, /bysj/yqsq/TBysjDbYqxssqb/query/sq/db_yqxssqb/1, and FineReport /browserRedirect/queryReport?viewlet=byyt/bysj/*.cpt reports.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Top-level module ID (e.g. '54' for Graduation Thesis)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of menu node descriptors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "qxdm": {
+                        "type": "string"
+                      },
+                      "fqxdm": {
+                        "type": "string"
+                      },
+                      "qxmc": {
+                        "type": "string"
+                      },
+                      "qxmc_en": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "kyf": {
+                        "type": "string"
+                      },
+                      "jsdm": {
+                        "type": "string"
+                      },
+                      "jsmc": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/queryXssq": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjQueryStudentApplications",
+        "summary": "Query current student's submitted graduation thesis advisor/topic selections",
+        "x-summary-zh": "查询学生本人已填报的毕业设计导师题目志愿与审核状态",
+        "x-verification-status": "live-verified",
+        "description": "Called on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB with current batch parameters (bynf, pch, sffx, window flags). Returns a JSON array (empty [] when student has not yet applied).",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0"
+                  },
+                  "xtsqsfkf": {
+                    "type": "string"
+                  },
+                  "pylb": {
+                    "type": "string"
+                  },
+                  "zgh": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student's submitted thesis selections array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/queryZyssfym": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjCheckVolunteerQuotaFull",
+        "summary": "Check whether student's graduation thesis volunteer quota is full",
+        "x-summary-zh": "校验学生毕业设计志愿数是否已满（multipart/form-data，content=0 未满）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB using multipart/form-data (jsxm, bynf, pch, sffx, optional pageNum, pageSize). Returns {code: 200, content: 0|1}.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsxm": {
+                    "type": "string"
+                  },
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0"
+                  },
+                  "pageNum": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bynf",
+                  "pch",
+                  "sffx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quota check envelope ({code: 200, content: 0 or 1}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "content"
+                  ]
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/querydsListByyhyx": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjSearchTopics",
+        "summary": "Search available graduation thesis topics & advisors (paginated)",
+        "x-summary-zh": "分页检索毕业设计可选导师与论文题目列表（支持按导师姓名 jsxm、院系 yxdm 筛选）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB. Returns MyBatis PageInfo object {total, list: [BysjTopicSummary], pageNum, pageSize, pages}.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsxm": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Advisor name filter."
+                  },
+                  "yxdm": {
+                    "type": "string",
+                    "default": "",
+                    "description": "School/department code filter."
+                  },
+                  "bynf": {
+                    "type": "string",
+                    "description": "Graduation year (e.g. '2028')."
+                  },
+                  "pch": {
+                    "type": "string",
+                    "default": "01",
+                    "description": "Batch code."
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0",
+                    "description": "0=major, 1=minor."
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 10
+                  }
+                },
+                "required": [
+                  "bynf",
+                  "pch",
+                  "sffx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paginated graduation thesis topics list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageNum": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "pages": {
+                      "type": "integer"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BysjTopicSummary"
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "list"
+                  ]
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/sygc/queryDssq": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjGetTopicDetail",
+        "summary": "Fetch full graduation thesis topic proposal & requirements by dstmsqb_id",
+        "x-summary-zh": "按题目申报 ID (dstmsqb_id) 查询毕业设计题目详情、研究方向、关键词与课题要求",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified via multipart/form-data {dstmsqb_id}. Returns PageInfo {total: 1, list: [BysjTopicDetail]}.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dstmsqb_id": {
+                    "type": "string",
+                    "description": "Topic proposal ID (BYSJ_DSTMSQB_ID from querydsListByyhyx)."
+                  }
+                },
+                "required": [
+                  "dstmsqb_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Topic proposal detail PageInfo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BysjTopicDetail"
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "list"
+                  ]
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/queryDsOne": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjGetAdvisorProfile",
+        "summary": "Fetch graduation thesis advisor biography & research profile by staff ID (zgh)",
+        "x-summary-zh": "按导师工号 (zgh) 查询毕业设计指导教师简介与科研方向（页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zgh": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "zgh"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Advisor profile JSON (jsxm, xbm, jsjj, csdzygz, shttjz, zykxyjfxhcg, pylb).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jsxm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jsxm_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jsjj": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "csdzygz": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "shttjz": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "zykxyjfxhcg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pylb": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/querykgzt": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjQuerySwitchStatus",
+        "summary": "Check graduation thesis selection switch status for (bynf, pch, sffx)",
+        "x-summary-zh": "查询指定毕业年份与批次的选题开关状态（'1' 开放 / '0' 关闭，页面 JS 提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bynf": {
+                    "type": "string"
+                  },
+                  "pch": {
+                    "type": "string"
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0"
+                  }
+                },
+                "required": [
+                  "bynf",
+                  "pch",
+                  "sffx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plain-text or JSON switch flag ('1' open, '0' closed).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "0",
+                    "1"
+                  ]
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          },
+          "401": {
+            "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/sygc/downloadWj": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjDownloadAttachment",
+        "summary": "Download a graduation thesis attachment file by savename & filename",
+        "x-summary-zh": "下载毕业设计课题或过程管理附件文件（页面 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "savename": {
+                    "type": "string"
+                  },
+                  "filename": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "savename",
+                  "filename"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Binary attachment stream."
           },
           "302": {
             "$ref": "#/components/responses/EasSessionRedirect302"

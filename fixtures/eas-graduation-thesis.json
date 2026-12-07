@@ -1,0 +1,191 @@
+{
+  "_meta": {
+    "description": "100% synthetic redacted fixture for HITSZ Web EAS Graduation Thesis / Design module (https://jw.hitsz.edu.cn/bysj/* & /bysjcomponent/queryBynfxs).",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-08"
+  },
+  "menuNode54": [
+    {
+      "qxdm": "5412",
+      "xtdm": "jwxt",
+      "fqxdm": "54",
+      "qxmc": "开放时间查询",
+      "url": "/bysj/sygc/queryKgxx",
+      "kyf": "1",
+      "jsdm": "01",
+      "jsmc": "本科生"
+    },
+    {
+      "qxdm": "5418",
+      "xtdm": "jwxt",
+      "fqxdm": "54",
+      "qxmc": "选导师题目申请(模式一)",
+      "url": "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+      "kyf": "1",
+      "jsdm": "01",
+      "jsmc": "本科生"
+    },
+    {
+      "qxdm": "5401",
+      "xtdm": "jwxt",
+      "fqxdm": "54",
+      "qxmc": "选导师申请(模式二)",
+      "url": "/bysj/xsxds/queryXsxdsxx/XSDSB",
+      "kyf": "1",
+      "jsdm": "01",
+      "jsmc": "本科生"
+    },
+    {
+      "qxdm": "5499",
+      "xtdm": "jwxt",
+      "fqxdm": "54",
+      "qxmc": "毕业设计申请",
+      "url": "/bysj/sygc/sqyemian",
+      "kyf": "1",
+      "jsdm": "01",
+      "jsmc": "本科生"
+    },
+    {
+      "qxdm": "540101",
+      "xtdm": "jwxt",
+      "fqxdm": "54",
+      "qxmc": "任务书查看（学生）",
+      "url": "/browserRedirect/queryReport?viewlet=byyt/bysj/BYSJ_RWS_CX_XS.cpt&op=view",
+      "kyf": "1",
+      "jsdm": "01",
+      "jsmc": "本科生"
+    }
+  ],
+  "batchWindows": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": [
+      {
+        "bynf": "2028",
+        "pch": "01",
+        "pcmc": "第一批",
+        "kgzt": "1",
+        "sfdqsqkg": "1",
+        "sshxjxtms": "1",
+        "xtsqsfkf": "1",
+        "xtsqkssj": "2026-11-27 00:00:00",
+        "xtsqjssj": "2026-12-28 10:00:00",
+        "xdstmsh1fkf": "0",
+        "xdstmshkssj1": "2026-12-08 14:00:00",
+        "xdstmshjssj1": "2026-12-14 10:00:00",
+        "xdstmsh2fkf": "0",
+        "xdstmshkssj2": "2026-12-15 14:00:00",
+        "xdstmshjssj2": "2026-12-21 10:00:00",
+        "xdstmsh3fkf": "0",
+        "xdstmshkssj3": "2026-12-22 14:00:00",
+        "xdstmshjssj3": "2026-12-29 10:00:00",
+        "xdssqsfkf": "0",
+        "xstmsqsfkf": "0",
+        "ktsqsfkf": "0",
+        "zqsqsfkf": "0",
+        "jtsqsfkf": "0",
+        "dbsqsfkf": "0",
+        "ccsqsfkf": "0"
+      }
+    ]
+  },
+  "studentApplications": [],
+  "quotaCheck": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": 0
+  },
+  "topicSearch": {
+    "total": 2,
+    "pageNum": 1,
+    "pageSize": 10,
+    "size": 2,
+    "pages": 1,
+    "isFirstPage": true,
+    "isLastPage": true,
+    "list": [
+      {
+        "ROW_ID": 1,
+        "BYSJ_DSTMSQB_ID": "EXAMPLEBYSJDSTMSQB00000000000001",
+        "XTLYID": "EXAMPLEBYSJDSTMSQB00000000000001",
+        "LWTM": "面向校园智能服务的分布式系统研究（示例题目）",
+        "LWTM_EN": null,
+        "JSXM": "王示例",
+        "JSXM_EN": "WangShili",
+        "ZGH": "2026000099",
+        "ZGHYC": "20****99",
+        "XBMC": "男",
+        "YXMC": "计算机科学与技术学院",
+        "YXMCEN": "Computer Science and Technology",
+        "TMLXMC": "综合类",
+        "TMLYMC": "非立项",
+        "XNXW": "校内",
+        "MXSFMZ": "Y",
+        "XDSZYSFKF1": "0",
+        "XDSZYSFKF2": "0",
+        "XDSZYSFKF3": "0"
+      },
+      {
+        "ROW_ID": 2,
+        "BYSJ_DSTMSQB_ID": "EXAMPLEBYSJDSTMSQB00000000000002",
+        "XTLYID": "EXAMPLEBYSJDSTMSQB00000000000002",
+        "LWTM": "轻量级云原生存储引擎设计与实现（示例题目）",
+        "LWTM_EN": null,
+        "JSXM": "王示例",
+        "JSXM_EN": "WangShili",
+        "ZGH": "2026000099",
+        "ZGHYC": "20****99",
+        "XBMC": "男",
+        "YXMC": "计算机科学与技术学院",
+        "YXMCEN": "Computer Science and Technology",
+        "TMLXMC": "综合类",
+        "TMLYMC": "非立项",
+        "XNXW": "校内",
+        "MXSFMZ": "Y",
+        "XDSZYSFKF1": "0",
+        "XDSZYSFKF2": "0",
+        "XDSZYSFKF3": "0"
+      }
+    ]
+  },
+  "topicDetail": {
+    "total": 1,
+    "pageNum": 1,
+    "pageSize": 1,
+    "size": 1,
+    "pages": 1,
+    "list": [
+      {
+        "id": "EXAMPLEBYSJDSTMSQB00000000000001",
+        "bynf": "2028",
+        "pch": "01",
+        "pcmc": "第一批",
+        "sffx": "否",
+        "zgh": "2026000099",
+        "jsxm": "王示例",
+        "yxdm": "600000",
+        "yxmc": "计算机科学与技术学院",
+        "lwtm": "面向校园智能服务的分布式系统研究（示例题目）",
+        "lwtm_en": null,
+        "lwyjfx1": "操作系统",
+        "lwyjfx2": "分布式系统",
+        "lwgjz": "操作系统；分布式系统；示例关键词",
+        "gdbb_lwbalxmc": "毕业论文",
+        "gdbb_lwzxyzmc": "中文",
+        "xklbmc": "理工类",
+        "tmlxm": "5",
+        "tmlxmc": "综合类",
+        "tmlym": "16",
+        "tmlymc": "非立项",
+        "kcjj": "<p>示例课题简介内容。</p>",
+        "ktyq": "<p>示例课题要求内容。</p>",
+        "sqtjsj": "2026-11-28",
+        "shzt": "99",
+        "shztmc": "通过",
+        "zt": "通过"
+      }
+    ]
+  }
+}
