@@ -274,6 +274,66 @@ export class HitszEasWebClient {
   async deleteScheduleItem(scheduleId) {
     return this._postForm("/component/rcxxdel", { id: String(scheduleId) }, "/authentication/main");
   }
+
+  async fetchGraduationWindows(sffx = "0", kgzt = "1", xsid = "") {
+    const payload = await this._postForm(
+      "/bysjcomponent/queryBynfxs",
+      { sffx, kgzt, xsid },
+      "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+    );
+    const content = Array.isArray(payload) ? payload : payload?.content;
+    return Array.isArray(content) ? content : [];
+  }
+
+  async fetchGraduationApplications(bynf, pch = "01", sffx = "0") {
+    const payload = await this._postForm(
+      "/bysj/xsxdstm/queryXssq",
+      { bynf: String(bynf), pch, sffx },
+      "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+    );
+    if (Array.isArray(payload)) return payload;
+    return payload?.content ?? payload?.list ?? [];
+  }
+
+  async searchGraduationTopics({ bynf, pch = "01", sffx = "0", jsxm = "", yxdm = "", pageNum = 1, pageSize = 10 }) {
+    return this._postForm(
+      "/bysj/xsxdstm/querydsListByyhyx",
+      {
+        jsxm,
+        yxdm,
+        bynf: String(bynf),
+        pch,
+        sffx,
+        pageNum: String(pageNum),
+        pageSize: String(pageSize),
+      },
+      "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+    );
+  }
+
+  async fetchGraduationTopicDetail(dstmsqbId) {
+    const form = new FormData();
+    form.append("dstmsqb_id", String(dstmsqbId));
+    const resp = await fetch(`${this.baseUrl}/bysj/sygc/queryDssq`, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Accept: "application/json, text/javascript, */*; q=0.01",
+        Origin: this.baseUrl,
+        Referer: `${this.baseUrl}/bysj/xsxdstm/queryXsxdsxx/XSDSXTB`,
+        RoleCode: "01",
+        "X-Requested-With": "XMLHttpRequest",
+        Cookie: this.cookieHeader,
+      },
+      body: form,
+    });
+    if ([301, 302, 303, 307, 308, 401, 403].includes(resp.status)) {
+      throw new SessionExpiredError(`EAS web session expired (HTTP ${resp.status})`);
+    }
+    if (!resp.ok) throw new CampusApiError(`EAS bysj topic detail failed (HTTP ${resp.status})`);
+    const parsed = await resp.json();
+    return Array.isArray(parsed?.list) && parsed.list.length > 0 ? parsed.list[0] : {};
+  }
 }
 
 export class HitszEasMobileClient {

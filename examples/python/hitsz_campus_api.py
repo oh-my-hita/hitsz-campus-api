@@ -319,6 +319,80 @@ class HitszEasWebClient:
     def delete_schedule_item(self, schedule_id: str) -> Dict[str, Any]:
         return self._post_form("/component/rcxxdel", {"id": schedule_id}, referer_path="/authentication/main")
 
+    def fetch_graduation_windows(self, sffx: str = "0", kgzt: str = "1", xsid: str = "") -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/bysjcomponent/queryBynfxs",
+            {"sffx": sffx, "kgzt": kgzt, "xsid": xsid},
+            referer_path="/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+        )
+        content = payload.get("content") if isinstance(payload, dict) else payload
+        return content if isinstance(content, list) else []
+
+    def fetch_graduation_applications(self, bynf: str, pch: str = "01", sffx: str = "0") -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/bysj/xsxdstm/queryXssq",
+            {"bynf": bynf, "pch": pch, "sffx": sffx},
+            referer_path="/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+        )
+        if isinstance(payload, list):
+            return payload
+        return payload.get("content") or payload.get("list") or []
+
+    def search_graduation_topics(
+        self,
+        bynf: str,
+        pch: str = "01",
+        sffx: str = "0",
+        jsxm: str = "",
+        yxdm: str = "",
+        page_num: int = 1,
+        page_size: int = 10,
+    ) -> Dict[str, Any]:
+        return self._post_form(
+            "/bysj/xsxdstm/querydsListByyhyx",
+            {
+                "jsxm": jsxm,
+                "yxdm": yxdm,
+                "bynf": bynf,
+                "pch": pch,
+                "sffx": sffx,
+                "pageNum": str(page_num),
+                "pageSize": str(page_size),
+            },
+            referer_path="/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+        )
+
+    def fetch_graduation_topic_detail(self, dstmsqb_id: str) -> Dict[str, Any]:
+        boundary = "----HitszCampusApiBysjBoundary"
+        body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="dstmsqb_id"\r\n\r\n'
+            f"{dstmsqb_id}\r\n"
+            f"--{boundary}--\r\n"
+        ).encode("utf-8")
+        status, _, raw = _http_request(
+            "POST",
+            f"{self.base_url}/bysj/sygc/queryDssq",
+            headers={
+                "Accept": "application/json, text/javascript, */*; q=0.01",
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Origin": self.base_url,
+                "Referer": f"{self.base_url}/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+                "RoleCode": "01",
+                "X-Requested-With": "XMLHttpRequest",
+                "Cookie": self.cookie_header,
+            },
+            body=body,
+            timeout=self.timeout,
+        )
+        if status in (301, 302, 303, 307, 308, 401, 403):
+            raise SessionExpiredError(f"EAS web session expired (HTTP {status})")
+        if not (200 <= status < 300):
+            raise CampusApiError(f"EAS bysj topic detail failed (HTTP {status})")
+        parsed = json.loads(raw)
+        items = parsed.get("list") if isinstance(parsed, dict) else []
+        return items[0] if isinstance(items, list) and items else {}
+
 
 class HitszEasMobileClient:
     """Reference client for HITSZ Mobile EAS (mjw.hitsz.edu.cn/incoSpringBoot)."""

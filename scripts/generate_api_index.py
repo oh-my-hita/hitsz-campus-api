@@ -42,6 +42,8 @@ TAG_ZH: Dict[str, str] = {
     "MobileAuth": "移动端认证 (`mjw.hitsz.edu.cn`)",
     "MobileAcademic": "移动端教务业务 (`mjw.hitsz.edu.cn`)",
     "WebAcademic": "Web 端教务业务 (`jw.hitsz.edu.cn`)",
+    "GraduationThesis": "毕业设计选题、导师题目库与开放窗口 (`jw.hitsz.edu.cn/bysj`)",
+    "GraduationThesisWorkflow": "毕业设计选导师题目提交与撤回工作流 (`/bysj/xsxdstm`)",
     "CourseSelectionWorkflow": "选退课与冲突选课申请 (`Xsxksq`)",
     "ScoreWorkflow": "成绩类申请：缓考/免修/成绩复核 (`xscjswsq`)",
     "RoomBookingWorkflow": "教务场地借用与审批流 (`cdjy`)",

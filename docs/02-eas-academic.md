@@ -171,3 +171,35 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
    - 课程简介下载：`GET /kck/kcxxwh/downkcjjFj?sname=...&fname=...`；中英文大纲下载：`GET /kck/kcxxwh/downFj?kcid=...&fjflag=zwfj|ywfj&downFlag=`。
 4. **选课关键前置依赖**：
    - 调用 Web `POST /Xsxk/queryKxrw`（或用户主动提交 `POST /Xsxk/addGouwuche`）前，**必须先对同学期、同选课模式调用一次 `POST /Xsxk/queryYxkc?sf_request_type=ajax`** 初始化服务端会话状态，否则 `queryKxrw` 会返回 `jg=-1` 或空列表。
+
+---
+
+## 10. 毕业设计选题、开放窗口与报表目录 (`/managelist/54` & `/bysj/*`)
+
+通过实机抓包与前端页面静态分析，已梳理 Web 教务毕业设计模块（菜单根节点 `54`，100% 合成脱敏样本见 [`fixtures/eas-graduation-thesis.json`](../fixtures/eas-graduation-thesis.json)）：
+
+### 10.1 二级菜单树与帆软报表 (`POST /user/mknode/54`)
+
+`POST /user/mknode/54` 返回 25 项本科生毕业设计子菜单，包含 7 大业务页面与 16 张帆软 `.cpt` 报表：
+- **业务页面**：`开放时间查询` (`/bysj/sygc/queryKgxx`)、`选导师题目申请(模式一)` (`/bysj/xsxdstm/queryXsxdsxx/XSDSXTB`)、`选导师申请(模式二)` (`/bysj/xsxds/queryXsxdsxx/XSDSB`)、`毕业设计申请` (`/bysj/sygc/sqyemian`)、`缓答辩申请` (`/bysj/yqsq/TBysjDbYqxssqb/query/sq/db_yqxssqb/1`)、`更改题目/导师申请` (`/bysj/rws/query/sq/LWTMBGSQB`)、`指导工作日志填写` (`/dsgl/dszdgzb/query/sq/bk_ds_dszdgzb/1`)。
+- **帆软报表 (`/browserRedirect/queryReport?viewlet=byyt/bysj/...`)**：任务书查看 (`BYSJ_RWS_CX_XS.cpt`)、学生任务书附件 (`BYSJ_RWS_CX_fujianXS.cpt`)、更改题目/导师申请表、封皮/档案封皮/过程管理记录表封皮、一/二次开题检查记录表、中期检查记录表（含辅修）、结题验收记录表、答辩过程记录表、论文审查意见表及导师指导工作周志。
+
+### 10.2 已实测只读与时间窗端点（`eas.openapi.json` → `GraduationThesis`）
+
+| 功能 | 方法与路径 | 请求体格式与关键参数 | 核心返回字段 |
+| --- | --- | --- | --- |
+| 毕业设计开放窗与各阶段开关 | `POST /bysjcomponent/queryBynfxs` | Form `sffx=0\|1`, `kgzt=1`, 可选 `xsid=` | `{code: 200, content: [{bynf, pch, pcmc, kgzt, sfdqsqkg, xtsqsfkf, xtsqkssj, xtsqjssj, xdstmsh1..3fkf, xdstmshkssj1..3, xdstmshjssj1..3, ktsqsfkf, zqsqsfkf, jtsqsfkf, dbsqsfkf, ...}]}` |
+| 查询本人已填报选题志愿 | `POST /bysj/xsxdstm/queryXssq` | Form `bynf`, `pch`, `sffx=0` 及当前窗口参数 | JSON 数组（未填报时返回空数组 `[]`） |
+| 校验志愿数是否已满 | `POST /bysj/xsxdstm/queryZyssfym` | `multipart/form-data`: `jsxm`, `bynf`, `pch`, `sffx` | `{code: 200, content: 0\|1}`（`0` 表示未满） |
+| 分页检索可选导师与题目 | `POST /bysj/xsxdstm/querydsListByyhyx` | Form `jsxm`, `yxdm`, `bynf`, `pch`, `sffx`, `pageNum`, `pageSize` | PageInfo `{total, list[{BYSJ_DSTMSQB_ID, XTLYID, LWTM, JSXM, ZGH, YXMC, TMLXMC, TMLYMC, XNXW, MXSFMZ, XDSZYSFKF1..3}]}` |
+| 查询单个题目完整详情 | `POST /bysj/sygc/queryDssq` | `multipart/form-data`: `dstmsqb_id`（即 `BYSJ_DSTMSQB_ID`） | `{total: 1, list[{id, lwtm, lwyjfx1, lwyjfx2, lwgjz, kcjj, ktyq, gdbb_lwbalxmc, gdbb_lwzxyzmc, xklbmc, sqtjsj, shzt, shztmc}]}` |
+| 导师简介 / 开关态 / 附件下载（静态 JS 提取） | `POST /bysj/xsxdstm/queryDsOne`、`querykgzt`、`POST /bysj/sygc/downloadWj` | Form `zgh` / `{bynf, pch, sffx}` / `{savename, filename}` | 导师科研简介、开关 `"1"`/`"0"` 与附件流 |
+
+### 10.3 选题提交/撤回写接口（`eas-workflows.openapi.json` → `GraduationThesisWorkflow`）
+
+以下写接口仅从 `XSDSXTB` 前端脚本静态提取并作协议归档（`static-js-extracted`，严禁用于自动化抢题脚本）：
+- `POST /bysj/xsxdstm/addXsds`（填报/保存志愿，`zyxh` 必填、`xtlyid`、`zgh`、`bcortj`）
+- `POST /bysj/xsxdstm/tjxssqds` / `POST /bysj/xsxdstm/tjxssqdsnew`（正式提交志愿）
+- `POST /bysj/xsxdstm/Chxssqds`（撤回已提交志愿）
+- `POST /bysj/xsxdstm/deletesq`（批量删除草稿 `ids[]`）
+- `POST /bysj/xsxdstm/updateLoad`（上传附件 `multipart/form-data`: `id`, `bm="T_BYSJ_XSDSXTB"`, `files`）

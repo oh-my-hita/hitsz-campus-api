@@ -469,6 +469,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/mooc-api/v1/lms/get_product_list/":
             self._send_json(200, self.fixtures["course_ykt"]["product_list"])
             return
+        if path == "/bysjcomponent/queryBynfxs":
+            self._send_json(200, self.fixtures["eas_bysj"]["batchWindows"])
+            return
+        if path == "/bysj/xsxdstm/queryXssq":
+            self._send_json(200, self.fixtures["eas_bysj"]["studentApplications"])
+            return
+        if path == "/bysj/xsxdstm/querydsListByyhyx":
+            self._send_json(200, self.fixtures["eas_bysj"]["topicSearch"])
+            return
+        if path == "/bysj/sygc/queryDssq":
+            self._send_json(200, self.fixtures["eas_bysj"]["topicDetail"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -512,6 +524,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "agent_hit_auth": load_fixture("agent-hit-authenticated.json"),
             "course_ykt": load_fixture("course-yuketang-snapshot.json"),
             "dxcdp_badminton": load_fixture("dxcdp-badminton-booking.json"),
+            "eas_bysj": load_fixture("eas-graduation-thesis.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -641,6 +654,15 @@ class HitszCampusApiTest(unittest.TestCase):
         exams = eas.fetch_exams("2025-2026", "2")
         self.assertEqual(len(exams), 2)
         self.assertEqual(exams[0]["ZWH"], "18")
+
+        bysj_windows = eas.fetch_graduation_windows()
+        self.assertEqual(bysj_windows[0]["bynf"], "2028")
+        self.assertEqual(bysj_windows[0]["xtsqsfkf"], "1")
+        self.assertEqual(eas.fetch_graduation_applications("2028"), [])
+        bysj_topics = eas.search_graduation_topics("2028", jsxm="王示例")
+        self.assertEqual(bysj_topics["total"], 2)
+        bysj_detail = eas.fetch_graduation_topic_detail(bysj_topics["list"][0]["BYSJ_DSTMSQB_ID"])
+        self.assertEqual(bysj_detail["lwyjfx1"], "操作系统")
 
         portal = CampusCardClient(self.base_url, "example-portal-session-placeholder")
         self.assertEqual(len(portal.fetch_work_notices()), 2)
