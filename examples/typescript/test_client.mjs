@@ -76,6 +76,7 @@ const fixtures = {
   courseYkt: loadFixture("course-yuketang-snapshot.json"),
   dxcdpBadminton: loadFixture("dxcdp-badminton-booking.json"),
   easBysj: loadFixture("eas-graduation-thesis.json"),
+  easWorkflow: loadFixture("eas-workflow-approval.json"),
 };
 
 function sendJson(res, status, data) {
@@ -89,7 +90,11 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
 
   if (req.method === "POST") {
-    req.resume();
+    let body = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
     req.on("end", () => {
       if (p === "/wrong-channel/UserManager/queryxsxx") {
         res.writeHead(302, { Location: "https://ids.hit.edu.cn/authserver/login" });
@@ -181,6 +186,13 @@ const server = http.createServer((req, res) => {
       if (p === "/bysj/xsxdstm/queryXssq") return sendJson(res, 200, fixtures.easBysj.studentApplications);
       if (p === "/bysj/xsxdstm/querydsListByyhyx") return sendJson(res, 200, fixtures.easBysj.topicSearch);
       if (p === "/bysj/sygc/queryDssq") return sendJson(res, 200, fixtures.easBysj.topicDetail);
+      if (p === "/bysj/xsxdstm/queryDsOne") return sendJson(res, 200, fixtures.easBysj.advisorProfile);
+      if (p === "/gzlshywlc/queryShywlcShck") {
+        if (body.includes("DRAFT_ONLY")) {
+          return sendJson(res, 200, fixtures.easWorkflow.preSubmitEmptyResponse);
+        }
+        return sendJson(res, 200, fixtures.easWorkflow.submittedTimelineResponse);
+      }
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -424,6 +436,16 @@ try {
   assert.equal(bysjTopics.total, 2);
   const bysjDetail = await eas.fetchGraduationTopicDetail(bysjTopics.list[0].BYSJ_DSTMSQB_ID);
   assert.equal(bysjDetail.lwyjfx1, "操作系统");
+  const bysjAdvisor = await eas.fetchGraduationAdvisorProfile("2026000099");
+  assert.equal(bysjAdvisor.jsxm, "王示例");
+  assert.equal(bysjAdvisor.yxdm, "计算机科学与技术学院");
+  const wfEmpty = await eas.fetchWorkflowApprovalTimeline("XSDSXTB", "DRAFT_ONLY");
+  assert.equal(wfEmpty.gzlShywlcslModelOne, null);
+  assert.deepEqual(wfEmpty.gzlShywlcjdModelList, []);
+  const wfSubmitted = await eas.fetchWorkflowApprovalTimeline("XSDSXTB", "EXAMPLEBYSJAPPLY0000000000000001");
+  assert.equal(wfSubmitted.gzlShywlcslModelOne.dshjddm, "2");
+  assert.equal(wfSubmitted.gzlShywlcslModelOne.dshjdmc, "新导师审核");
+  assert.equal(wfSubmitted.gzlShywlcjdModelList.length, 2);
   assert.equal(exams[0].ZWH, "18");
 
   assert.equal((await card.fetchWorkNotices()).length, 2);

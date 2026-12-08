@@ -741,6 +741,35 @@ class HitszCampusClient(
         return resp.body
     }
 
+    fun fetchEasGraduationAdvisorProfile(
+        baseUrl: String,
+        cookieHeader: String,
+        zgh: String,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/bysj/xsxdstm/queryDsOne",
+            form = linkedMapOf("zgh" to zgh),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun fetchEasWorkflowApprovalTimeline(
+        baseUrl: String,
+        cookieHeader: String,
+        ywlcdm: String,
+        ywlcslid: String,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/gzlshywlc/queryShywlcShck",
+            form = linkedMapOf("ywlcdm" to ywlcdm, "ywlcslid" to ywlcslid),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
     fun loginMobileEasLdap(
         mobileBaseUrl: String,
         username: String,

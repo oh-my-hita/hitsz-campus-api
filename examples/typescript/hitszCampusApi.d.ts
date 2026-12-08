@@ -37,6 +37,8 @@ export class HitszEasWebClient {
     pageSize?: number;
   }): Promise<Record<string, unknown>>;
   fetchGraduationTopicDetail(dstmsqbId: string): Promise<Record<string, unknown>>;
+  fetchGraduationAdvisorProfile(zgh: string): Promise<Record<string, unknown>>;
+  fetchWorkflowApprovalTimeline(ywlcdm: string, ywlcslid: string): Promise<Record<string, unknown>>;
 }
 
 export class HitszEasMobileClient {

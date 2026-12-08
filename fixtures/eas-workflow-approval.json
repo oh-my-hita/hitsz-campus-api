@@ -1,0 +1,138 @@
+{
+  "_meta": {
+    "description": "100% synthetic redacted fixture for HITSZ Web EAS generic approval workflow timeline endpoint (POST /gzlshywlc/queryShywlcShck).",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-08",
+    "issue": "#48"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/gzlshywlc/queryShywlcShck",
+    "headers": {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "RoleCode": "01",
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    "form": {
+      "ywlcdm": "XSDSXTB",
+      "ywlcslid": "EXAMPLEBYSJAPPLY0000000000000001"
+    }
+  },
+  "preSubmitEmptyResponse": {
+    "gzlShywlcslModelOne": null,
+    "gzlShywlclsjdModelList": [],
+    "gzlShywlcjdModelList": []
+  },
+  "submittedTimelineResponse": {
+    "gzlShywlcslModelOne": {
+      "ywlcdm": "XSDSXTB",
+      "ywlcmc": "选导师选题申请",
+      "ywlcmc_en": "选导师选题申请",
+      "ywlcslid": "EXAMPLEBYSJAPPLY0000000000000001",
+      "ywlcslcjr": "2026000001",
+      "ywlcslcjrjsdm": "01",
+      "_disabled": null,
+      "ywlcslcjsj": "2026-12-08 14:02:13",
+      "ywlcslcjrxm": "示例同学",
+      "ywlcslcjrxm_en": "SHI Li",
+      "yshjddm": "1",
+      "yshjdztxsmc": "提交",
+      "yshjdztxsmc_en": null,
+      "ywlcslfx": "1",
+      "dshjddm": "2",
+      "dshjdmc": "新导师审核",
+      "sfyzz": "0",
+      "ywlcslbt": "示例同学提出选导师题目申请",
+      "xtdm": "jwxt",
+      "ywbm": "T_BYSJ_XSDSXTB",
+      "ywbdbrzdm": "shrdm",
+      "ywlclbdm": "BYSJMK",
+      "ywlclbmc": "毕业设计",
+      "ywlclbmc_en": "other",
+      "ywlcbbh": "1",
+      "ywbidzdm": "id",
+      "slsfytj": "1",
+      "slshlc": "1",
+      "qsjdsfjsshr": "1",
+      "sfxsdbr": "0",
+      "zhshr": null,
+      "zhshrxm": null,
+      "zhshyj": null,
+      "zzshzt": null
+    },
+    "gzlShywlclsjdModelList": [
+      {
+        "lsjddm": "1",
+        "lsjdmc": "申请",
+        "lsjdmc_en": null,
+        "lsshr": "2026000001",
+        "lsshsj": "2026-12-08 14:02:18",
+        "lsshyj": null,
+        "lsshzt": "1",
+        "lsshrxm": "示例同学",
+        "lsshrxm_en": "SHI Li",
+        "lsshztxsmc": "提交",
+        "lsshztxsmc_en": null,
+        "lsshrjsdm": "01",
+        "lsshrjsmc": "本科生",
+        "lsshrjsmc_en": null
+      }
+    ],
+    "gzlShywlcjdModelList": [
+      {
+        "jddm": "1",
+        "jdmc": "申请",
+        "jdmc_en": null,
+        "rylb": "1",
+        "sfssfqrbm": "0",
+        "ryxx": "01",
+        "sybjddm": null,
+        "xybjddm": "2",
+        "shtgztxsmc": "提交",
+        "shbtgztxsmc": "退回",
+        "ywlcdm": "XSDSXTB",
+        "jdlx": "1",
+        "xtdm": "jwxt",
+        "ywlcslid": "EXAMPLEBYSJAPPLY0000000000000001",
+        "xssx": "1",
+        "rn": "1",
+        "yshjddm": "1",
+        "dshjddm": "2",
+        "ywlcbbh": "1",
+        "shryjsdm": "01",
+        "shryjsmc": "本科生",
+        "shfs": "1",
+        "shlblj": null,
+        "sfyzz": "0",
+        "sfkzyczz": "1"
+      },
+      {
+        "jddm": "2",
+        "jdmc": "新导师审核",
+        "jdmc_en": null,
+        "rylb": "1",
+        "sfssfqrbm": "0",
+        "ryxx": "03",
+        "sybjddm": "1",
+        "xybjddm": "3",
+        "shtgztxsmc": "导师通过",
+        "shbtgztxsmc": "导师未通过",
+        "ywlcdm": "XSDSXTB",
+        "jdlx": "2",
+        "xtdm": "jwxt",
+        "ywlcslid": "EXAMPLEBYSJAPPLY0000000000000001",
+        "xssx": "2",
+        "rn": "2",
+        "yshjddm": "1",
+        "dshjddm": "2",
+        "ywlcbbh": "1",
+        "shryjsdm": "03",
+        "shryjsmc": "教师",
+        "shfs": "1",
+        "shlblj": "/bysj/xsxdstm/querysh/XSDSXTB/1",
+        "sfyzz": "0",
+        "sfkzyczz": "1"
+      }
+    ]
+  }
+}

@@ -13,7 +13,7 @@
   "servers": [
     {
       "url": "https://jw.hitsz.edu.cn",
-      "description": "Web EAS Direct (Campus Network, JSESSIONID + route)"
+      "description": "Web EAS Direct (Campus Network, SESSION or JSESSIONID cookie)"
     },
     {
       "url": "https://jw-hitsz-edu-cn.hitsz.edu.cn",
@@ -47,7 +47,7 @@
     },
     {
       "name": "GraduationThesisWorkflow",
-      "description": "Graduation thesis advisor/topic selection submission, withdrawal, deletion & attachment upload workflows (/bysj/xsxdstm/*, static-js-extracted; documented for protocol reference only)."
+      "description": "Graduation thesis advisor/topic selection submission, withdrawal, deletion & attachment upload workflows (/bysj/xsxdstm/*; addXsds & tjxssqds live-verified, remaining write ops static-js-extracted; documented for protocol reference only)."
     }
   ],
   "components": {
@@ -147,6 +147,510 @@
             "example": "COMP1001"
           }
         }
+      },
+      "WorkflowApprovalInstance": {
+        "type": "object",
+        "description": "Workflow instance metadata (gzlShywlcslModelOne) returned by POST /gzlshywlc/queryShywlcShck. Null before an application is formally submitted into the approval engine.",
+        "properties": {
+          "ywlcdm": {
+            "type": "string",
+            "example": "XSDSXTB",
+            "description": "Business workflow code."
+          },
+          "ywlcmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "选导师选题申请"
+          },
+          "ywlcmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ywlcslid": {
+            "type": "string",
+            "description": "32-char hex workflow instance ID matching the business record ID."
+          },
+          "ywlcslcjr": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Creator account/student ID."
+          },
+          "ywlcslcjrjsdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "01",
+            "description": "Creator role code ('01'=undergraduate)."
+          },
+          "ywlcslcjsj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2026-12-08 14:02:13"
+          },
+          "ywlcslcjrxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ywlcslcjrxm_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yshjddm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last completed node code ('1'=submitted)."
+          },
+          "yshjdztxsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "提交"
+          },
+          "ywlcslfx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "dshjddm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Current pending review node code ('2'=advisor review; null when finished)."
+          },
+          "dshjdmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "新导师审核"
+          },
+          "sfyzz": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Whether workflow is terminated ('0'=in progress, '1'=ended)."
+          },
+          "ywlcslbt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Human-readable workflow instance title."
+          },
+          "xtdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "jwxt"
+          },
+          "ywbm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "T_BYSJ_XSDSXTB",
+            "description": "Underlying business table name."
+          },
+          "ywbdbrzdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "shrdm"
+          },
+          "ywbidzdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "id"
+          },
+          "ywlclbdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "BYSJMK"
+          },
+          "ywlclbmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "毕业设计"
+          },
+          "ywlcbbh": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "slsfytj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "slshlc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "qsjdsfjsshr": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "sfxsdbr": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0"
+          },
+          "zhshr": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Final reviewer account ID (nullable until reviewed)."
+          },
+          "zhshrxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zhshyj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Final reviewer comment."
+          },
+          "zzshzt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Final approval state code."
+          }
+        }
+      },
+      "WorkflowApprovalHistoryNode": {
+        "type": "object",
+        "description": "Completed historical approval step in gzlShywlclsjdModelList.",
+        "properties": {
+          "lsjddm": {
+            "type": "string",
+            "example": "1",
+            "description": "Historical node code."
+          },
+          "lsjdmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "申请"
+          },
+          "lsjdmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lsshr": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Actor account/student/staff ID."
+          },
+          "lsshrxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lsshrxm_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lsshrjsdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "01"
+          },
+          "lsshrjsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "本科生"
+          },
+          "lsshsj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2026-12-08 14:02:18",
+            "description": "Action timestamp."
+          },
+          "lsshyj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Approval/submission comment."
+          },
+          "lsshzt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "lsshztxsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "提交"
+          }
+        }
+      },
+      "WorkflowApprovalConfigNode": {
+        "type": "object",
+        "description": "Configured approval chain step in gzlShywlcjdModelList (ordered by xssx / rn).",
+        "properties": {
+          "jddm": {
+            "type": "string",
+            "example": "2",
+            "description": "Node code."
+          },
+          "jdmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "新导师审核"
+          },
+          "jdlx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Node type ('1'=applicant submit, '2'=reviewer node)."
+          },
+          "rylb": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "sfssfqrbm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0"
+          },
+          "ryxx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Target role code ('01'=student, '03'=teacher)."
+          },
+          "sybjddm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Previous node code."
+          },
+          "xybjddm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Next node code."
+          },
+          "shtgztxsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "导师通过",
+            "description": "Display label on approval."
+          },
+          "shbtgztxsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "导师未通过",
+            "description": "Display label on rejection."
+          },
+          "ywlcdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "XSDSXTB"
+          },
+          "xtdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "jwxt"
+          },
+          "ywlcslid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xssx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Display order index."
+          },
+          "rn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yshjddm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dshjddm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ywlcbbh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shryjsdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "03"
+          },
+          "shryjsmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "教师"
+          },
+          "shfs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "shlblj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "/bysj/xsxdstm/querysh/XSDSXTB/1"
+          },
+          "sfyzz": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0"
+          },
+          "sfkzyczz": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          }
+        }
+      },
+      "WorkflowApprovalTimelineResponse": {
+        "type": "object",
+        "description": "Live-verified response envelope of POST /gzlshywlc/queryShywlcShck. For an unsubmitted draft, gzlShywlcslModelOne is null and both node lists are empty []. After submission, returns the active instance summary, completed historical steps, and full approval chain nodes.",
+        "properties": {
+          "gzlShywlcslModelOne": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowApprovalInstance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gzlShywlclsjdModelList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowApprovalHistoryNode"
+            }
+          },
+          "gzlShywlcjdModelList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowApprovalConfigNode"
+            }
+          }
+        },
+        "required": [
+          "gzlShywlcslModelOne",
+          "gzlShywlclsjdModelList",
+          "gzlShywlcjdModelList"
+        ]
       }
     }
   },
@@ -485,18 +989,58 @@
     "/gzlshywlc/queryShywlcShck": {
       "post": {
         "tags": [
-          "RoomBookingWorkflow"
+          "RoomBookingWorkflow",
+          "GraduationThesisWorkflow"
         ],
+        "operationId": "easWorkflowQueryApprovalTimeline",
         "summary": "Inspect approval workflow timeline for EAS application records",
-        "x-verification-status": "live-read-only",
+        "x-summary-zh": "查询教务通用审批流进度与历史办理节点（场地借用/学籍异动/成绩复核/毕设选题共用）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-08 against both draft (unsubmitted -> null/[]/[]) and formally submitted graduation thesis applications (ywlcdm=XSDSXTB). Shared across EAS workflow modules (room booking, status changes, score appeals, course drop, graduation thesis). Requires header RoleCode: 01 and application/x-www-form-urlencoded body {ywlcdm, ywlcslid}.",
         "security": [
           {
             "EasWebCookie": []
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ywlcdm": {
+                    "type": "string",
+                    "example": "XSDSXTB",
+                    "description": "Business workflow code (e.g. XSDSXTB for graduation thesis selection)."
+                  },
+                  "ywlcslid": {
+                    "type": "string",
+                    "example": "EXAMPLEBYSJAPPLY0000000000000001",
+                    "description": "32-char hex workflow instance ID (matches the application record's ID)."
+                  }
+                },
+                "required": [
+                  "ywlcdm",
+                  "ywlcslid"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Workflow approval steps"
+            "description": "Workflow approval instance, completed history nodes, and configured review chain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowApprovalTimelineResponse"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
           }
         }
       }
@@ -888,10 +1432,11 @@
         "tags": [
           "GraduationThesisWorkflow"
         ],
-        "operationId": "easBysjAddSelection",
-        "summary": "Save or submit a graduation thesis advisor/topic volunteer choice (static-js-extracted)",
-        "x-summary-zh": "暂存或提交毕业设计导师题目志愿（zyxh 志愿序号、xtlyid 题目来源 ID、zgh 导师工号）",
-        "x-verification-status": "static-js-extracted",
+        "operationId": "easBysjSaveOrSubmitSelection",
+        "summary": "Save or submit a graduation thesis advisor/topic volunteer choice",
+        "x-summary-zh": "保存/填报毕业设计导师题目志愿（bcortj=0 保存草稿；严禁用于自动化抢题脚本）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-08 during Round 1 opening on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB (header RoleCode: 01). Saving a draft (bcortj='0') creates a record in queryXssq with SHZT='0' and returns {code: 200, msg: '操作成功', msg_en: null, content: {changed: 0}}. Documented for protocol reference only; do not use for automated sniping.",
         "security": [
           {
             "EasWebCookie": []
@@ -904,37 +1449,54 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "zyxh": {
+                  "ywlcdm": {
                     "type": "string",
-                    "description": "Volunteer rank order (required)."
-                  },
-                  "xtlyid": {
-                    "type": "string",
-                    "description": "Topic source ID (XTLYID)."
+                    "default": "XSDSXTB",
+                    "description": "Business workflow code."
                   },
                   "zgh": {
                     "type": "string",
                     "description": "Advisor staff ID."
                   },
-                  "bcortj": {
-                    "type": "string",
-                    "description": "Save vs submit flag."
-                  },
-                  "bynf": {
-                    "type": "string"
-                  },
-                  "pch": {
-                    "type": "string"
-                  },
                   "sffx": {
                     "type": "string",
-                    "default": "0"
+                    "default": "0",
+                    "description": "0=major, 1=minor."
+                  },
+                  "bynf": {
+                    "type": "string",
+                    "example": "2028",
+                    "description": "Graduation year."
+                  },
+                  "pch": {
+                    "type": "string",
+                    "default": "01",
+                    "description": "Batch code."
+                  },
+                  "bcortj": {
+                    "type": "string",
+                    "default": "0",
+                    "description": "Save vs submit flag ('0'=save draft, followed by POST /bysj/xsxdstm/tjxssqds)."
+                  },
+                  "zyxh": {
+                    "type": "string",
+                    "example": "1",
+                    "description": "Volunteer priority order (required, e.g. '1')."
+                  },
+                  "xtlyid": {
+                    "type": "string",
+                    "description": "Topic ID matching BYSJ_DSTMSQB_ID / XTLYID."
                   }
                 },
                 "required": [
+                  "ywlcdm",
+                  "zgh",
+                  "bynf",
+                  "pch",
+                  "sffx",
+                  "bcortj",
                   "zyxh",
-                  "xtlyid",
-                  "zgh"
+                  "xtlyid"
                 ]
               }
             }
@@ -942,26 +1504,40 @@
         },
         "responses": {
           "200": {
-            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "description": "Live-verified save response ({code: 200, msg: '操作成功', msg_en: null, content: {changed: 0}}).",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "jg": {
-                      "type": [
-                        "string",
-                        "integer"
-                      ]
-                    },
                     "code": {
-                      "type": "integer"
+                      "type": "integer",
+                      "example": 200
                     },
                     "msg": {
                       "type": [
                         "string",
                         "null"
+                      ],
+                      "example": "操作成功"
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
                       ]
+                    },
+                    "content": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "changed": {
+                          "type": "integer",
+                          "example": 0
+                        }
+                      }
                     }
                   }
                 }
@@ -980,9 +1556,10 @@
           "GraduationThesisWorkflow"
         ],
         "operationId": "easBysjSubmitSelection",
-        "summary": "Submit saved graduation thesis volunteer application (static-js-extracted)",
-        "x-summary-zh": "正式提交已保存的毕业设计导师题目志愿申请（页面 JS 静态提取）",
-        "x-verification-status": "static-js-extracted",
+        "summary": "Submit saved graduation thesis volunteer application",
+        "x-summary-zh": "正式提交已保存的毕业设计导师题目志愿申请（精确入参 id, ywlcdm, zgh）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-08 after saving draft via addXsds and checking POST /bysj/xsxdstm/queryXsdsSftg. Exact URL-encoded form parameters are id=<application_ID>&ywlcdm=XSDSXTB&zgh=<advisor_staff_id> (correcting earlier static-JS estimate that listed bynf/pch). Transitions the application from SHZT='0' to SHZT='1' (DSHJDDM='2') and activates its workflow instance in /gzlshywlc/queryShywlcShck.",
         "security": [
           {
             "EasWebCookie": []
@@ -996,41 +1573,61 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "32-char hex application record ID returned by queryXssq."
                   },
-                  "bynf": {
-                    "type": "string"
+                  "ywlcdm": {
+                    "type": "string",
+                    "default": "XSDSXTB",
+                    "description": "Business workflow code."
                   },
-                  "pch": {
-                    "type": "string"
+                  "zgh": {
+                    "type": "string",
+                    "description": "Advisor staff ID."
                   }
-                }
+                },
+                "required": [
+                  "id",
+                  "ywlcdm",
+                  "zgh"
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "EAS workflow result JSON ({jg, msg} or {code, msg}).",
+            "description": "Live-verified workflow submission response ({GJHCZZTM, gjhczztm, gxywsjfx, message, jg}).",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "GJHCZZTM": {
+                      "type": "string",
+                      "example": "OPERATE.RESULT_SUCCESS"
+                    },
+                    "gjhczztm": {
+                      "type": "string",
+                      "example": "OPERATE.RESULT_SUCCESS"
+                    },
+                    "gxywsjfx": {
+                      "type": "string",
+                      "example": "0"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "操作成功"
+                    },
                     "jg": {
                       "type": [
                         "string",
                         "integer"
-                      ]
-                    },
-                    "code": {
-                      "type": "integer"
-                    },
-                    "msg": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      ],
+                      "example": "1"
                     }
                   }
                 }

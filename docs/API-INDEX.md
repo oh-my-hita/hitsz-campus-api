@@ -1,13 +1,13 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**388 条唯一路径**、**396 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**389 条唯一路径**、**397 个 HTTP 操作**。
 
 ## 快速导航
 
 | 规范文件 | 覆盖系统 | 路径数 | 操作数 | 详细协议文档 |
 | --- | --- | ---: | ---: | --- |
-| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 92 | 92 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 93 | 93 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 41 | 41 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 35 | 37 | [`03-campus-portal.md`](03-campus-portal.md) |
 | [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 119 | 123 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
@@ -130,9 +130,10 @@
 | `POST` | `/bysjcomponent/queryBynfxs` | `EasWebCookie` | 已确认 | 查询毕业设计学年批次与各环节开放开关/时间窗（选题、三轮志愿审核、开题/中期/结题/答辩） |
 | `POST` | `/bysj/xsxdstm/queryXssq` | `EasWebCookie` | 已确认 | 查询学生本人已填报的毕业设计导师题目志愿与审核状态 |
 | `POST` | `/bysj/xsxdstm/queryZyssfym` | `EasWebCookie` | 已确认 | 校验学生毕业设计志愿数是否已满（multipart/form-data，content=0 未满） |
+| `POST` | `/bysj/xsxdstm/queryXsdsSftg` | `EasWebCookie` | 已确认 | 提交前校验学生是否已有导师审核通过的毕业设计选题（防重复提交） |
 | `POST` | `/bysj/xsxdstm/querydsListByyhyx` | `EasWebCookie` | 已确认 | 分页检索毕业设计可选导师与论文题目列表（支持按导师姓名 jsxm、院系 yxdm 筛选） |
 | `POST` | `/bysj/sygc/queryDssq` | `EasWebCookie` | 已确认 | 按题目申报 ID (dstmsqb_id) 查询毕业设计题目详情、研究方向、关键词与课题要求 |
-| `POST` | `/bysj/xsxdstm/queryDsOne` | `EasWebCookie` | 静态分析（待验证） | 按导师工号 (zgh) 查询毕业设计指导教师简介与科研方向（页面 JS 静态提取） |
+| `POST` | `/bysj/xsxdstm/queryDsOne` | `EasWebCookie` | 已确认 | 按导师工号 (zgh) 查询毕业设计指导教师简介与科研方向 |
 | `POST` | `/bysj/xsxdstm/querykgzt` | `EasWebCookie` | 静态分析（待验证） | 查询指定毕业年份与批次的选题开关状态（'1' 开放 / '0' 关闭，页面 JS 提取） |
 | `POST` | `/bysj/sygc/downloadWj` | `EasWebCookie` | 静态分析（待验证） | 下载毕业设计课题或过程管理附件文件（页面 JS 静态提取） |
 
@@ -175,7 +176,7 @@
 | `POST` | `/cdjy/queryChangDiJieYong/1` | `EasWebCookie` | 已确认 | 分页查询个人教务场地借用记录 |
 | `POST` | `/cdjy/queryKgzt` | `EasWebCookie` | 已确认 | 检查教务场地借用当前是否开放 |
 | `POST` | `/cdjy/queryChangDiZhanYongShiJian` | `EasWebCookie` | 已确认 | 查询场地借用时段占用情况 |
-| `POST` | `/gzlshywlc/queryShywlcShck` | `EasWebCookie` | 已确认 | 查看教务业务申请的审批流节点详情 |
+| `POST` | `/gzlshywlc/queryShywlcShck` | `EasWebCookie` | 已确认 | 查询教务通用审批流进度与历史办理节点（场地借用/学籍异动/成绩复核/毕设选题共用） |
 
 ### 学籍异动申请 (`xjgl/xsydsq`)
 
@@ -214,8 +215,8 @@
 
 | 方法 | 路径 | 认证 | 状态 | 用途说明 |
 | --- | --- | --- | --- | --- |
-| `POST` | `/bysj/xsxdstm/addXsds` | `EasWebCookie` | 静态分析（待验证） | 暂存或提交毕业设计导师题目志愿（zyxh 志愿序号、xtlyid 题目来源 ID、zgh 导师工号） |
-| `POST` | `/bysj/xsxdstm/tjxssqds` | `EasWebCookie` | 静态分析（待验证） | 正式提交已保存的毕业设计导师题目志愿申请（页面 JS 静态提取） |
+| `POST` | `/bysj/xsxdstm/addXsds` | `EasWebCookie` | 已确认 | 保存/填报毕业设计导师题目志愿（bcortj=0 保存草稿；严禁用于自动化抢题脚本） |
+| `POST` | `/bysj/xsxdstm/tjxssqds` | `EasWebCookie` | 已确认 | 正式提交已保存的毕业设计导师题目志愿申请（精确入参 id, ywlcdm, zgh） |
 | `POST` | `/bysj/xsxdstm/tjxssqdsnew` | `EasWebCookie` | 静态分析（待验证） | 新版毕业设计导师题目志愿批量/确认提交接口（页面 JS 静态提取） |
 | `POST` | `/bysj/xsxdstm/Chxssqds` | `EasWebCookie` | 静态分析（待验证） | 撤回已提交的毕业设计导师题目志愿申请（页面 JS 静态提取） |
 | `POST` | `/bysj/xsxdstm/deletesq` | `EasWebCookie` | 静态分析（待验证） | 批量删除未提交的毕业设计选题草稿记录（ids[]，页面 JS 静态提取） |
