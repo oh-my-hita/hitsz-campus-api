@@ -152,7 +152,7 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
 
 ### 4.3 业务办理与写接口目录 (`eas-workflows.openapi.json`)
 
-通过只读列表探测 + 前端静态 JS 分析（零真实写入）整理了退选课申请（`Xsxksq/*`）、成绩类申请（`xscjswsq/*`）、场地借用（`cdjy/*`）、学籍异动（`xjgl/xsydsq/*`）、社会实践（`Cxxf_wh/*`）、创新大赛（`cxcy/xjcxds/*`）、竞赛学籍（`jsgl/jsxj/*`）、实习行程与日志（`sxgl/{xclr,sxxsrz}/*`）、交流交换与返校认定（`jljh/jljhsqgl/*`）以及学分认定（`Jljh/Wxcjrzgl/*`），统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并明确标注 `x-verification-status`。
+通过只读列表探测 + 前端静态 JS 分析整理了退选课申请（`Xsxksq/*`）、成绩类申请（`xscjswsq/*`）、场地借用（`cdjy/*`）、学籍异动（`xjgl/xsydsq/*`）、社会实践（`Cxxf_wh/*`）、创新大赛（`cxcy/xjcxds/*`）、竞赛学籍（`jsgl/jsxj/*`）、实习行程与日志（`sxgl/{xclr,sxxsrz}/*`）、交流交换与返校认定（`jljh/jljhsqgl/*`）、学分认定（`Jljh/Wxcjrzgl/*`）以及毕业设计选导师题目（`bysj/xsxdstm/*`），统一收录在 [`openapi/eas-workflows.openapi.json`](../openapi/eas-workflows.openapi.json) 并明确标注 `x-verification-status`。其中通用审批流进度接口 `POST /gzlshywlc/queryShywlcShck` 与毕业设计保存/提交接口已完成实测核验（脱敏样本见 [`fixtures/eas-workflow-approval.json`](../fixtures/eas-workflow-approval.json)）。
 
 ---
 
@@ -188,18 +188,36 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
 
 | 功能 | 方法与路径 | 请求体格式与关键参数 | 核心返回字段 |
 | --- | --- | --- | --- |
-| 毕业设计开放窗与各阶段开关 | `POST /bysjcomponent/queryBynfxs` | Form `sffx=0\|1`, `kgzt=1`, 可选 `xsid=` | `{code: 200, content: [{bynf, pch, pcmc, kgzt, sfdqsqkg, xtsqsfkf, xtsqkssj, xtsqjssj, xdstmsh1..3fkf, xdstmshkssj1..3, xdstmshjssj1..3, ktsqsfkf, zqsqsfkf, jtsqsfkf, dbsqsfkf, ...}]}` |
-| 查询本人已填报选题志愿 | `POST /bysj/xsxdstm/queryXssq` | Form `bynf`, `pch`, `sffx=0` 及当前窗口参数 | JSON 数组（未填报时返回空数组 `[]`） |
+| 毕业设计开放窗与各阶段开关 | `POST /bysjcomponent/queryBynfxs` | Form `sffx=0\|1`, `kgzt=1`, 可选 `xsid=` | `{code: 200, content: [{bynf, pch, pcmc, kgzt, sfdqsqkg, xtsqsfkf, xtsqkssj, xtsqjssj, xdstmsh1..3fkf, xdstmshkssj1..3, xdstmshjssj1..3, ktsqsfkf, zqsqsfkf, jtsqsfkf, dbsqsfkf, ...}]}`；**开选对比实测**：14:00 开选瞬间 `xdstmsh1fkf` 由 `"0"` 翻转为 `"1"` |
+| 查询本人已填报选题志愿 | `POST /bysj/xsxdstm/queryXssq` | Form `bynf`, `pch`, `sffx=0` 及当前窗口参数 | `BysjStudentApplication[]`（未填报 `[]`；已实测草稿→提交→导师通过全生命周期） |
 | 校验志愿数是否已满 | `POST /bysj/xsxdstm/queryZyssfym` | `multipart/form-data`: `jsxm`, `bynf`, `pch`, `sffx` | `{code: 200, content: 0\|1}`（`0` 表示未满） |
-| 分页检索可选导师与题目 | `POST /bysj/xsxdstm/querydsListByyhyx` | Form `jsxm`, `yxdm`, `bynf`, `pch`, `sffx`, `pageNum`, `pageSize` | PageInfo `{total, list[{BYSJ_DSTMSQB_ID, XTLYID, LWTM, JSXM, ZGH, YXMC, TMLXMC, TMLYMC, XNXW, MXSFMZ, XDSZYSFKF1..3}]}` |
+| 提交前校验是否已有通过导师 | `POST /bysj/xsxdstm/queryXsdsSftg` | `multipart/form-data`: `jsxm`, `bynf`, `sffx`, `pageNum`, `pageSize` | `{code: 200, content: 0\|1}`（`0` 表示暂无已通过导师，允许提交） |
+| 分页检索可选导师与题目 | `POST /bysj/xsxdstm/querydsListByyhyx` | Form `jsxm`, `yxdm`, `bynf`, `pch`, `sffx`, `pageNum`, `pageSize` | PageInfo `{total, list[{BYSJ_DSTMSQB_ID, XTLYID, LWTM, JSXM, ZGH, YXMC, TMLXMC, TMLYMC, XNXW, MXSFMZ, XDSZYSFKF1..3}]}`；14:00 开选后 `XDSZYSFKF1` 由 `"0"` 翻转为 `"1"` |
 | 查询单个题目完整详情 | `POST /bysj/sygc/queryDssq` | `multipart/form-data`: `dstmsqb_id`（即 `BYSJ_DSTMSQB_ID`） | `{total: 1, list[{id, lwtm, lwyjfx1, lwyjfx2, lwgjz, kcjj, ktyq, gdbb_lwbalxmc, gdbb_lwzxyzmc, xklbmc, sqtjsj, shzt, shztmc}]}` |
-| 导师简介 / 开关态 / 附件下载（静态 JS 提取） | `POST /bysj/xsxdstm/queryDsOne`、`querykgzt`、`POST /bysj/sygc/downloadWj` | Form `zgh` / `{bynf, pch, sffx}` / `{savename, filename}` | 导师科研简介、开关 `"1"`/`"0"` 与附件流 |
+| 查询指导教师简介（已实测） | `POST /bysj/xsxdstm/queryDsOne` | Form `zgh`（需请求头 `RoleCode: 01`） | `{zgh, jsxm, jsxm_en, xbm, yxdm, jsjj, ...}`；**注意**：`yxdm` 实测返回院系中文名称字符串而非数字代码 |
+| 开关态 / 附件下载（静态 JS 提取） | `POST /bysj/xsxdstm/querykgzt`、`POST /bysj/sygc/downloadWj` | Form `{bynf, pch, sffx}` / `{savename, filename}` | 开关 `"1"`/`"0"` 与附件流 |
+
+**实测 `queryXssq` 申请记录全生命周期状态机**：
+
+| 业务阶段 | `SHZT` | `SHZTMC` / `SHZTMC_EN` | `SLSFYTJ` | `SLSFBKCH` | `DSHJDDM` | `_disabled` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 保存草稿（`addXsds`, `bcortj=0`） | `"0"` | `"保存"` / `"Save"` | `"0"` | `"1"`（未提交无撤回） | `null` | `null` |
+| 正式提交（`tjxssqds`） | `"1"` | `"提交"` / `"提交"` | `"1"` | `"0"`（待审期可撤回） | `"2"`（新导师审核） | `"true"` |
+| 导师审核通过 | `"99"` | `"导师通过"` / `"导师通过"` | `"1"` | `"1"`（终态不可撤回） | `null` | `"true"` |
 
 ### 10.3 选题提交/撤回写接口（`eas-workflows.openapi.json` → `GraduationThesisWorkflow`）
 
-以下写接口仅从 `XSDSXTB` 前端脚本静态提取并作协议归档（`static-js-extracted`，严禁用于自动化抢题脚本）：
-- `POST /bysj/xsxdstm/addXsds`（填报/保存志愿，`zyxh` 必填、`xtlyid`、`zgh`、`bcortj`）
-- `POST /bysj/xsxdstm/tjxssqds` / `POST /bysj/xsxdstm/tjxssqdsnew`（正式提交志愿）
-- `POST /bysj/xsxdstm/Chxssqds`（撤回已提交志愿）
-- `POST /bysj/xsxdstm/deletesq`（批量删除草稿 `ids[]`）
-- `POST /bysj/xsxdstm/updateLoad`（上传附件 `multipart/form-data`: `id`, `bm="T_BYSJ_XSDSXTB"`, `files`）
+以下写接口仅作协议归档与只读状态理解（**严禁用于自动化抢题/刷选脚本**）：
+- `POST /bysj/xsxdstm/addXsds`（**已实测 `live-verified`**，保存志愿草稿；Form `ywlcdm=XSDSXTB`, `zgh`, `sffx=0`, `bynf`, `pch`, `bcortj=0`, `zyxh`, `xtlyid`，返回 `{code: 200, msg: "操作成功", msg_en: null, content: {changed: 0}}`）
+- `POST /bysj/xsxdstm/tjxssqds`（**已实测 `live-verified`**，正式提交草稿；精确 Form 为 `id=<queryXssq.ID>&ywlcdm=XSDSXTB&zgh=<导师工号>`，返回 `{GJHCZZTM: "OPERATE.RESULT_SUCCESS", gjhczztm: "OPERATE.RESULT_SUCCESS", gxywsjfx: "0", message: "操作成功", jg: "1"}`）
+- `POST /bysj/xsxdstm/tjxssqdsnew` / `Chxssqds` / `deletesq` / `updateLoad`（仍保持 `static-js-extracted` 静态目录状态）
+
+### 10.4 教务通用审批流进度接口 (`POST /gzlshywlc/queryShywlcShck`)
+
+教务系统多项申请（场地借用、学籍异动、成绩复核、退选课、毕业设计选导师题目）共用通用审批流进度查询接口 `POST /gzlshywlc/queryShywlcShck`（已实测升级为 `live-verified`，100% 合成脱敏样本见 [`fixtures/eas-workflow-approval.json`](../fixtures/eas-workflow-approval.json)）：
+- **请求头与表单**：`Content-Type: application/x-www-form-urlencoded; charset=UTF-8`、`RoleCode: 01`、`X-Requested-With: XMLHttpRequest`；Body 为 `ywlcdm=<业务流程代码，如 XSDSXTB>&ywlcslid=<32位十六进制申请记录ID>`。
+- **未提交草稿态**：返回 `{"gzlShywlcslModelOne": null, "gzlShywlclsjdModelList": [], "gzlShywlcjdModelList": []}`。
+- **已提交审批态**：返回三段核心结构：
+  1. `gzlShywlcslModelOne`：流程实例摘要，含 `ywlcdm`/`ywlcmc`/`ywlcslid`/`ywlcslcjsj`、已审节点 `yshjddm`（`"1"`）与 `yshjdztxsmc`（`"提交"`）、当前待审节点 `dshjddm`（`"2"`）与 `dshjdmc`（`"新导师审核"`）、终止标记 `sfyzz`（`"0"`/`"1"`）、业务表 `ywbm`（`"T_BYSJ_XSDSXTB"`）及终审结果字段（`zhshr`, `zhshyj`, `zzshzt`）。
+  2. `gzlShywlclsjdModelList`：已办理历史节点数组，每项含 `lsjddm`, `lsjdmc`, `lsshr`, `lsshrxm`, `lsshrjsdm`, `lsshrjsmc`, `lsshsj`, `lsshyj`, `lsshzt`, `lsshztxsmc`。
+  3. `gzlShywlcjdModelList`：按 `xssx` / `rn` 排序的完整配置审批链，每项含 `jddm`, `jdmc`, `jdlx`, `sybjddm`, `xybjddm`, `shryjsdm`, `shryjsmc`（如 `"01"` 本科生 → `"03"` 教师）, `shtgztxsmc`（`"导师通过"`）, `shbtgztxsmc`（`"导师未通过"`）。

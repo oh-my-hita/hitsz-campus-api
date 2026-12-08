@@ -270,7 +270,8 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length", "0"))
-        _ = self.rfile.read(length) if length > 0 else b""
+        body_bytes = self.rfile.read(length) if length > 0 else b""
+        body_str = body_bytes.decode("utf-8", errors="ignore")
         path = urllib.parse.urlparse(self.path).path
 
         if path == "/wrong-channel/UserManager/queryxsxx":
@@ -481,6 +482,15 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/bysj/sygc/queryDssq":
             self._send_json(200, self.fixtures["eas_bysj"]["topicDetail"])
             return
+        if path == "/bysj/xsxdstm/queryDsOne":
+            self._send_json(200, self.fixtures["eas_bysj"]["advisorProfile"])
+            return
+        if path == "/gzlshywlc/queryShywlcShck":
+            if "DRAFT_ONLY" in body_str:
+                self._send_json(200, self.fixtures["eas_workflow"]["preSubmitEmptyResponse"])
+            else:
+                self._send_json(200, self.fixtures["eas_workflow"]["submittedTimelineResponse"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -525,6 +535,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "course_ykt": load_fixture("course-yuketang-snapshot.json"),
             "dxcdp_badminton": load_fixture("dxcdp-badminton-booking.json"),
             "eas_bysj": load_fixture("eas-graduation-thesis.json"),
+            "eas_workflow": load_fixture("eas-workflow-approval.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -663,6 +674,16 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(bysj_topics["total"], 2)
         bysj_detail = eas.fetch_graduation_topic_detail(bysj_topics["list"][0]["BYSJ_DSTMSQB_ID"])
         self.assertEqual(bysj_detail["lwyjfx1"], "操作系统")
+        bysj_advisor = eas.fetch_graduation_advisor_profile("2026000099")
+        self.assertEqual(bysj_advisor["jsxm"], "王示例")
+        self.assertEqual(bysj_advisor["yxdm"], "计算机科学与技术学院")
+        wf_empty = eas.fetch_workflow_approval_timeline("XSDSXTB", "DRAFT_ONLY")
+        self.assertIsNone(wf_empty["gzlShywlcslModelOne"])
+        self.assertEqual(wf_empty["gzlShywlcjdModelList"], [])
+        wf_submitted = eas.fetch_workflow_approval_timeline("XSDSXTB", "EXAMPLEBYSJAPPLY0000000000000001")
+        self.assertEqual(wf_submitted["gzlShywlcslModelOne"]["dshjddm"], "2")
+        self.assertEqual(wf_submitted["gzlShywlcslModelOne"]["dshjdmc"], "新导师审核")
+        self.assertEqual(len(wf_submitted["gzlShywlcjdModelList"]), 2)
 
         portal = CampusCardClient(self.base_url, "example-portal-session-placeholder")
         self.assertEqual(len(portal.fetch_work_notices()), 2)

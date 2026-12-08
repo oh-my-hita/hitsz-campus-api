@@ -1512,7 +1512,7 @@
           },
           "XDSZYSFKF1": {
             "type": "string",
-            "description": "Volunteer round 1 open status ('1'/'0')."
+            "description": "Round 1 selection open switch: live-verified flip from '0' (before 14:00) to '1' (once round 1 opens)."
           },
           "XDSZYSFKF2": {
             "type": "string"
@@ -1661,6 +1661,381 @@
             ]
           },
           "zt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BysjStudentApplication": {
+        "type": "object",
+        "description": "Live-verified student graduation thesis volunteer application record returned by POST /bysj/xsxdstm/queryXssq. Observed 3-stage lifecycle: Draft saved (SHZT='0', SHZTMC='保存', SLSFYTJ='0', SLSFBKCH='1', DSHJDDM=null, _disabled=null) -> Formally submitted (SHZT='1', SHZTMC='提交', SLSFYTJ='1', SLSFBKCH='0', DSHJDDM='2', _disabled='true') -> Advisor approved (SHZT='99', SHZTMC='导师通过', SLSFYTJ='1', SLSFBKCH='1', DSHJDDM=null, _disabled='true').",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "32-char hex application & workflow instance ID (passed as id to tjxssqds and ywlcslid to /gzlshywlc/queryShywlcShck)."
+          },
+          "BYSJ_DSTMSQB_ID": {
+            "type": "string"
+          },
+          "XTLYID": {
+            "type": "string"
+          },
+          "ZYXH": {
+            "type": "integer",
+            "description": "Volunteer priority order (1 = first choice)."
+          },
+          "BYNF": {
+            "type": "integer",
+            "example": 2028
+          },
+          "SQSJ": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2026-12-08"
+          },
+          "LWTM": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "LWTM_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "JSXM": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "JSXM_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZGH": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZGHYC": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Masked staff ID (e.g. '20****99')."
+          },
+          "YXMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "YXMC_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "TMLXMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "TMLXMC_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "TMLYMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "TMLYMC_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "YDRS": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Currently selected student count for this advisor/topic."
+          },
+          "ZDXSRS": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Maximum student quota for this advisor."
+          },
+          "SHZT": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "99"
+            ],
+            "description": "Approval state code: '0'=draft saved, '1'=submitted awaiting advisor, '99'=advisor approved."
+          },
+          "SHZTMC": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chinese status label ('保存' / '提交' / '导师通过')."
+          },
+          "SHZTMC_EN": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "English/localized status label ('Save' / '提交' / '导师通过')."
+          },
+          "SLSFYTJ": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workflow instance submitted flag ('0'=draft, '1'=submitted)."
+          },
+          "SLSFBKCH": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Whether withdrawal is disabled ('1'=cannot withdraw, '0'=withdrawable while awaiting review)."
+          },
+          "DSHJDDM": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pending workflow approval node code (null when draft or finished; '2'=advisor review)."
+          },
+          "_disabled": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Frontend row lock marker (null in draft; 'true' once submitted/approved)."
+          },
+          "XDSTMSHSFKF": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "'1' when current volunteer review window is open."
+          },
+          "XDSTMSHKSSJ": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XDSTMSHJSSJ": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "LRFS": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "SQ"
+          },
+          "XH": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XM": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XM_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XSID": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "BJDM": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "BJMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZYMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZYMC_EN": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "NJMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XJZT": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "SFZX": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "RXRQ": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "XSXZMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "KLMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ZYLBMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "FJMC": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "FJLJ": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BysjAdvisorProfile": {
+        "type": "object",
+        "description": "Live-verified graduation thesis advisor profile returned by POST /bysj/xsxdstm/queryDsOne. Note: yxdm returns the Chinese school/department display name string rather than numeric code.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zgh": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Advisor staff ID."
+          },
+          "jsxm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Advisor Chinese name."
+          },
+          "jsxm_en": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Advisor English/Pinyin name."
+          },
+          "xbm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Gender code ('1'=male, '2'=female)."
+          },
+          "yxdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "School/department display name (live-verified string, e.g. '计算机科学与技术学院')."
+          },
+          "jsjj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Advisor biography and research directions."
+          },
+          "csdzygz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shttjz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zykxyjfxhcg": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pylb": {
             "type": [
               "string",
               "null"
@@ -5950,7 +6325,7 @@
         "summary": "Query graduation thesis batch schedule windows & stage switches (open/closed)",
         "x-summary-zh": "查询毕业设计学年批次与各环节开放开关/时间窗（选题、三轮志愿审核、开题/中期/结题/答辩）",
         "x-verification-status": "live-verified",
-        "description": "Live-verified during open topic-selection window (xtsqsfkf='1', xdstmsh1fkf..3fkf='0' prior to volunteer review start). Accepts form params sffx ('0'=major, '1'=minor), kgzt ('1'=active), optional xsid.",
+        "description": "Live-verified across both pre-open and open volunteer-selection states on 2026-12-08: before 14:00 xtsqsfkf='1' and xdstmsh1fkf='0'; at 14:00 opening xdstmsh1fkf flips from '0' to '1' (matching XDSZYSFKF1='0'->'1' in querydsListByyhyx). Accepts form params sffx ('0'=major, '1'=minor), kgzt ('1'=active), optional xsid.",
         "security": [
           {
             "EasWebCookie": []
@@ -6889,7 +7264,7 @@
         "summary": "Query current student's submitted graduation thesis advisor/topic selections",
         "x-summary-zh": "查询学生本人已填报的毕业设计导师题目志愿与审核状态",
         "x-verification-status": "live-verified",
-        "description": "Called on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB with current batch parameters (bynf, pch, sffx, window flags). Returns a JSON array (empty [] when student has not yet applied).",
+        "description": "Called on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB with current batch parameters (bynf, pch, sffx, window flags). Live-verified across all 4 states: empty [] (not applied), SHZT='0' (draft saved via addXsds), SHZT='1' (formally submitted via tjxssqds, DSHJDDM='2'), and SHZT='99' (advisor approved '导师通过').",
         "security": [
           {
             "EasWebCookie": []
@@ -6934,7 +7309,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/BysjStudentApplication"
                   }
                 }
               }
@@ -7034,6 +7409,97 @@
           },
           "401": {
             "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/bysj/xsxdstm/queryXsdsSftg": {
+      "post": {
+        "tags": [
+          "GraduationThesis"
+        ],
+        "operationId": "easBysjCheckAdvisorApprovalEligibility",
+        "summary": "Check whether student already has an approved graduation thesis advisor/topic",
+        "x-summary-zh": "提交前校验学生是否已有导师审核通过的毕业设计选题（防重复提交）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB immediately before calling POST /bysj/xsxdstm/tjxssqds (multipart/form-data, header RoleCode: 01). Returns {code: 200, content: 0} when no advisor has approved yet (eligible to submit), or non-zero when an approved selection already exists.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsxm": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "bynf": {
+                    "type": "string",
+                    "example": "2028"
+                  },
+                  "sffx": {
+                    "type": "string",
+                    "default": "0"
+                  },
+                  "pageNum": {
+                    "type": "string",
+                    "default": "1"
+                  },
+                  "pageSize": {
+                    "type": "string",
+                    "default": "10"
+                  }
+                },
+                "required": [
+                  "bynf",
+                  "sffx"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Eligibility envelope ({code: 200, msg: null, msg_en: null, content: 0|1}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "type": "integer",
+                      "description": "0 = no already-approved advisor blocking submission.",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "CAS session expired redirect."
           }
         }
       }
@@ -7222,8 +7688,8 @@
         ],
         "operationId": "easBysjGetAdvisorProfile",
         "summary": "Fetch graduation thesis advisor biography & research profile by staff ID (zgh)",
-        "x-summary-zh": "按导师工号 (zgh) 查询毕业设计指导教师简介与科研方向（页面 JS 静态提取）",
-        "x-verification-status": "static-js-extracted",
+        "x-summary-zh": "按导师工号 (zgh) 查询毕业设计指导教师简介与科研方向",
+        "x-verification-status": "live-verified",
         "security": [
           {
             "EasWebCookie": []
@@ -7253,57 +7719,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "jsxm": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "jsxm_en": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "jsjj": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "csdzygz": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "shttjz": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "zykxyjfxhcg": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "pylb": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/BysjAdvisorProfile"
                 }
               }
             }
@@ -7314,7 +7730,8 @@
           "401": {
             "$ref": "#/components/responses/EasUnauthorized401"
           }
-        }
+        },
+        "description": "Live-verified on /bysj/xsxdstm/queryXsxdsxx/XSDSXTB (POST form zgh=<staff_id>, header RoleCode: 01). Returns advisor profile JSON including zgh, jsxm, jsxm_en, xbm, yxdm (department display name), and jsjj."
       }
     },
     "/bysj/xsxdstm/querykgzt": {

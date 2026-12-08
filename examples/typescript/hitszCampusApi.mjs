@@ -334,6 +334,22 @@ export class HitszEasWebClient {
     const parsed = await resp.json();
     return Array.isArray(parsed?.list) && parsed.list.length > 0 ? parsed.list[0] : {};
   }
+
+  async fetchGraduationAdvisorProfile(zgh) {
+    return this._postForm(
+      "/bysj/xsxdstm/queryDsOne",
+      { zgh: String(zgh) },
+      "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+    );
+  }
+
+  async fetchWorkflowApprovalTimeline(ywlcdm, ywlcslid) {
+    return this._postForm(
+      "/gzlshywlc/queryShywlcShck",
+      { ywlcdm: String(ywlcdm), ywlcslid: String(ywlcslid) },
+      "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+    );
+  }
 }
 
 export class HitszEasMobileClient {

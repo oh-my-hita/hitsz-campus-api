@@ -393,6 +393,22 @@ class HitszEasWebClient:
         items = parsed.get("list") if isinstance(parsed, dict) else []
         return items[0] if isinstance(items, list) and items else {}
 
+    def fetch_graduation_advisor_profile(self, zgh: str) -> Dict[str, Any]:
+        payload = self._post_form(
+            "/bysj/xsxdstm/queryDsOne",
+            {"zgh": zgh},
+            referer_path="/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+        )
+        return payload if isinstance(payload, dict) else {}
+
+    def fetch_workflow_approval_timeline(self, ywlcdm: str, ywlcslid: str) -> Dict[str, Any]:
+        payload = self._post_form(
+            "/gzlshywlc/queryShywlcShck",
+            {"ywlcdm": ywlcdm, "ywlcslid": ywlcslid},
+            referer_path="/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
+        )
+        return payload if isinstance(payload, dict) else {}
+
 
 class HitszEasMobileClient:
     """Reference client for HITSZ Mobile EAS (mjw.hitsz.edu.cn/incoSpringBoot)."""
