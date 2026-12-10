@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   portal:
-    uses: kajimi16/taskdock/.github/workflows/reusable-portal-publish.yml@v0.3
+    uses: hitszosa/taskdock/.github/workflows/reusable-portal-publish.yml@v0.3
     with:
       taskdock_ref: v0.3
       deploy: ${{ github.event_name != 'pull_request' }}

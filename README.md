@@ -150,7 +150,7 @@ const signedUrl = LibrarySmartWallSigner.signedUrl(
 
 ## 🤝 参与贡献与社区任务大厅（TaskDock）
 
-本仓库已接入 [**TaskDock**](https://github.com/kajimi16/taskdock) 零服务器社区协作工作台：
+本仓库已接入 [**TaskDock**](https://github.com/hitszosa/taskdock) 零服务器社区协作工作台：
 
 - **社区任务大厅**：[`https://oh-my-hita.github.io/hitsz-campus-api/`](https://oh-my-hita.github.io/hitsz-campus-api/)
 - **认领流程**：在任意带 `status: available` 标签的 Issue 下评论 `/claim`（或 `/认领`），拷贝结构化 AI Task Pack 并按 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [AGENTS.md](AGENTS.md) 提交脱敏 PR；提交前请确保本地运行 `validate_specs.py`、Python/TS 客户端测试与 `verify_no_pii.py --all` 全部通过。

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    uses: kajimi16/taskdock/.github/workflows/reusable-task-lint.yml@v0.3
+    uses: hitszosa/taskdock/.github/workflows/reusable-task-lint.yml@v0.3
     with:
       config_path: taskdock.yml
       taskdock_ref: v0.3

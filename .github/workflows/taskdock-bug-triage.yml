@@ -12,6 +12,6 @@ permissions:
 
 jobs:
   bug-triage:
-    uses: kajimi16/taskdock/.github/workflows/reusable-bug-triage.yml@v0.3
+    uses: hitszosa/taskdock/.github/workflows/reusable-bug-triage.yml@v0.3
     with:
       config_path: taskdock.yml
