@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   hygiene:
-    uses: kajimi16/taskdock/.github/workflows/reusable-pr-hygiene.yml@v0.3
+    uses: hitszosa/taskdock/.github/workflows/reusable-pr-hygiene.yml@v0.3
     with:
       taskdock_ref: v0.3
     secrets: inherit

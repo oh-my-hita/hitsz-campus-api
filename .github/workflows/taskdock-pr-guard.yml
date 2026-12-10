@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   guard:
-    uses: kajimi16/taskdock/.github/workflows/reusable-pr-guard.yml@v0.3
+    uses: hitszosa/taskdock/.github/workflows/reusable-pr-guard.yml@v0.3
     with:
       config_path: taskdock.yml
       taskdock_ref: v0.3
