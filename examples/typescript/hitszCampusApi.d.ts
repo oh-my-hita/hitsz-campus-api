@@ -39,6 +39,17 @@ export class HitszEasWebClient {
   fetchGraduationTopicDetail(dstmsqbId: string): Promise<Record<string, unknown>>;
   fetchGraduationAdvisorProfile(zgh: string): Promise<Record<string, unknown>>;
   fetchWorkflowApprovalTimeline(ywlcdm: string, ywlcslid: string): Promise<Record<string, unknown>>;
+  fetchRetakeFlags(): Promise<Array<Record<string, unknown>>>;
+  fetchMidtermScores(opts?: {
+    xn?: string;
+    xq?: string;
+    kcmc?: string;
+    pylx?: string;
+    current?: number;
+    pageSize?: number;
+  }): Promise<Record<string, unknown>>;
+  searchCourseCatalog(opts?: { kcmc?: string; pageNum?: number; pageSize?: number }): Promise<Record<string, unknown>>;
+  fetchLotteryResults(xn: string, xq: string, pylx?: string): Promise<Array<Record<string, unknown>>>;
 }
 
 export class HitszEasMobileClient {
@@ -62,6 +73,17 @@ export class CampusCardClient {
   fetchWorkNotices(page?: number, pageSize?: number): Promise<unknown[]>;
   fetchAppEntrances(): Promise<Array<Record<string, unknown>>>;
   fetchBookBorrows(page?: number, pageSize?: number): Promise<{ total: number; rows: Array<Record<string, unknown>> }>;
+  fetchInfoFeed(
+    feedType?: string,
+    page?: number,
+    pageSize?: number,
+  ): Promise<Array<{ url: string; title: string; publishTime: string; sourceDept: string }>>;
+  fetchHotAppEntrances(): Promise<Array<Record<string, unknown>>>;
+  fetchNewServices(page?: number, pageSize?: number): Promise<Array<Record<string, unknown>>>;
+  fetchDailyServiceRanking(page?: number, pageSize?: number): Promise<Array<Record<string, unknown>>>;
+  fetchMyTasks(status?: number, page?: number, pageSize?: number): Promise<Record<string, unknown>>;
+  fetchMyApplications(status?: number, page?: number, pageSize?: number): Promise<Record<string, unknown>>;
+  fetchMyCollections(page?: number, pageSize?: number): Promise<Record<string, unknown>>;
 }
 
 export const LibrarySmartWallSigner: {

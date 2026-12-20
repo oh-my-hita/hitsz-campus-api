@@ -130,14 +130,14 @@ Web 教务学分进度页面（`/cjgl/grcjcx/cjxqList`）由以下真实端点�
 | --- | --- | --- |
 | Web 个人成绩查询 | `POST /cjgl/grcjcx/grcjcx` | 分页个人成绩（`kcdm, kcmc, xf, zzcj, zpcj, zzzscj, sfjg, bkcx, khfs, rwh` 等 40+ 字段） |
 | Web GPA 与学分绩排名 | `POST /cjgl/grcjcx/getgpa` | `GPA, GPA_QBJQKC, GPA_QBJQKC_PM, PJXFJ, PJXFJ_PM, QBKCPJXFJ, HDXF, TGKC, PM, ZRS, BL` |
-| 期中 / 学位 / 不合格 / 必修合格 | `POST /cjgl/grcjcx/{qzcjcx, dyxwList, yxwbhgList, bxkhgcjList}` | 分类成绩子表（另含 `/cjgl/cjzhtjcx/cjcx/queryqzcjlist` 期中简表） |
+| 期中 / 学位 / 不合格 / 必修合格 / 补考重修字典 | `POST /cjgl/grcjcx/{qzcjcx, dyxwList, yxwbhgList, bxkhgcjList, bkcxbjList}` | **2026-12-20 实测补全**（样本见 [`eas-scores.json`](../fixtures/eas-scores.json)）：`qzcjcx` 传 JSON `{xn, xq, kcmc, pylx, current, pageSize}` 返回 `{code:200, content: PageInfo}`（48 字段）；`dyxwList`/`yxwbhgList`/`bxkhgcjList` 传 Form `{xnxq, kcxz, kclb, kcmc, pageNum, pageSize}` 返回 `{code:200, content: PageInfo}`（94 字段，无挂科时 `yxwbhgList` 返回 `total:0, list:[]`）；**坑点**：`bkcxbjList` 空 POST 直接返回**未包裹的原始数组** `[{DM:"0"|"1"|"2", MC, MC_EN}]`（正常/补考/重修） |
 | 校历查询 | `POST /Xiaoli/queryMonthList` | 按学年学期返回 `xnxqList` 与按月周次/节假日矩阵 |
-| 当前学期与节次时间表 | `POST /component/dq_xnxq`、`/kbfbsz/querydqxnxq`、`/component/queryKbjg` | 学期元信息与节次起止时间（`dj, xj, kssj, jssj, ksjc, jsjc`） |
+| 当前学期与节次时间表 | `POST /component/dq_xnxq`、`/kbfbsz/querydqxnxq`、`/component/queryKbjg`、`/xszykb/{querykbsffb, queryxskbbz}`、`/component/querysfxsbjkb` | 学期元信息、节次起止时间（`dj, xj, kssj, jssj, ksjc, jsjc`）与首页课表发布/展示开关（`querykbsffb`/`queryxskbbz` 实测返回 `"1"`；注意 `GET /xszykb/querykbsffb` 会 500，须 `POST`） |
 | 个人日程浮动面板 | `POST /component/{queryrclbdata, querygrrclist, queryrcxxlist}` | 日程分类色标、按月打点与日程明细 |
 | Web 个人考试安排 | `POST /kscxtj/queryXsksByxhList` | 含座位号 `ZWH`、周次 `DJZ`、教学楼 `JXLMC`、教室 `CDMC`、具体时间 `KSJTSJ` |
 | Web 空闲教室查询 | `POST /cdkb/querycdzyleftzhou` | 配合 `/pksd/query{xiaoquList, jxlList, cdlbList}` 按周查询教学楼场地占用 |
-| 全校课程库 / 全校课表 / 抽签结果 | `POST /kck/kcxxwh/queryKcxxwhList`、`/Xsxktz/queryRwxxcxList`、`/Xsxkcq/queryCqjgcxList` | 全校开课查询、任务列表与抽签状态 (`cqzt, cqyxj, zrl, yxzrs`) |
-| 动态菜单与首页状态 | `POST /user/mk`、`/user/getMknodeMore`、`/component/queryTongZhiGongGao`、`/UserManager/{queryxszcxx, querypdpj}` | 角色菜单树、教务通知、注册状态、待评教检查 |
+| 全校课程库 / 全校课表 / 抽签结果 | `POST /kck/kcxxwh/queryKcxxwhList`、`/Xsxktz/{queryRwxxcxList, queryXlcxList}`、`/Xsxkcq/queryCqjgcxList` | **2026-12-20 实测补全**（脱敏样本见 [`eas-catalog-and-lottery.json`](../fixtures/eas-catalog-and-lottery.json)）：`queryRwxxcxList` 传 Form `p_xn, p_xq, p_xnxq, p_chaxunpylx, mxpylx, p_gjz, p_kkyx, p_zc, p_xqj, p_ksjc, p_jsjc, p_skjs, pageNum, pageSize` 返回 `{total, rwList: PageInfo, xkgzszList}`；`queryXlcxList` 返回 `{jclist, zclist}`；`queryKcxxwhList` 传 Form `pageNum, pageSize, kcmc, kkxys, kcxzdms, kclbdms, sfckkc=1` 返回 `{total, list[]}`；`queryCqjgcxList` 传 Form `p_pylx, mxpylx, p_xn, p_xq, p_xnxq, p_id` 返回 `{xkxxList[]}` |
+| 动态菜单与首页状态 | `POST /user/mk`、`/user/getMknodeMore`、`/component/queryTongZhiGongGao`、`/UserManager/{queryxszcxx, querypdpj}` | 角色菜单树、教务通知、注册状态、待评教检查（非评教期 `querypdpj` 实测返回 HTTP 200 空正文 `""`） |
 
 ### 4.2 实测可逆写接口（我的收藏与个人日程）
 

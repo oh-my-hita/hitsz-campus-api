@@ -80,8 +80,29 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
         if path == "/portal-api/info/workNotice":
             self._send_json(200, self.fixtures["portal_info"]["workNotice"])
             return
+        if path == "/portal-api/info/news":
+            self._send_json(200, self.fixtures["portal_info"]["news"])
+            return
         if path == "/portal-api/index/getAppEntrances":
             self._send_json(200, self.fixtures["portal_info"]["appEntrances"])
+            return
+        if path == "/portal-api/index/getHotAppEntrances":
+            self._send_json(200, self.fixtures["portal_info"]["hotAppEntrances"])
+            return
+        if path == "/portal-api/service/new/s":
+            self._send_json(200, self.fixtures["portal_info"]["newServices"])
+            return
+        if path == "/portal-api/service/ranking/day":
+            self._send_json(200, self.fixtures["portal_info"]["dailyServiceRankingEmpty"])
+            return
+        if path == "/portal-api/personal/myTask":
+            self._send_json(200, self.fixtures["portal_info"]["myTask"])
+            return
+        if path == "/portal-api/personal/myApply":
+            self._send_json(200, self.fixtures["portal_info"]["myApply"])
+            return
+        if path == "/portal-api/collect/mycollect":
+            self._send_json(200, self.fixtures["portal_info"]["myCollect"])
             return
         if path == "/portal-api/index/getBookDetailList":
             self._send_json(200, self.fixtures["portal_info"]["bookBorrows"])
@@ -491,6 +512,18 @@ class _MockCampusHandler(BaseHTTPRequestHandler):
             else:
                 self._send_json(200, self.fixtures["eas_workflow"]["submittedTimelineResponse"])
             return
+        if path == "/cjgl/grcjcx/bkcxbjList":
+            self._send_json(200, self.fixtures["eas_scores"]["retakeFlags"])
+            return
+        if path == "/cjgl/grcjcx/qzcjcx":
+            self._send_json(200, self.fixtures["eas_scores"]["midtermScores"])
+            return
+        if path == "/kck/kcxxwh/queryKcxxwhList":
+            self._send_json(200, self.fixtures["eas_catalog"]["courseCatalog"])
+            return
+        if path == "/Xsxkcq/queryCqjgcxList":
+            self._send_json(200, self.fixtures["eas_catalog"]["lotteryResultsSample"])
+            return
 
         self._send_json(404, {"error": "not found"})
 
@@ -536,6 +569,7 @@ class HitszCampusApiTest(unittest.TestCase):
             "dxcdp_badminton": load_fixture("dxcdp-badminton-booking.json"),
             "eas_bysj": load_fixture("eas-graduation-thesis.json"),
             "eas_workflow": load_fixture("eas-workflow-approval.json"),
+            "eas_catalog": load_fixture("eas-catalog-and-lottery.json"),
         }
         cls.server = HTTPServer(("127.0.0.1", 0), _MockCampusHandler)
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -684,9 +718,29 @@ class HitszCampusApiTest(unittest.TestCase):
         self.assertEqual(wf_submitted["gzlShywlcslModelOne"]["dshjddm"], "2")
         self.assertEqual(wf_submitted["gzlShywlcslModelOne"]["dshjdmc"], "新导师审核")
         self.assertEqual(len(wf_submitted["gzlShywlcjdModelList"]), 2)
+        retake_flags = eas.fetch_retake_flags()
+        self.assertEqual(len(retake_flags), 3)
+        self.assertEqual(retake_flags[0]["DM"], "0")
+        midterm = eas.fetch_midterm_scores(xn="2025-2026", xq="2")
+        self.assertEqual(midterm["total"], 1)
+        catalog = eas.search_course_catalog(kcmc="数据结构")
+        self.assertEqual(catalog["total"], 2)
+        lottery = eas.fetch_lottery_results("2025-2026", "2")
+        self.assertEqual(lottery[0]["cqzt"], "中签")
 
         portal = CampusCardClient(self.base_url, "example-portal-session-placeholder")
         self.assertEqual(len(portal.fetch_work_notices()), 2)
+        work_feed = portal.fetch_info_feed("workNotice")
+        self.assertEqual(work_feed[0]["source_dept"], "教务部")
+        self.assertTrue(work_feed[0]["url"].startswith("http://"))
+        news_feed = portal.fetch_info_feed("news")
+        self.assertEqual(news_feed[0]["source_dept"], "")
+        self.assertEqual(portal.fetch_hot_app_entrances()[0]["visitsCount"], 12500)
+        self.assertEqual(portal.fetch_new_services()[0]["id"], "svc-001")
+        self.assertEqual(portal.fetch_daily_service_ranking(), [])
+        self.assertEqual(portal.fetch_my_tasks()["total"], 0)
+        self.assertEqual(portal.fetch_my_applications()["total"], 0)
+        self.assertEqual(portal.fetch_my_collections()["total"], 0)
         self.assertEqual(portal.fetch_app_entrances()[0]["name"], "本研教学管理与服务")
         self.assertEqual(portal.fetch_book_borrows()["total"], 1)
 

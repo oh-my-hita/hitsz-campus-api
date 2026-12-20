@@ -77,6 +77,7 @@ const fixtures = {
   dxcdpBadminton: loadFixture("dxcdp-badminton-booking.json"),
   easBysj: loadFixture("eas-graduation-thesis.json"),
   easWorkflow: loadFixture("eas-workflow-approval.json"),
+  easCatalog: loadFixture("eas-catalog-and-lottery.json"),
 };
 
 function sendJson(res, status, data) {
@@ -193,6 +194,10 @@ const server = http.createServer((req, res) => {
         }
         return sendJson(res, 200, fixtures.easWorkflow.submittedTimelineResponse);
       }
+      if (p === "/cjgl/grcjcx/bkcxbjList") return sendJson(res, 200, fixtures.easScores.retakeFlags);
+      if (p === "/cjgl/grcjcx/qzcjcx") return sendJson(res, 200, fixtures.easScores.midtermScores);
+      if (p === "/kck/kcxxwh/queryKcxxwhList") return sendJson(res, 200, fixtures.easCatalog.courseCatalog);
+      if (p === "/Xsxkcq/queryCqjgcxList") return sendJson(res, 200, fixtures.easCatalog.lotteryResultsSample);
       if (p === "/zs_common/bkzn/szsDmxBylnfs") return sendJson(res, 200, fixtures.zsb.provinces);
       if (p === "/zs_common/bkzn/listLnfsTc") return sendJson(res, 200, fixtures.zsb.scores);
       if (p === "/v1/courses:search") return sendJson(res, 200, fixtures.teacherHoa.hoaSearch);
@@ -212,7 +217,14 @@ const server = http.createServer((req, res) => {
   }
   if (p === "/portal-api/index/getBillDetailList") return sendJson(res, 200, fixtures.cardTx);
   if (p === "/portal-api/info/workNotice") return sendJson(res, 200, fixtures.portalInfo.workNotice);
+  if (p === "/portal-api/info/news") return sendJson(res, 200, fixtures.portalInfo.news);
   if (p === "/portal-api/index/getAppEntrances") return sendJson(res, 200, fixtures.portalInfo.appEntrances);
+  if (p === "/portal-api/index/getHotAppEntrances") return sendJson(res, 200, fixtures.portalInfo.hotAppEntrances);
+  if (p === "/portal-api/service/new/s") return sendJson(res, 200, fixtures.portalInfo.newServices);
+  if (p === "/portal-api/service/ranking/day") return sendJson(res, 200, fixtures.portalInfo.dailyServiceRankingEmpty);
+  if (p === "/portal-api/personal/myTask") return sendJson(res, 200, fixtures.portalInfo.myTask);
+  if (p === "/portal-api/personal/myApply") return sendJson(res, 200, fixtures.portalInfo.myApply);
+  if (p === "/portal-api/collect/mycollect") return sendJson(res, 200, fixtures.portalInfo.myCollect);
   if (p === "/portal-api/index/getBookDetailList") return sendJson(res, 200, fixtures.portalInfo.bookBorrows);
   if (p === "/service/a/person/task/need") return sendJson(res, 200, fixtures.ihitsz.pendingTasks);
   if (p === "/site/user/baseinfo") return sendJson(res, 200, fixtures.fuwuHit.baseinfo);
@@ -446,9 +458,29 @@ try {
   assert.equal(wfSubmitted.gzlShywlcslModelOne.dshjddm, "2");
   assert.equal(wfSubmitted.gzlShywlcslModelOne.dshjdmc, "新导师审核");
   assert.equal(wfSubmitted.gzlShywlcjdModelList.length, 2);
+  const retakeFlags = await eas.fetchRetakeFlags();
+  assert.equal(retakeFlags.length, 3);
+  assert.equal(retakeFlags[0].DM, "0");
+  const midterm = await eas.fetchMidtermScores({ xn: "2025-2026", xq: "2" });
+  assert.equal(midterm.total, 1);
+  const catalog = await eas.searchCourseCatalog({ kcmc: "数据结构" });
+  assert.equal(catalog.total, 2);
+  const lottery = await eas.fetchLotteryResults("2025-2026", "2");
+  assert.equal(lottery[0].cqzt, "中签");
   assert.equal(exams[0].ZWH, "18");
 
   assert.equal((await card.fetchWorkNotices()).length, 2);
+  const workFeed = await card.fetchInfoFeed("workNotice");
+  assert.equal(workFeed[0].sourceDept, "教务部");
+  assert.ok(workFeed[0].url.startsWith("http://"));
+  const newsFeed = await card.fetchInfoFeed("news");
+  assert.equal(newsFeed[0].sourceDept, "");
+  assert.equal((await card.fetchHotAppEntrances())[0].visitsCount, 12500);
+  assert.equal((await card.fetchNewServices())[0].id, "svc-001");
+  assert.deepEqual(await card.fetchDailyServiceRanking(), []);
+  assert.equal((await card.fetchMyTasks()).total, 0);
+  assert.equal((await card.fetchMyApplications()).total, 0);
+  assert.equal((await card.fetchMyCollections()).total, 0);
   assert.equal((await card.fetchAppEntrances())[0].name, "本研教学管理与服务");
   assert.equal((await card.fetchBookBorrows()).total, 1);
 

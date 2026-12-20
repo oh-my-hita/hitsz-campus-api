@@ -1,0 +1,153 @@
+{
+  "_meta": {
+    "description": "100% synthetic redacted fixture for HITSZ Web EAS school-wide timetable (queryRwxxcxList / queryXlcxList), course catalog (queryKcxxwhList), and lottery results (queryCqjgcxList).",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-20",
+    "issue": "#13"
+  },
+  "schoolTimetableTasks": {
+    "total": 1,
+    "pageNum": 1,
+    "pageSize": 15,
+    "rwList": {
+      "total": 1,
+      "pageNum": 1,
+      "pageSize": 15,
+      "size": 1,
+      "pages": 1,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "list": [
+        {
+          "id": "EXAMPLE_TASK_0001",
+          "rwh": "2025-2026-2-COMP1001-01",
+          "rwmc": "数据结构与算法-01",
+          "rwmc_en": "Data Structures and Algorithms-01",
+          "pylx": "1",
+          "xn": "2025-2026",
+          "xq": "2",
+          "kcdm": "COMP1001",
+          "kxh": "01",
+          "kcmc": "数据结构与算法",
+          "kkyx": "600000",
+          "kkyxmc": "计算机科学与技术学院",
+          "zrl": 120,
+          "bksrl": 120,
+          "yjsrl": 0,
+          "xf": 4,
+          "zxs": 64,
+          "kclb": "专业核心",
+          "kclbmc": "专业核心",
+          "kcxz": "必修",
+          "kcxzmc": "必修",
+          "skyymc": "中文",
+          "kcxx": "王示例 [1-16周] 星期三 第3-4节 G102"
+        }
+      ]
+    },
+    "xkgzszList": []
+  },
+  "timetableMeta": {
+    "jclist": [
+      {
+        "XJMS": "第1-2节",
+        "XJ": "1",
+        "KSKSSJ": "08:30",
+        "KSJSSJ": "10:15",
+        "JSKZ": "1"
+      },
+      {
+        "XJMS": "第3-4节",
+        "XJ": "2",
+        "KSKSSJ": "10:30",
+        "KSJSSJ": "12:15",
+        "JSKZ": "1"
+      }
+    ],
+    "zclist": [
+      {
+        "ZC": "1"
+      },
+      {
+        "ZC": "2"
+      },
+      {
+        "ZC": "3"
+      }
+    ]
+  },
+  "courseCatalog": {
+    "total": 2,
+    "list": [
+      {
+        "kcid": "EXAMPLE_KCID_0001",
+        "kcdm": "COMP1001",
+        "kcmc": "数据结构与算法",
+        "kcywmc": "Data Structures and Algorithms",
+        "xf": 4,
+        "sjzxs": 64,
+        "xszxs": "64",
+        "sjllxs": 48,
+        "sjsyxs": 16,
+        "kcxzdm": "01",
+        "kcxzmc": "必修",
+        "kclbdm": "02",
+        "kclbmc": "专业核心",
+        "kclbywmc": "Major Core",
+        "kkxydm": "600000",
+        "yxmc": "计算机科学与技术学院",
+        "yxywmc": "School of Computer Science and Technology",
+        "kkxqmc": "深圳校区",
+        "ztmc": "正常",
+        "jsxm": "王示例",
+        "bbh": 2026
+      },
+      {
+        "kcid": "EXAMPLE_KCID_0002",
+        "kcdm": "MATH1001",
+        "kcmc": "高等数学（上）",
+        "kcywmc": "Calculus I",
+        "xf": 5,
+        "sjzxs": 80,
+        "xszxs": "80",
+        "sjllxs": 80,
+        "sjsyxs": 0,
+        "kcxzdm": "01",
+        "kcxzmc": "必修",
+        "kclbdm": "01",
+        "kclbmc": "公共基础",
+        "kclbywmc": "General Foundation",
+        "kkxydm": "600001",
+        "yxmc": "理学院",
+        "yxywmc": "School of Science",
+        "kkxqmc": "深圳校区",
+        "ztmc": "正常",
+        "jsxm": "李示例",
+        "bbh": 2026
+      }
+    ]
+  },
+  "lotteryResultsEmpty": {
+    "xkxxList": []
+  },
+  "lotteryResultsSample": {
+    "xkxxList": [
+      {
+        "kcdm": "PE1001",
+        "kcmc": "羽毛球（初级）",
+        "kcmc_en": "Badminton (Beginner)",
+        "xiaoqumc": "深圳校区",
+        "kcxzmc": "必修",
+        "kclbmc": "体育",
+        "xf": 1,
+        "xs": 32,
+        "kkyxmc": "体育部",
+        "xkxs": "体育选课",
+        "cqzt": "中签",
+        "sxbj": "1",
+        "kcxx": "张示例 [1-16周] 星期四 第7-8节 体育馆",
+        "xksj": "2026-03-02 10:00:00"
+      }
+    ]
+  }
+}

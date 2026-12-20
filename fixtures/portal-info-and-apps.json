@@ -1,19 +1,86 @@
 {
+  "_meta": {
+    "description": "100% synthetic redacted fixture for HITSZ Unified Info Portal (dxcdp.hitsz.edu.cn/portal-api/*) news feeds, apps, services, and personal routes.",
+    "contains_real_pii": false,
+    "verified_on": "2026-12-20",
+    "issues": [
+      "#11",
+      "#33"
+    ]
+  },
   "workNotice": {
     "code": 0,
     "msg": "success",
     "data": [
       [
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10001",
         "关于2026年春季学期课程选退课安排的通知",
-        "教务部",
         "2026-03-01",
-        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10001"
+        "教务部"
       ],
       [
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10002",
         "关于开展2026年校园开放日志愿服务的通知",
-        "学生工作部",
         "2026-03-05",
-        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1023&wbnewsid=10002"
+        "学生工作部"
+      ]
+    ]
+  },
+  "news": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "http://www.hitsz.edu.cn/article/view/id-10001.html",
+        "校区举办2026年春季学期学术交流周活动（示例）",
+        "2026-03-06"
+      ]
+    ]
+  },
+  "synthesizeNews": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "http://www.hitsz.edu.cn/article/view/id-10002.html",
+        "深圳校区多项本科教学成果获评优秀案例（示例）",
+        "2026-03-07"
+      ]
+    ]
+  },
+  "meetingActivities": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1024&wbnewsid=10003",
+        "系统软件前沿学术讲座预告（示例）",
+        "2026-03-08",
+        "计算机科学与技术学院"
+      ]
+    ]
+  },
+  "announcementPublicity": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1025&wbnewsid=10004",
+        "2026年度本科生奖学金评审结果公示（示例）",
+        "2026-03-09",
+        "学生工作部"
+      ]
+    ]
+  },
+  "information": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      [
+        "http://info.hitsz.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1026&wbnewsid=10005",
+        "校园图书馆春季开放时间调整公告（示例）",
+        "2026-03-10",
+        "图书馆"
       ]
     ]
   },
@@ -23,21 +90,88 @@
     "data": [
       {
         "id": "app-eas-01",
+        "no": "001",
         "name": "本研教学管理与服务",
+        "code": "jwxt",
+        "deptId": "dept-01",
+        "deptName": "教务部",
         "type": "xxpt",
         "url": "http://jw.hitsz.edu.cn/cas",
-        "deptName": "教务部",
-        "visitsCount": 12500
+        "status": "1",
+        "statusStr": "启用",
+        "isValid": "1",
+        "isValidStr": "有效",
+        "visitsCount": null
       },
       {
         "id": "app-xg-02",
+        "no": "002",
         "name": "学工系统",
+        "code": "xgxt",
+        "deptId": "dept-02",
+        "deptName": "学生工作部",
         "type": "xxpt",
         "url": "http://xuegong.hitsz.edu.cn/cas",
-        "deptName": "学生工作部",
-        "visitsCount": 8600
+        "status": "1",
+        "statusStr": "启用",
+        "isValid": "1",
+        "isValidStr": "有效",
+        "visitsCount": null
       }
     ]
+  },
+  "hotAppEntrances": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      {
+        "id": "app-eas-01",
+        "no": "001",
+        "name": "本研教学管理与服务",
+        "code": "jwxt",
+        "deptId": "dept-01",
+        "deptName": "教务部",
+        "type": "xxpt",
+        "url": "http://jw.hitsz.edu.cn/cas",
+        "status": "1",
+        "statusStr": "启用",
+        "isValid": "1",
+        "isValidStr": "有效",
+        "visitsCount": 12500
+      }
+    ]
+  },
+  "newServices": {
+    "code": 0,
+    "msg": "success",
+    "data": [
+      {
+        "id": "svc-001",
+        "name": "在读证明自助打印",
+        "srServiceId": "sr-001",
+        "appId": "app-eas-01",
+        "appName": "本研教学管理与服务",
+        "type": "1",
+        "way": "1",
+        "role": "student",
+        "scene": "teaching",
+        "entrance": "online",
+        "status": "1",
+        "visitsCount": 520,
+        "bmid": "dept-01",
+        "bmmc": "教务部",
+        "isCollect": false,
+        "appUrl": "https://i.hitsz.edu.cn/service",
+        "appUrlStr": "https://i.hitsz.edu.cn/service",
+        "avrgScore": 5.0,
+        "isSupportPC": true
+      }
+    ]
+  },
+  "dailyServiceRankingEmpty": {
+    "code": 0,
+    "msg": "success",
+    "data": []
   },
   "bookBorrows": {
     "code": 0,
@@ -52,5 +186,125 @@
         "status": "在借"
       }
     ]
+  },
+  "countBook": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "borrowCount": 1,
+      "returnCount": 5
+    }
+  },
+  "serviceDetail": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "id": "svc-001",
+      "icon": "icon-example.png",
+      "isCollect": false,
+      "appUrlStr": "https://i.hitsz.edu.cn/service",
+      "rsPO": {
+        "name": "在读证明自助打印",
+        "blsxclList": [
+          "校园卡或学号"
+        ]
+      }
+    }
+  },
+  "myTask": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "total": 0,
+      "list": [],
+      "pageNum": 1,
+      "pageSize": 50,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 0,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [],
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    }
+  },
+  "myApply": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "total": 0,
+      "list": [],
+      "pageNum": 1,
+      "pageSize": 50,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 0,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [],
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    }
+  },
+  "myCollect": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "total": 0,
+      "list": [],
+      "pageNum": 1,
+      "pageSize": 50,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 0,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [],
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    }
+  },
+  "myMessage": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "total": 0,
+      "list": [],
+      "pageNum": 1,
+      "pageSize": 50,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 0,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [],
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    }
   }
 }

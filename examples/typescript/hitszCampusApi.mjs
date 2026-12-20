@@ -350,6 +350,45 @@ export class HitszEasWebClient {
       "/bysj/xsxdstm/queryXsxdsxx/XSDSXTB",
     );
   }
+
+  async fetchRetakeFlags() {
+    const payload = await this._postForm("/cjgl/grcjcx/bkcxbjList", {}, "/cjgl/grcjcx/go/1");
+    return Array.isArray(payload) ? payload : [];
+  }
+
+  async fetchMidtermScores({ xn = "", xq = "", kcmc = "", pylx = "1", current = 1, pageSize = 16 } = {}) {
+    const payload = await this._postJson(
+      "/cjgl/grcjcx/qzcjcx",
+      { xn, xq, kcmc, pylx, current, pageSize },
+      "/cjgl/grcjcx/goqz/1",
+    );
+    return payload?.content ?? {};
+  }
+
+  async searchCourseCatalog({ kcmc = "", pageNum = 1, pageSize = 20 } = {}) {
+    return this._postForm(
+      "/kck/kcxxwh/queryKcxxwhList",
+      { pageNum: String(pageNum), pageSize: String(pageSize), kcmc, sfckkc: "1" },
+      "/kck/kcxxwh/getXsck",
+    );
+  }
+
+  async fetchLotteryResults(xn, xq, pylx = "1") {
+    const payload = await this._postForm(
+      "/Xsxkcq/queryCqjgcxList",
+      {
+        p_pylx: pylx,
+        mxpylx: pylx,
+        p_xn: xn,
+        p_xq: xq,
+        p_xnxq: `${xn}${xq}`,
+        p_id: "",
+        p_sfcqjgxqcx: "",
+      },
+      `/Xsxkcq/queryCqjgcxList/${pylx}`,
+    );
+    return Array.isArray(payload?.xkxxList) ? payload.xkxxList : [];
+  }
 }
 
 export class HitszEasMobileClient {
@@ -531,6 +570,60 @@ export class CampusCardClient {
   async fetchBookBorrows(page = 1, pageSize = 10) {
     const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
     return this._get(`/portal-api/index/getBookDetailList?${qs}`);
+  }
+
+  async fetchInfoFeed(feedType = "workNotice", page = 1, pageSize = 10) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    const payload = await this._get(`/portal-api/info/${feedType}?${qs}`);
+    const rows = Array.isArray(payload.data) ? payload.data : [];
+    return rows
+      .filter((item) => Array.isArray(item) && item.length >= 3)
+      .map((item) => ({
+        url: String(item[0]),
+        title: String(item[1]),
+        publishTime: String(item[2]),
+        sourceDept: item.length >= 4 ? String(item[3]) : "",
+      }));
+  }
+
+  async fetchHotAppEntrances() {
+    const payload = await this._get("/portal-api/index/getHotAppEntrances");
+    return payload.data ?? [];
+  }
+
+  async fetchNewServices(page = 1, pageSize = 10) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    const payload = await this._get(`/portal-api/service/new/s?${qs}`);
+    return payload.data ?? [];
+  }
+
+  async fetchDailyServiceRanking(page = 1, pageSize = 10) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    const payload = await this._get(`/portal-api/service/ranking/day?${qs}`);
+    return payload.data ?? [];
+  }
+
+  async fetchMyTasks(status = 0, page = 1, pageSize = 50) {
+    const qs = new URLSearchParams({
+      status: String(status),
+      pageNum: String(page),
+      pageSize: String(pageSize),
+    }).toString();
+    return (await this._get(`/portal-api/personal/myTask?${qs}`)).data ?? {};
+  }
+
+  async fetchMyApplications(status = 0, page = 1, pageSize = 50) {
+    const qs = new URLSearchParams({
+      status: String(status),
+      pageNum: String(page),
+      pageSize: String(pageSize),
+    }).toString();
+    return (await this._get(`/portal-api/personal/myApply?${qs}`)).data ?? {};
+  }
+
+  async fetchMyCollections(page = 1, pageSize = 50) {
+    const qs = new URLSearchParams({ pageNum: String(page), pageSize: String(pageSize) }).toString();
+    return (await this._get(`/portal-api/collect/mycollect?${qs}`)).data ?? {};
   }
 }
 

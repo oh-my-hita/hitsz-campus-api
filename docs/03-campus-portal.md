@@ -30,17 +30,18 @@
 | 消费汇总 | `GET /portal-api/index/getCountYkt` | 无 | `data.yesterdayAmount`、`data.weekAmount`、`data.monthAmount`（附加信息，失败时可静默降级） |
 | 消费流水 | `GET /portal-api/index/getBillDetailList` | `status=1`, `pageNum`, `pageSize`, 可选 `beginTime`, `endTime` | `rows[].{tranamt, effectdate, mercname, tranname}` + `total` |
 | 门户用户信息 / 头像 | `GET /portal-api/system/getUserInfo`、`getUserPic` | 无 | `data.{id, loginName, name, userType, bmmc, office}` |
-| 全校应用入口 / 热门排行 | `GET /portal-api/index/getAppEntrances`、`getHotAppEntrances` | 无 | `data[].{id, name, type, url, deptName, visitsCount}`（`xxpt` 常用平台 / `xxxt` 信息系统） |
-| 图书借阅明细 | `GET /portal-api/index/getBookDetailList` | `pageNum`, `pageSize` | `{code, pageNum, total, rows[]}`（直接经门户查询个人借阅） |
-| 最新 / 热门办事服务 | `GET /portal-api/service/new/s`、`service/ranking/day` | `pageNum`, `pageSize` | `data[].{id, name, appName, way, role, entrance, evaluateScore}` |
-| 我的办事申请 | `GET /portal-api/personal/myApply` | `status` (`0`=进行中/`1`=已完成), `pageNum`, `pageSize` | `data.{total, pageNum, pageSize, list[]}` |
-| 校园资讯与通知 JSON（6 类） | `GET /portal-api/info/{workNotice, news, synthesizeNews, meetingActivities, announcementPublicity, information}` | `pageNum`, `pageSize` | `{code: 0, data: [...]}`（原生 JSON，比爬取 `info.hitsz.edu.cn` HTML 更稳定） |
+| 全校应用入口 / 热门排行 | `GET /portal-api/index/getAppEntrances`、`getHotAppEntrances` | 无 | `data[].{id, name, type, url, deptName, visitsCount}`（25 字段；`visitsCount` 在 `getHotAppEntrances` 为数值，在 `getAppEntrances` 常为 `null`） |
+| 图书借阅明细 / 汇总计数 | `GET /portal-api/index/getBookDetailList`<br>静态 JS：`GET /portal-api/index/getCountBook` | `pageNum`, `pageSize` / 无 | `{code, pageNum, total, rows[]}`；`getCountBook` 静态契约返回 `data.{borrowCount, returnCount}`（学生端 `#/borrowDetails` 实测走 `getBookDetailList`） |
+| 最新 / 热门办事服务与指南 | `GET /portal-api/service/new/s`、`service/ranking/day`<br>静态 JS：`GET /portal-api/service/getServiceById` | `pageNum`, `pageSize` / `serviceId` | `data[]` 含 43 字段（`id, name, srServiceId, appName, visitsCount, bmmc, isCollect, appUrlStr, avrgScore, isSupportPC`）；`ranking/day` 当日无数据时返回 `data: []`；`getServiceById` 返回 `data.{id, isCollect, appUrlStr, rsPO:{name, blsxclList}}` |
+| 我的办事申请 / 待办 / 收藏 / 消息 | `GET /portal-api/personal/myApply`、`personal/myTask`、`collect/mycollect`、`personal/category`<br>静态 JS：`GET /portal-api/personal/MyMessage`、`collect/{save,del}` | `myApply`/`myTask`: `status` (`0`/`1`), `pageNum`, `pageSize`; `mycollect`: `pageNum`, `pageSize`; `MyMessage`: `receiveResult` (`0`/`1`), `pageNum`, `pageSize`; `collect/{save,del}`: `serviceId` | 均返回 `{code: 0, msg: "success", data: PageInfo}`（含 `total, list[], pageNum, pageSize, pages`）；**注意**：`MyMessage` 大小写敏感且学生会话（`userType != 1`）默认隐藏；收藏增删 `collect/save` 与 `collect/del` 前端使用 `GET` 请求 |
+| 校园资讯与通知 JSON（6 类） | `GET /portal-api/info/{workNotice, meetingActivities, announcementPublicity, information, news, synthesizeNews}` | `pageNum`, `pageSize` | `{code: 0, msg: "success", data: Array<string[]>}`（无 `total` 分页包装，**实测元组顺序修正**：前 4 类为 4 元组 **`[url, title, publishTime, sourceDept]`**；`news` 与 `synthesizeNews` 为 3 元组 **`[url, title, publishTime]`**，不含发布部门） |
 
 ### 1.3 解析坑点与错误判定
 
 - **时间格式**：查询参数 `beginTime` / `endTime` 使用 `yyyy/MM/dd HH:mm:ss`（`Asia/Shanghai`）；响应中的 `effectdate` 存在多种格式（`yyyy-MM-dd HH:mm:ss`、`yyyy/MM/dd HH:mm:ss`、`yyyyMMddHHmmss`、`yyyy-MM-dd HH:mm`、`yyyy-MM-dd`）。
 - **金额类型抖动**：`tranamt` 既可能是数字也可能是字符串，单位均为**分**（支出通常为负数，如 `-1450` 表示消费 14.50 元）。
 - **鉴权失效特征**：除 HTTP 401/403 外，门户在 `token` 缺失或过期时常返回 HTTP 200 + `{"code": 500, "msg": "参数缺失"}` 或 `code == 401`。
+- **6 类资讯元组长度差异（实测纠错）**：`/portal-api/info/{workNotice, meetingActivities, announcementPublicity, information}` 每条为 4 元素 `[url, title, publishTime, sourceDept]`，而 `/portal-api/info/{news, synthesizeNews}` 每条仅为 3 元素 `[url, title, publishTime]`；客户端解析时应始终按 `tuple[0]=url, tuple[1]=title, tuple[2]=publishTime, tuple[3]=sourceDept||""` 兼容。样本见 [`fixtures/portal-info-and-apps.json`](../fixtures/portal-info-and-apps.json)。
 
 ### 1.4 校内羽毛球场地预约 (`https://dxcdp.hitsz.edu.cn/api`，前端 `/biz/`)
 

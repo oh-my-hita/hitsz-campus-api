@@ -409,6 +409,56 @@ class HitszEasWebClient:
         )
         return payload if isinstance(payload, dict) else {}
 
+    def fetch_retake_flags(self) -> List[Dict[str, Any]]:
+        payload = self._post_form("/cjgl/grcjcx/bkcxbjList", {}, referer_path="/cjgl/grcjcx/go/1")
+        return payload if isinstance(payload, list) else []
+
+    def fetch_midterm_scores(
+        self,
+        xn: str = "",
+        xq: str = "",
+        kcmc: str = "",
+        pylx: str = "1",
+        current: int = 1,
+        page_size: int = 16,
+    ) -> Dict[str, Any]:
+        payload = self._post_json(
+            "/cjgl/grcjcx/qzcjcx",
+            {"xn": xn, "xq": xq, "kcmc": kcmc, "pylx": pylx, "current": current, "pageSize": page_size},
+            referer_path="/cjgl/grcjcx/goqz/1",
+        )
+        return payload.get("content", {}) if isinstance(payload, dict) else {}
+
+    def search_course_catalog(
+        self,
+        kcmc: str = "",
+        page_num: int = 1,
+        page_size: int = 20,
+    ) -> Dict[str, Any]:
+        payload = self._post_form(
+            "/kck/kcxxwh/queryKcxxwhList",
+            {"pageNum": str(page_num), "pageSize": str(page_size), "kcmc": kcmc, "sfckkc": "1"},
+            referer_path="/kck/kcxxwh/getXsck",
+        )
+        return payload if isinstance(payload, dict) else {"total": 0, "list": []}
+
+    def fetch_lottery_results(self, xn: str, xq: str, pylx: str = "1") -> List[Dict[str, Any]]:
+        payload = self._post_form(
+            "/Xsxkcq/queryCqjgcxList",
+            {
+                "p_pylx": pylx,
+                "mxpylx": pylx,
+                "p_xn": xn,
+                "p_xq": xq,
+                "p_xnxq": f"{xn}{xq}",
+                "p_id": "",
+                "p_sfcqjgxqcx": "",
+            },
+            referer_path=f"/Xsxkcq/queryCqjgcxList/{pylx}",
+        )
+        items = payload.get("xkxxList") if isinstance(payload, dict) else []
+        return items if isinstance(items, list) else []
+
 
 class HitszEasMobileClient:
     """Reference client for HITSZ Mobile EAS (mjw.hitsz.edu.cn/incoSpringBoot)."""
@@ -575,6 +625,50 @@ class CampusCardClient:
     def fetch_book_borrows(self, page: int = 1, page_size: int = 10) -> Dict[str, Any]:
         query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
         return self._get(f"/portal-api/index/getBookDetailList?{query}")
+
+    def fetch_info_feed(
+        self,
+        feed_type: str = "workNotice",
+        page: int = 1,
+        page_size: int = 10,
+    ) -> List[Dict[str, str]]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        rows = self._get(f"/portal-api/info/{feed_type}?{query}").get("data", [])
+        normalized: List[Dict[str, str]] = []
+        for item in rows if isinstance(rows, list) else []:
+            if isinstance(item, list) and len(item) >= 3:
+                normalized.append(
+                    {
+                        "url": str(item[0]),
+                        "title": str(item[1]),
+                        "publish_time": str(item[2]),
+                        "source_dept": str(item[3]) if len(item) >= 4 else "",
+                    }
+                )
+        return normalized
+
+    def fetch_hot_app_entrances(self) -> List[Dict[str, Any]]:
+        return self._get("/portal-api/index/getHotAppEntrances").get("data", [])
+
+    def fetch_new_services(self, page: int = 1, page_size: int = 10) -> List[Dict[str, Any]]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/service/new/s?{query}").get("data", [])
+
+    def fetch_daily_service_ranking(self, page: int = 1, page_size: int = 10) -> List[Dict[str, Any]]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/service/ranking/day?{query}").get("data", [])
+
+    def fetch_my_tasks(self, status: int = 0, page: int = 1, page_size: int = 50) -> Dict[str, Any]:
+        query = urllib.parse.urlencode({"status": str(status), "pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/personal/myTask?{query}").get("data", {})
+
+    def fetch_my_applications(self, status: int = 0, page: int = 1, page_size: int = 50) -> Dict[str, Any]:
+        query = urllib.parse.urlencode({"status": str(status), "pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/personal/myApply?{query}").get("data", {})
+
+    def fetch_my_collections(self, page: int = 1, page_size: int = 50) -> Dict[str, Any]:
+        query = urllib.parse.urlencode({"pageNum": str(page), "pageSize": str(page_size)})
+        return self._get(f"/portal-api/collect/mycollect?{query}").get("data", {})
 
 
 class LibrarySmartWallSigner:

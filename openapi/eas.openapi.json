@@ -2042,6 +2042,885 @@
             ]
           }
         }
+      },
+      "EasPageInfo": {
+        "type": "object",
+        "description": "MyBatis PageHelper pagination container used across Web EAS list endpoints.",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pageNum": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "startRow": {
+            "type": "integer"
+          },
+          "endRow": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "prePage": {
+            "type": "integer"
+          },
+          "nextPage": {
+            "type": "integer"
+          },
+          "isFirstPage": {
+            "type": "boolean"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "navigatePages": {
+            "type": "integer"
+          },
+          "navigatepageNums": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "navigateFirstPage": {
+            "type": "integer"
+          },
+          "navigateLastPage": {
+            "type": "integer"
+          }
+        }
+      },
+      "EasMidtermScoreItem": {
+        "type": "object",
+        "description": "Live-verified midterm score record returned by POST /cjgl/grcjcx/qzcjcx (content.list[]).",
+        "properties": {
+          "kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "kcmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclb": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclben": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxzen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xf": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "example": 4
+          },
+          "xs": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "example": "64"
+          },
+          "rwh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rwid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sfjg": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass indicator ('1'=passed, '0'=failed)."
+          },
+          "sfpjcxcj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xnxqmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2025-2026春季"
+          },
+          "xnxqmcen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xnxqx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yxmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yxmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zzcj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Final displayed score string."
+          },
+          "zzzscj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Numeric/grade-point score string."
+          },
+          "zpcj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bkcx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bkcxbj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "khfs": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EasGradeDetailItem": {
+        "type": "object",
+        "description": "Live-verified grade record returned by POST /cjgl/grcjcx/{dyxwList,yxwbhgList,bxkhgcjList} (content.list[]).",
+        "properties": {
+          "xnxq": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2025-2026-1"
+          },
+          "xnxqx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xnxq_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "kcmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxzmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "必修"
+          },
+          "kcxzmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "专业核心"
+          },
+          "kclbmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sfksk": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Assessment type label (e.g. '考试')."
+          },
+          "sfksk_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jsxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xf": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "example": "4"
+          },
+          "xs": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "example": "64"
+          },
+          "zpcj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zzcj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zzzscj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zpzscj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xscj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xszscj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bkcxbj": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "正常考试"
+          },
+          "bkcxbj_en": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Formal examination"
+          },
+          "bkcxbjflag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "0",
+              "1",
+              "2",
+              null
+            ]
+          },
+          "rwh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sfpjcxcj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkdw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkdw_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "_disabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "EasExamRetakeFlagItem": {
+        "type": "object",
+        "description": "Dictionary item returned directly in a raw JSON array by POST /cjgl/grcjcx/bkcxbjList.",
+        "properties": {
+          "DM": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "2"
+            ],
+            "description": "'0'=Formal examination, '1'=Make-up examination, '2'=Rebuilt/Retake."
+          },
+          "MC": {
+            "type": "string",
+            "example": "正常考试"
+          },
+          "MC_EN": {
+            "type": "string",
+            "example": "Formal examination"
+          }
+        },
+        "required": [
+          "DM",
+          "MC",
+          "MC_EN"
+        ]
+      },
+      "EasSchoolTimetableTaskItem": {
+        "type": "object",
+        "description": "Live-verified teaching task row returned by POST /Xsxktz/queryRwxxcxList (rwList.list[]).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rwh": {
+            "type": "string",
+            "example": "2025-2026-2-COMP1001-01"
+          },
+          "rwmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rwmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pylx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1"
+          },
+          "pycc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2025-2026"
+          },
+          "xq": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2"
+          },
+          "kcdm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "COMP1001"
+          },
+          "kxh": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "01"
+          },
+          "kcmc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "数据结构与算法"
+          },
+          "rwlx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xiaoqu": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkyx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkyxmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zrl": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Total capacity."
+          },
+          "bksrl": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Undergraduate capacity."
+          },
+          "yjsrl": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Graduate capacity."
+          },
+          "xf": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "zxs": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "kclb": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxzmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skyymc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxx": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HTML schedule/instructor summary string."
+          },
+          "kcxx_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EasCourseCatalogItem": {
+        "type": "object",
+        "description": "Live-verified course catalog item returned by POST /kck/kcxxwh/queryKcxxwhList (list[]).",
+        "properties": {
+          "kcid": {
+            "type": "string"
+          },
+          "kcdm": {
+            "type": "string",
+            "example": "COMP1001"
+          },
+          "kcmc": {
+            "type": "string",
+            "example": "数据结构与算法"
+          },
+          "kcywmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xf": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "example": 4
+          },
+          "sjzxs": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "xszxs": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "sjllxs": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "sjsyxs": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "kcxzdm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxzmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbdm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbywmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkxydm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yxmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yxywmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kkxqmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skyydm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rwlxdm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcztdm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ztmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tjkkxnxq": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jsxm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bbh": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EasLotteryResultItem": {
+        "type": "object",
+        "description": "Course selection lottery item returned by POST /Xsxkcq/queryCqjgcxList (xkxxList[]).",
+        "properties": {
+          "kcdm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcmc_en": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xiaoqumc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxzmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kclbmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xf": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "xs": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "kkyxmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xkxs": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cqzt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Lottery status (won/lost/pending)."
+          },
+          "sxbj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kcxx": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xksj": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -4452,11 +5331,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated midterm scores",
+            "description": "Midterm scores PageInfo envelope.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/EasPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasMidtermScoreItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -4478,25 +5393,32 @@
                 "properties": {
                   "xn": {
                     "type": "string",
-                    "description": "Academic year"
+                    "default": "",
+                    "description": "Academic year filter (empty = all)."
                   },
                   "xq": {
                     "type": "string",
-                    "description": "Term code"
+                    "default": "",
+                    "description": "Term code filter (empty = all)."
                   },
                   "kcmc": {
                     "type": "string",
-                    "description": "Course name filter"
+                    "default": "",
+                    "description": "Course name keyword."
                   },
                   "pylx": {
                     "type": "string",
-                    "description": "Education level (1/2)"
+                    "default": "1",
+                    "description": "'1'=undergrad, '2'=postgrad."
                   },
                   "current": {
-                    "type": "integer"
+                    "type": "integer",
+                    "default": 1
                   },
                   "pageSize": {
-                    "type": "integer"
+                    "type": "integer",
+                    "default": 16,
+                    "description": "Frontend options: 16, 30, 50, 100."
                   }
                 },
                 "required": [
@@ -4507,7 +5429,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Live-verified on 2026-12-20 (Referer: /cjgl/grcjcx/goqz/1, header RoleCode: 01, no ?sf_request_type=ajax). Accepts application/json {xn, xq, kcmc, pylx, current, pageSize} and returns {code: 200, content: PageInfo} with 48-key midterm score records."
       }
     },
     "/cjgl/grcjcx/dyxwList": {
@@ -4523,11 +5446,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated major degree scores",
+            "description": "Grade detail PageInfo envelope ({code: 200, content: PageInfo<EasGradeDetailItem>}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/EasPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasGradeDetailItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -4541,49 +5500,41 @@
         },
         "x-verification-status": "live-verified",
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "pageNum": {
+                  "xnxq": {
                     "type": "string",
-                    "description": "Page index"
+                    "default": "",
+                    "description": "Year-term filter."
+                  },
+                  "kcxz": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course nature code filter."
+                  },
+                  "kclb": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course category code filter."
+                  },
+                  "kcmc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course name keyword."
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
                   },
                   "pageSize": {
-                    "type": "string",
-                    "description": "Page size"
-                  },
-                  "total": {
-                    "type": "string",
-                    "description": "Total count"
-                  },
-                  "xjid": {
-                    "type": "string",
-                    "description": "Student status ID"
-                  },
-                  "sfgld": {
-                    "type": "string",
-                    "description": "Manager flag (1)"
-                  },
-                  "pylx": {
-                    "type": "string",
-                    "description": "Education level"
-                  },
-                  "sfcxfxcj": {
-                    "type": "string",
-                    "description": "Include minor flag (0)"
-                  },
-                  "sfsjqx": {
-                    "type": "string",
-                    "description": "Data permission flag (0)"
+                    "type": "integer",
+                    "default": 20
                   }
-                },
-                "required": [
-                  "xjid",
-                  "pylx"
-                ]
+                }
               }
             }
           }
@@ -4598,7 +5549,8 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, Referer: /cjgl/grcjcx/cjxqList, RoleCode: 01). Returns PageInfo of primary/major degree course scores."
       }
     },
     "/cjgl/grcjcx/yxwbhgList": {
@@ -4614,11 +5566,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated failed courses list",
+            "description": "Grade detail PageInfo envelope ({code: 200, content: PageInfo<EasGradeDetailItem>}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/EasPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasGradeDetailItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -4630,7 +5618,48 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, Referer: /cjgl/grcjcx/cjxqList, RoleCode: 01). Returns PageInfo (total=0, list=[] when student has no failed courses).",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xnxq": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Year-term filter."
+                  },
+                  "kcxz": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course nature code filter."
+                  },
+                  "kclb": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course category code filter."
+                  },
+                  "kcmc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course name keyword."
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/grcjcx/bxkhgcjList": {
@@ -4646,11 +5675,47 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated passed required courses",
+            "description": "Grade detail PageInfo envelope ({code: 200, content: PageInfo<EasGradeDetailItem>}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "msg_en": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "content": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/EasPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasGradeDetailItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -4662,7 +5727,48 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, Referer: /cjgl/grcjcx/cjxqList, RoleCode: 01). Auto-fired on tab open with empty body; returns PageInfo of passed required courses (94-key rows).",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xnxq": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Year-term filter."
+                  },
+                  "kcxz": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course nature code filter."
+                  },
+                  "kclb": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course category code filter."
+                  },
+                  "kcmc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course name keyword."
+                  },
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/grcjcx/bkcxbjList": {
@@ -4678,13 +5784,13 @@
         ],
         "responses": {
           "200": {
-            "description": "Status dictionary options",
+            "description": "Raw JSON array of 3 exam/retake flag dictionary items.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CodeLabelOption"
+                    "$ref": "#/components/schemas/EasExamRetakeFlagItem"
                   }
                 }
               }
@@ -4697,7 +5803,19 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (empty POST, Referer: /cjgl/grcjcx/go/1, RoleCode: 01). IMPORTANT: Returns a RAW JSON array of 3 dictionary items (DM='0' Formal / '1' Make-up / '2' Rebuilt), NOT wrapped in {code, content}.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
       }
     },
     "/cjgl/cjzhtjcx/cjcx/queryqzcjlist": {
@@ -5387,11 +6505,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated course catalog results",
+            "description": "University course catalog paginated response ({total, list}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EasCourseCatalogItem"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -5403,7 +6532,93 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, RoleCode: 01, Referer: /kck/kcxxwh/getXsck). Returns {total, list: [EasCourseCatalogItem]} across the full university course catalog.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageNum": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20
+                  },
+                  "kcmc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Course name or code keyword."
+                  },
+                  "pylb": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "kkxys": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Comma-joined offering department codes."
+                  },
+                  "pylbmenu": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "kcztdm": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "ordertext": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "skyydm": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Teaching language code."
+                  },
+                  "kcxzdms": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Comma-joined course nature codes."
+                  },
+                  "kclbdms": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Comma-joined course category codes."
+                  },
+                  "sfsyk": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "sfsjk": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "rwlxdm": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "kctdcy": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "sfckkc": {
+                    "type": "string",
+                    "default": "1"
+                  }
+                },
+                "required": [
+                  "pageNum",
+                  "pageSize"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Xsxktz/queryRwxxcxList": {
@@ -5419,11 +6634,49 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated teaching task list (rwList)",
+            "description": "School-wide teaching tasks pagination response ({total, pageNum, pageSize, rwList, xkgzszList}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "pageNum": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "rwList": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/EasPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/EasSchoolTimetableTaskItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "xkgzszList": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -5445,31 +6698,95 @@
                 "properties": {
                   "p_xn": {
                     "type": "string",
-                    "description": "Academic year"
+                    "example": "2025-2026"
                   },
                   "p_xq": {
                     "type": "string",
-                    "description": "Term code"
+                    "example": "2"
                   },
                   "p_xnxq": {
                     "type": "string",
-                    "description": "Year-term"
-                  },
-                  "mxpylx": {
-                    "type": "string",
-                    "description": "Level (1/2)"
+                    "example": "2025-20262"
                   },
                   "p_chaxunpylx": {
                     "type": "string",
-                    "description": "Query level"
+                    "default": "1",
+                    "description": "'1'=undergrad, '2'=postgrad."
+                  },
+                  "mxpylx": {
+                    "type": "string",
+                    "default": "1"
+                  },
+                  "p_chapylx": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "ordertext_0": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_gjz": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Keyword filter."
+                  },
+                  "p_xiaoqu": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_kkyx": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Offering department code."
+                  },
+                  "p_rwlx": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_kclb": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_kcxz": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "p_zc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Week filter."
+                  },
+                  "p_xqj": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Day-of-week filter."
+                  },
+                  "p_ksjc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Start period filter."
+                  },
+                  "p_jsjc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "End period filter."
+                  },
+                  "p_skjs": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Instructor filter."
+                  },
+                  "p_sfhltsxx": {
+                    "type": "string",
+                    "default": "0"
                   },
                   "pageNum": {
-                    "type": "string",
-                    "description": "Page index"
+                    "type": "integer",
+                    "default": 1
                   },
                   "pageSize": {
-                    "type": "string",
-                    "description": "Page size"
+                    "type": "integer",
+                    "default": 15
                   }
                 },
                 "required": [
@@ -5490,7 +6807,8 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, RoleCode: 01, pages /Xsxktz/queryRwxxcxList/1 & /2). Returns {total, pageSize, pageNum, rwList: PageInfo<EasSchoolTimetableTaskItem>, xkgzszList}."
       }
     },
     "/Xsxktz/queryXlcxList": {
@@ -5506,11 +6824,53 @@
         ],
         "responses": {
           "200": {
-            "description": "Period list (jclist) and week list (zclist)",
+            "description": "Live-verified week & period filter lists (12 periods in jclist, 18 weeks in zclist).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "jclist": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "XJMS": {
+                            "type": "string"
+                          },
+                          "XJ": {
+                            "type": "string"
+                          },
+                          "KSKSSJ": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "KSJSSJ": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "JSKZ": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "zclist": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ZC": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -5574,11 +6934,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Course selection lottery records (cqzt, cqyxj, zrl, yxzrs, sksj, skdd)",
+            "description": "Course selection lottery results ({xkxxList}).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EasJsonEnvelope"
+                  "type": "object",
+                  "properties": {
+                    "xkxxList": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EasLotteryResultItem"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -5590,7 +6958,54 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (application/x-www-form-urlencoded, RoleCode: 01, Referer: /Xsxkcq/queryCqjgcxList/1). Returns {xkxxList: [EasLotteryResultItem]} (empty [] outside active lottery cycles).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_pylx": {
+                    "type": "string",
+                    "default": "1"
+                  },
+                  "mxpylx": {
+                    "type": "string",
+                    "default": "1"
+                  },
+                  "p_xn": {
+                    "type": "string",
+                    "example": "2025-2026"
+                  },
+                  "p_xq": {
+                    "type": "string",
+                    "example": "2"
+                  },
+                  "p_xnxq": {
+                    "type": "string",
+                    "example": "2025-20262"
+                  },
+                  "p_id": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Empty for list; row.rwid for detail."
+                  },
+                  "p_sfcqjgxqcx": {
+                    "type": "string",
+                    "default": ""
+                  }
+                },
+                "required": [
+                  "p_pylx",
+                  "p_xn",
+                  "p_xq"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/Xsxk/queryXkdqXnxq": {
@@ -6281,7 +7696,8 @@
             "$ref": "#/components/responses/EasUnauthorized401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Checks whether pending teaching evaluation tasks exist. Live-verified on 2026-12-20 (closed/no pending tasks): returns HTTP 200 with empty body '' and UI shows '无待评价任务数据'."
       }
     },
     "/xjgl/xjxxxg/queryBkxgxsxx": {
@@ -7844,6 +9260,120 @@
           },
           "401": {
             "$ref": "#/components/responses/EasUnauthorized401"
+          }
+        }
+      }
+    },
+    "/xszykb/querykbsffb": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "operationId": "easWebCheckTimetablePublished",
+        "summary": "Check whether the personal timetable is published for a term",
+        "x-summary-zh": "校验 Web 教务个人课表是否已发布（返回 '1' 已发布 / '0' 未发布）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 on jw.hitsz.edu.cn homepage timetable widget (POST application/x-www-form-urlencoded; GET returns HTTP 500 method not supported). Returns plain text '1' when timetable is published.",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "xn": {
+                    "type": "string"
+                  },
+                  "xq": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publish state flag ('1' or '0').",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          }
+        }
+      }
+    },
+    "/xszykb/queryxskbbz": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "operationId": "easWebCheckStudentTimetableFlag",
+        "summary": "Check student timetable display flag on Web EAS homepage widget",
+        "x-summary-zh": "查询首页课表浮窗的学生课表显示标志位（返回 '1'）",
+        "x-verification-status": "live-verified",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Display flag ('1' or '0').",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "1"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
+          }
+        }
+      }
+    },
+    "/component/querysfxsbjkb": {
+      "post": {
+        "tags": [
+          "WebAcademic"
+        ],
+        "operationId": "easWebCheckClassTimetableVisibility",
+        "summary": "Check whether class timetable tab is visible in Web EAS timetable widget",
+        "x-summary-zh": "查询首页课表浮窗是否展示班级课表开关",
+        "x-verification-status": "live-verified",
+        "security": [
+          {
+            "EasWebCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Visibility flag string/JSON.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/EasSessionRedirect302"
           }
         }
       }
