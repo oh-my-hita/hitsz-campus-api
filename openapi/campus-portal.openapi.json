@@ -626,29 +626,105 @@
       },
       "PortalAppEntranceItem": {
         "type": "object",
+        "description": "Live-verified 25-key campus application item returned by getAppEntrances and getHotAppEntrances.",
         "properties": {
           "id": {
             "type": "string"
           },
+          "no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
-          "type": {
-            "type": "string"
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "url": {
-            "type": "string"
+          "deptId": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "deptName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "'xxpt'=common platform, 'xxxt'=info system."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statusStr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isValid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isValidStr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iconId": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "visitsCount": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Numeric in getHotAppEntrances; null in getAppEntrances."
+          },
+          "createDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updateDate": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
       "PortalServiceItem": {
         "type": "object",
+        "description": "Live-verified 43-key campus service item returned by /portal-api/service/new/s and /portal-api/service/ranking/day.",
         "properties": {
           "id": {
             "type": "string"
@@ -656,17 +732,131 @@
           "name": {
             "type": "string"
           },
+          "srServiceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "appId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "appName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "way": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scene": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "entrance": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "evaluateScore": {
-            "type": "number"
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visitsCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bmid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bmmc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isCollect": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "appUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "appUrlStr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sign": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avrgScore": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "isSupportPC": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "createDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updateDate": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -876,6 +1066,210 @@
           "bookingTime",
           "bookingCategory"
         ]
+      },
+      "PortalPageInfo": {
+        "type": "object",
+        "description": "MyBatis PageHelper pagination object inside dxcdp {code: 0, msg: 'success', data: PageInfo}.",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pageNum": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "startRow": {
+            "type": "integer"
+          },
+          "endRow": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "prePage": {
+            "type": "integer"
+          },
+          "nextPage": {
+            "type": "integer"
+          },
+          "isFirstPage": {
+            "type": "boolean"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "navigatePages": {
+            "type": "integer"
+          },
+          "navigatepageNums": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "navigateFirstPage": {
+            "type": "integer"
+          },
+          "navigateLastPage": {
+            "type": "integer"
+          }
+        }
+      },
+      "PortalFeed4Tuple": {
+        "type": "array",
+        "description": "4-element string tuple: [url, title, publishTime, sourceDept] (live-verified on workNotice, meetingActivities, announcementPublicity, information).",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "PortalFeed3Tuple": {
+        "type": "array",
+        "description": "3-element string tuple: [url, title, publishTime] without sourceDept (live-verified on news and synthesizeNews).",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "PortalTaskItem": {
+        "type": "object",
+        "description": "Task item inside GET /portal-api/personal/myTask (data.list[]).",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "taskDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sysname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "applyName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "officeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approveUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PortalMessageItem": {
+        "type": "object",
+        "description": "Message item inside GET /portal-api/personal/MyMessage (data.list[]).",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PortalCollectItem": {
+        "type": "object",
+        "description": "Favorited service item inside GET /portal-api/collect/mycollect (data.list[]).",
+        "properties": {
+          "serviceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serviceName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PortalApplyItem": {
+        "type": "object",
+        "description": "Submitted application item inside GET /portal-api/personal/myApply (data.list[]).",
+        "properties": {
+          "processName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approveOfficeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createTime": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "applyUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     },
     "responses": {
@@ -1197,7 +1591,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Hot campus app list",
+            "description": "Hot campus app entrances list.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1207,10 +1601,14 @@
                       "type": "integer",
                       "example": 0
                     },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/PortalAppEntrance"
+                        "$ref": "#/components/schemas/PortalAppEntranceItem"
                       }
                     }
                   }
@@ -1222,7 +1620,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/application, no query params). Returns 25-key PortalAppEntranceItem[] with numeric visitsCount."
       }
     },
     "/portal-api/index/getBookDetailList": {
@@ -1287,6 +1686,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1295,6 +1695,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1303,17 +1704,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Newest services list",
+            "description": "Campus portal services list.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "code": {
-                      "type": "integer"
+                      "type": "integer",
+                      "example": 0
                     },
                     "msg": {
-                      "type": "string"
+                      "type": "string",
+                      "example": "success"
                     },
                     "data": {
                       "type": "array",
@@ -1330,7 +1733,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/dashboard, query pageNum & pageSize). Returns 43-key PortalServiceItem[]."
       }
     },
     "/portal-api/service/ranking/day": {
@@ -1348,6 +1752,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1356,6 +1761,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1364,17 +1770,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Daily service ranking list",
+            "description": "Campus portal services list.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "code": {
-                      "type": "integer"
+                      "type": "integer",
+                      "example": 0
                     },
                     "msg": {
-                      "type": "string"
+                      "type": "string",
+                      "example": "success"
                     },
                     "data": {
                       "type": "array",
@@ -1391,7 +1799,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/dashboard 热门服务 tab, query pageNum & pageSize). Returns PortalServiceItem[] (may be empty [] when no daily hits recorded)."
       }
     },
     "/portal-api/personal/myApply": {
@@ -1409,18 +1818,20 @@
           {
             "name": "status",
             "in": "query",
+            "required": false,
             "schema": {
-              "type": "string",
+              "type": "integer",
               "enum": [
-                "0",
-                "1"
+                0,
+                1
               ],
-              "default": "0"
+              "default": 0
             }
           },
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1429,19 +1840,56 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
-              "default": 10
+              "default": 5
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Paginated user application list",
+            "description": "Paginated submitted portal applications.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalMyApplyPage"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PortalPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PortalApplyItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -1450,7 +1898,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/dashboard & #/myApplyMi). Accepts status (0=in progress, 1=completed), pageNum, pageSize, optional title."
       }
     },
     "/portal-api/info/workNotice": {
@@ -1468,6 +1917,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1476,6 +1926,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1484,11 +1935,27 @@
         ],
         "responses": {
           "200": {
-            "description": "Work notices JSON feed",
+            "description": "Portal 4-element tuple news feed ([url, title, publishTime, sourceDept]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed4Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1497,7 +1964,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (工作通知). Returns {code: 0, msg: 'success', data: [[url, title, publishTime, sourceDept], ...]} (flat 4-element string tuple array; no total/pagination wrapper)."
       }
     },
     "/portal-api/info/news": {
@@ -1515,6 +1983,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1523,6 +1992,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1531,11 +2001,27 @@
         ],
         "responses": {
           "200": {
-            "description": "Campus news JSON feed",
+            "description": "Portal 3-element tuple news feed ([url, title, publishTime]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed3Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1544,7 +2030,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (校园新闻). Returns {code: 0, msg: 'success', data: [[url, title, publishTime], ...]} (flat 3-element string tuple array WITHOUT sourceDept; no total/pagination wrapper)."
       }
     },
     "/portal-api/info/synthesizeNews": {
@@ -1562,6 +2049,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1570,6 +2058,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1578,11 +2067,27 @@
         ],
         "responses": {
           "200": {
-            "description": "Comprehensive news JSON feed",
+            "description": "Portal 3-element tuple news feed ([url, title, publishTime]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed3Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1591,7 +2096,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (综合新闻). Returns {code: 0, msg: 'success', data: [[url, title, publishTime], ...]} (flat 3-element string tuple array WITHOUT sourceDept; no total/pagination wrapper)."
       }
     },
     "/portal-api/info/meetingActivities": {
@@ -1609,6 +2115,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1617,6 +2124,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1625,11 +2133,27 @@
         ],
         "responses": {
           "200": {
-            "description": "Meeting activities JSON feed",
+            "description": "Portal 4-element tuple news feed ([url, title, publishTime, sourceDept]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed4Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1638,7 +2162,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (会议活动). Returns {code: 0, msg: 'success', data: [[url, title, publishTime, sourceDept], ...]} (flat 4-element string tuple array; no total/pagination wrapper)."
       }
     },
     "/portal-api/info/announcementPublicity": {
@@ -1656,6 +2181,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1664,6 +2190,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1672,11 +2199,27 @@
         ],
         "responses": {
           "200": {
-            "description": "Announcements JSON feed",
+            "description": "Portal 4-element tuple news feed ([url, title, publishTime, sourceDept]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed4Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1685,7 +2228,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (公告公示). Returns {code: 0, msg: 'success', data: [[url, title, publishTime, sourceDept], ...]} (flat 4-element string tuple array; no total/pagination wrapper)."
       }
     },
     "/portal-api/info/information": {
@@ -1703,6 +2247,7 @@
           {
             "name": "pageNum",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -1711,6 +2256,7 @@
           {
             "name": "pageSize",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 10
@@ -1719,11 +2265,27 @@
         ],
         "responses": {
           "200": {
-            "description": "General info JSON feed",
+            "description": "Portal 4-element tuple news feed ([url, title, publishTime, sourceDept]).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalInfoFeedResponse"
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortalFeed4Tuple"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1732,7 +2294,8 @@
             "$ref": "#/components/responses/PortalTokenExpired401"
           }
         },
-        "x-verification-status": "live-verified"
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (通知资讯). Returns {code: 0, msg: 'success', data: [[url, title, publishTime, sourceDept], ...]} (flat 4-element string tuple array; no total/pagination wrapper)."
       }
     },
     "/smart-wall_api/smart-walls/peoples": {
@@ -3168,6 +3731,554 @@
           },
           "502": {
             "$ref": "#/components/responses/PortalGatewayError502"
+          }
+        }
+      }
+    },
+    "/portal-api/personal/myTask": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalListMyTasks",
+        "summary": "List personal pending or completed portal tasks",
+        "x-summary-zh": "查询综合门户「我的待办 / 已办」任务分页列表（status=0 待处理 / 1 已处理）",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/myTaskMi). Returns PageInfo inside {code: 0, msg: 'success', data}.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ],
+              "default": 0
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "name": "taskName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "applyName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated personal tasks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PortalPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PortalTaskItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/collect/mycollect": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalListMyCollections",
+        "summary": "List user's bookmarked/favorited portal services",
+        "x-summary-zh": "查询综合门户「我的收藏」服务分页列表",
+        "x-verification-status": "live-verified",
+        "description": "Live-verified on 2026-12-20 (#/myCollectionMi). Returns PageInfo inside {code: 0, msg: 'success', data}.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "name": "serviceName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated favorited services.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PortalPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PortalCollectItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/personal/category": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalListPersonalCategories",
+        "summary": "List personal profile data categories on #/basicTabs",
+        "x-summary-zh": "查询综合门户个人基础数据分类标签（#/basicTabs）",
+        "x-verification-status": "live-verified",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal category metadata envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/personal/MyMessage": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalListMyMessages",
+        "summary": "List personal portal messages (exact mixed-case path, static-js-extracted)",
+        "x-summary-zh": "查询综合门户「我的消息」分页列表（注意大小写 MyMessage；学生端隐藏，前端 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "description": "Extracted from MyTask/Workplace JS bundles (exact mixed-case path MyMessage). Tab is hidden on student sessions (userType != 1).",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receiveResult",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ],
+              "default": 0
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated personal messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PortalPageInfo"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "list": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PortalMessageItem"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/index/getCountBook": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalGetBookBorrowCount",
+        "summary": "Fetch summary counts of borrowed and returned library books (static-js-extracted)",
+        "x-summary-zh": "查询综合门户个人图书借阅/归还汇总计数（前端 JS 静态提取；学生借阅详情页实测走 getBookDetailList）",
+        "x-verification-status": "static-js-extracted",
+        "description": "Extracted from chunk-96879086 JS (#/myCenterMi redirects to #/404 on student accounts; live student borrow page uses /portal-api/index/getBookDetailList).",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Book borrow/return summary counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "borrowCount": {
+                          "type": "integer"
+                        },
+                        "returnCount": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/service/getServiceById": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalGetServiceById",
+        "summary": "Fetch detailed service guide metadata by serviceId (static-js-extracted)",
+        "x-summary-zh": "按 serviceId 查询办事指南与材料清单详情（HandleGuide 前端 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "description": "Extracted from HandleGuide JS bundle (chunk-d51c0812). Student dashboard service cards jump directly via appUrl rather than opening HandleGuide.",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Service guide detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "isCollect": {
+                          "type": "boolean"
+                        },
+                        "appUrlStr": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "rsPO": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "blsxclList": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/collect/save": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalSaveCollection",
+        "summary": "Bookmark/favorite a campus portal service by serviceId (GET write, static-js-extracted)",
+        "x-summary-zh": "收藏综合门户服务项（注意使用 GET + serviceId，前端 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Standard dxcdp envelope ({code: 0, msg: 'success'}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
+          }
+        }
+      }
+    },
+    "/portal-api/collect/del": {
+      "get": {
+        "tags": [
+          "PortalInfo"
+        ],
+        "operationId": "portalDeleteCollection",
+        "summary": "Remove a bookmarked/favorited campus portal service by serviceId (GET write, static-js-extracted)",
+        "x-summary-zh": "取消收藏综合门户服务项（注意使用 GET + serviceId，前端 JS 静态提取）",
+        "x-verification-status": "static-js-extracted",
+        "security": [
+          {
+            "PortalHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Standard dxcdp envelope ({code: 0, msg: 'success'}).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/PortalTokenExpired401"
           }
         }
       }

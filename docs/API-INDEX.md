@@ -1,15 +1,15 @@
 # HITSZ Campus API 一页速查目录（API Index）
 
 > 本文件由 [`scripts/generate_api_index.py`](../scripts/generate_api_index.py) 从 `openapi/*.openapi.json` 自动生成，请勿手工编辑。
-> 当前共收录 **7 份 OpenAPI 3.1 规范**、**389 条唯一路径**、**397 个 HTTP 操作**。
+> 当前共收录 **7 份 OpenAPI 3.1 规范**、**400 条唯一路径**、**408 个 HTTP 操作**。
 
 ## 快速导航
 
 | 规范文件 | 覆盖系统 | 路径数 | 操作数 | 详细协议文档 |
 | --- | --- | ---: | ---: | --- |
-| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 93 | 93 | [`02-eas-academic.md`](02-eas-academic.md) |
+| [`eas.openapi.json`](#eas) | 教务系统 EAS（移动端 & Web 端核心） | 96 | 96 | [`02-eas-academic.md`](02-eas-academic.md) |
 | [`eas-workflows.openapi.json`](#eas-workflows) | 教务系统业务办理与写接口（静态 JS 目录） | 41 | 41 | [`02-eas-academic.md`](02-eas-academic.md) |
-| [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 35 | 37 | [`03-campus-portal.md`](03-campus-portal.md) |
+| [`campus-portal.openapi.json`](#campus-portal) | 综合信息门户（校园卡/资讯/图书）、图书馆与实验中心 LIMS | 43 | 45 | [`03-campus-portal.md`](03-campus-portal.md) |
 | [`campus-services.openapi.json`](#campus-services) | 学工系统、一站式服务大厅、信息网、教学云、公寓与学费 | 119 | 123 | [`06-student-affairs-and-services.md`](06-student-affairs-and-services.md) |
 | [`utsz-miniapp.openapi.json`](#utsz-miniapp) | 深圳大学城一卡通与生活服务微信小程序生态（校园卡/水电/体育馆/热水/门锁） | 71 | 71 | [`07-utsz-wechat-miniapp.md`](07-utsz-wechat-miniapp.md) |
 | [`homework.openapi.json`](#homework) | 作业与实验提交平台（Grader & GeniusTA） | 19 | 20 | [`04-homework-grader-geniusta.md`](04-homework-grader-geniusta.md) |
@@ -122,6 +122,9 @@
 | `POST` | `/cjgl/cjzhtjcx/cjcx/queryqxnxq` | `EasWebCookie` | 已确认 | 获取当前成绩学年学期与个人总成绩条数 |
 | `POST` | `/cjgl/cjzhtjcx/cjcx/queryfahHljdx` | `EasWebCookie` | 已确认 | 主查当前学生培养方案号 FAH（失败后回退 queryfah） |
 | `POST` | `/user/mknode/{nodeId}` | `EasWebCookie` | 已确认 | 按模块编号查询 Web 教务二级子菜单与帆软报表入口（如 nodeId=54 毕业设计 25 项菜单） |
+| `POST` | `/xszykb/querykbsffb` | `EasWebCookie` | 已确认 | 校验 Web 教务个人课表是否已发布（返回 '1' 已发布 / '0' 未发布） |
+| `POST` | `/xszykb/queryxskbbz` | `EasWebCookie` | 已确认 | 查询首页课表浮窗的学生课表显示标志位（返回 '1'） |
+| `POST` | `/component/querysfxsbjkb` | `EasWebCookie` | 已确认 | 查询首页课表浮窗是否展示班级课表开关 |
 
 ### 毕业设计选题、导师题目库与开放窗口 (`jw.hitsz.edu.cn/bysj`)
 
@@ -258,6 +261,14 @@
 | `GET` | `/portal-api/info/meetingActivities` | `PortalHeaderAuth` | 已确认 | 获取「会议活动/讲座」JSON 列表 |
 | `GET` | `/portal-api/info/announcementPublicity` | `PortalHeaderAuth` | 已确认 | 获取「公告公示」JSON 列表 |
 | `GET` | `/portal-api/info/information` | `PortalHeaderAuth` | 已确认 | 获取「综合信息」JSON 列表 |
+| `GET` | `/portal-api/personal/myTask` | `PortalHeaderAuth` | 已确认 | 查询综合门户「我的待办 / 已办」任务分页列表（status=0 待处理 / 1 已处理） |
+| `GET` | `/portal-api/collect/mycollect` | `PortalHeaderAuth` | 已确认 | 查询综合门户「我的收藏」服务分页列表 |
+| `GET` | `/portal-api/personal/category` | `PortalHeaderAuth` | 已确认 | 查询综合门户个人基础数据分类标签（#/basicTabs） |
+| `GET` | `/portal-api/personal/MyMessage` | `PortalHeaderAuth` | 静态分析（待验证） | 查询综合门户「我的消息」分页列表（注意大小写 MyMessage；学生端隐藏，前端 JS 静态提取） |
+| `GET` | `/portal-api/index/getCountBook` | `PortalHeaderAuth` | 静态分析（待验证） | 查询综合门户个人图书借阅/归还汇总计数（前端 JS 静态提取；学生借阅详情页实测走 getBookDetailList） |
+| `GET` | `/portal-api/service/getServiceById` | `PortalHeaderAuth` | 静态分析（待验证） | 按 serviceId 查询办事指南与材料清单详情（HandleGuide 前端 JS 静态提取） |
+| `GET` | `/portal-api/collect/save` | `PortalHeaderAuth` | 静态分析（待验证） | 收藏综合门户服务项（注意使用 GET + serviceId，前端 JS 静态提取） |
+| `GET` | `/portal-api/collect/del` | `PortalHeaderAuth` | 静态分析（待验证） | 取消收藏综合门户服务项（注意使用 GET + serviceId，前端 JS 静态提取） |
 
 ### 图书馆智慧墙在馆人数 (`utszlib.edu.cn`)
 

@@ -175,8 +175,18 @@ class HitszCampusClient(
     }
 
     fun fetchPortalWorkNotices(portalBaseUrl: String, portalHeaderValue: String, page: Int = 1, pageSize: Int = 10): String {
+        return fetchPortalInfoFeed(portalBaseUrl, portalHeaderValue, "workNotice", page, pageSize)
+    }
+
+    fun fetchPortalInfoFeed(
+        portalBaseUrl: String,
+        portalHeaderValue: String,
+        feedType: String = "workNotice",
+        page: Int = 1,
+        pageSize: Int = 10,
+    ): String {
         val resp = get(
-            url = "${portalBaseUrl.trimEnd('/')}/portal-api/info/workNotice?pageNum=$page&pageSize=$pageSize",
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/info/$feedType?pageNum=$page&pageSize=$pageSize",
             headers = mapOf(
                 "Accept" to "application/json, text/plain, */*",
                 "Referer" to "${portalBaseUrl.trimEnd('/')}/portal/",
@@ -184,6 +194,56 @@ class HitszCampusClient(
             ),
         )
         ensureAuthenticated(resp, "PortalInfo")
+        return resp.body
+    }
+
+    fun fetchPortalMyTasks(
+        portalBaseUrl: String,
+        portalHeaderValue: String,
+        status: Int = 0,
+        page: Int = 1,
+        pageSize: Int = 50,
+    ): String {
+        val resp = get(
+            url = "${portalBaseUrl.trimEnd('/')}/portal-api/personal/myTask?status=$status&pageNum=$page&pageSize=$pageSize",
+            headers = mapOf(
+                "Accept" to "application/json, text/plain, */*",
+                "Referer" to "${portalBaseUrl.trimEnd('/')}/portal/",
+                "token" to portalHeaderValue.trim(),
+            ),
+        )
+        ensureAuthenticated(resp, "PortalInfo")
+        return resp.body
+    }
+
+    fun fetchEasRetakeFlags(baseUrl: String, cookieHeader: String): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/cjgl/grcjcx/bkcxbjList",
+            form = linkedMapOf(),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/cjgl/grcjcx/go/1"),
+        )
+        ensureAuthenticated(resp, "EAS")
+        return resp.body
+    }
+
+    fun searchEasCourseCatalog(
+        baseUrl: String,
+        cookieHeader: String,
+        kcmc: String = "",
+        pageNum: Int = 1,
+        pageSize: Int = 20,
+    ): String {
+        val resp = postForm(
+            url = "${baseUrl.trimEnd('/')}/kck/kcxxwh/queryKcxxwhList",
+            form = linkedMapOf(
+                "pageNum" to pageNum.toString(),
+                "pageSize" to pageSize.toString(),
+                "kcmc" to kcmc,
+                "sfckkc" to "1",
+            ),
+            headers = easWebHeaders(baseUrl, cookieHeader, "/kck/kcxxwh/getXsck"),
+        )
+        ensureAuthenticated(resp, "EAS")
         return resp.body
     }
 

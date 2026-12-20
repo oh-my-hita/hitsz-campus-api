@@ -35,5 +35,193 @@
         "ZYZRS": "160"
       }
     }
-  }
+  },
+  "midtermScores": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": {
+      "total": 1,
+      "pageNum": 1,
+      "pageSize": 16,
+      "size": 1,
+      "startRow": 1,
+      "endRow": 1,
+      "pages": 1,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [
+        1
+      ],
+      "navigateFirstPage": 1,
+      "navigateLastPage": 1,
+      "list": [
+        {
+          "kcdm": "COMP1001",
+          "kcmc": "数据结构与算法",
+          "kcmc_en": "Data Structures and Algorithms",
+          "kclb": "专业核心",
+          "kclben": "Major Core",
+          "kcxz": "必修",
+          "kcxzen": "Required",
+          "xf": 4,
+          "xs": "64",
+          "rwh": "2025-2026-2-COMP1001-01",
+          "rwid": "EXAMPLE_RWID_0001",
+          "sfjg": "1",
+          "sfpjcxcj": "0",
+          "xnxqmc": "2025-2026春季",
+          "xnxqmcen": "2025-2026 Spring",
+          "xnxqx": "2025-2026-2",
+          "yxmc": "计算机科学与技术学院",
+          "yxmc_en": "School of Computer Science and Technology",
+          "zzcj": "90",
+          "zzzscj": "90"
+        }
+      ]
+    }
+  },
+  "majorDegreeScores": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": {
+      "total": 1,
+      "pageNum": 1,
+      "pageSize": 20,
+      "size": 1,
+      "pages": 1,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "list": [
+        {
+          "globalXmAll": "0",
+          "xnxq": "2025-2026-1",
+          "xnxqx": "2025-2026-1",
+          "xnxq_en": "2025-2026 Autumn",
+          "kcdm": "MATH1001",
+          "kcmc": "高等数学（上）",
+          "kcmc_en": "Calculus I",
+          "kcxzmc": "必修",
+          "kcxzmc_en": "Required",
+          "kclbmc": "公共基础",
+          "kclbmc_en": "General Foundation",
+          "sfksk": "考试",
+          "sfksk_en": "Exam",
+          "jsxm": "王示例",
+          "xf": "5",
+          "xs": "80",
+          "zpcj": "93",
+          "zzcj": "93",
+          "zzzscj": "93",
+          "zpzscj": "93",
+          "xscj": "93",
+          "xszscj": "93",
+          "bkcxbj": "正常考试",
+          "bkcxbj_en": "Formal examination",
+          "bkcxbjflag": "0",
+          "rwh": "2025-2026-1-MATH1001-01",
+          "sfpjcxcj": "0",
+          "kkdw": "理学院",
+          "kkdw_en": "School of Science",
+          "_disabled": false
+        }
+      ]
+    }
+  },
+  "failedCoursesEmpty": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": {
+      "total": 0,
+      "list": [],
+      "pageNum": 1,
+      "pageSize": 20,
+      "size": 0,
+      "startRow": 0,
+      "endRow": 0,
+      "pages": 0,
+      "prePage": 0,
+      "nextPage": 0,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "hasPreviousPage": false,
+      "hasNextPage": false,
+      "navigatePages": 8,
+      "navigatepageNums": [],
+      "navigateFirstPage": 0,
+      "navigateLastPage": 0
+    }
+  },
+  "requiredPassedScores": {
+    "code": 200,
+    "msg": null,
+    "msg_en": null,
+    "content": {
+      "total": 1,
+      "pageNum": 1,
+      "pageSize": 20,
+      "size": 1,
+      "pages": 1,
+      "isFirstPage": true,
+      "isLastPage": true,
+      "list": [
+        {
+          "globalXmAll": "0",
+          "xnxq": "2025-2026-1",
+          "xnxqx": "2025-2026-1",
+          "xnxq_en": "2025-2026 Autumn",
+          "kcdm": "MATH1001",
+          "kcmc": "高等数学（上）",
+          "kcmc_en": "Calculus I",
+          "kcxzmc": "必修",
+          "kcxzmc_en": "Required",
+          "kclbmc": "公共基础",
+          "kclbmc_en": "General Foundation",
+          "sfksk": "考试",
+          "sfksk_en": "Exam",
+          "jsxm": "王示例",
+          "xf": "5",
+          "xs": "80",
+          "zpcj": "93",
+          "zzcj": "93",
+          "zzzscj": "93",
+          "zpzscj": "93",
+          "xscj": "93",
+          "xszscj": "93",
+          "bkcxbj": "正常考试",
+          "bkcxbj_en": "Formal examination",
+          "bkcxbjflag": "0",
+          "rwh": "2025-2026-1-MATH1001-01",
+          "sfpjcxcj": "0",
+          "kkdw": "理学院",
+          "kkdw_en": "School of Science",
+          "_disabled": false
+        }
+      ]
+    }
+  },
+  "retakeFlags": [
+    {
+      "DM": "0",
+      "MC": "正常考试",
+      "MC_EN": "Formal examination"
+    },
+    {
+      "DM": "1",
+      "MC": "补考",
+      "MC_EN": "Make-up examination"
+    },
+    {
+      "DM": "2",
+      "MC": "重修",
+      "MC_EN": "Rebuilt"
+    }
+  ]
 }
